@@ -7,8 +7,8 @@
     <meta name="theme-color" content="#120f11" />
     <title>Керування записами — Pava Photostudio</title>
     <link rel="icon" href="images/logo.png?v=2" />
-    <link rel="stylesheet" href="styles.css?v=70" />
-    <link rel="stylesheet" href="admin.css?v=4" />
+    <link rel="stylesheet" href="styles.css?v=74" />
+    <link rel="stylesheet" href="admin.css?v=5" />
   </head>
   <body class="admin-page">
     <main class="admin-shell">
@@ -41,6 +41,38 @@
         </section>
 
         <section class="admin-panel">
+          <h2>За останні 30 днів</h2>
+          <p id="metrics"></p>
+          <p role="status" id="editor-status"></p>
+          <details>
+            <summary>Тарифи, знижки та відгуки</summary>
+            <form id="editor">
+              <div id="amounts"></div>
+              <div id="quotes"></div>
+              <button type="button" id="add-quote">Додати відгук</button>
+              <button>Зберегти зміни</button>
+            </form>
+          </details>
+          <details>
+            <summary>Видати одноразовий код після перевірки</summary>
+            <select id="category"><option>Повторний візит</option><option>День народження</option><option>Військові</option></select>
+            <button id="issue">Створити на 7 днів</button>
+            <output id="voucher"></output>
+          </details>
+          <details>
+            <summary>Фото та відео</summary>
+            <form id="upload">
+              <label>Розділ<select name="kind"><option value="gallery">Галерея</option><option value="tour">Відеоогляд MP4</option><option value="props">Реквізит</option><option value="entrance">Вхід і маршрут</option></select></label>
+              <label>Фон<select name="tone"><option value="white">Білий</option><option value="black">Чорний</option><option value="red">Червоний</option><option value="brown">Коричневий</option></select></label>
+              <label>Зйомка<select name="genre"><option value="solo">Індивідуальна</option><option value="pair">Парна</option><option value="family">Сімейна</option><option value="pets">З тваринами</option><option value="group">Групова</option></select></label>
+              <label>Опис або інструкція<input name="caption" required maxlength="160"></label>
+              <label>JPEG, PNG, WebP або MP4 до 40 МБ<input id="file" type="file" accept="image/jpeg,image/webp,image/png,video/mp4" required></label>
+              <button>Опублікувати</button>
+            </form>
+            <div id="media-list"></div>
+          </details>
+        </section>
+        <section class="admin-panel">
           <h2>Заблокувати час</h2>
           <form id="block-form" class="admin-block-form">
             <label>Дата <input name="date" type="date" required /></label>
@@ -53,7 +85,8 @@
         </section>
       </div>
     </main>
-    <script src="admin.js"></script>
+    <script src="admin.js?v=2"></script>
+    <script src="editor.js"></script>
   </body>
 </html>
 

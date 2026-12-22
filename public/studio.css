@@ -1,0 +1,98 @@
+[hidden] { display:none !important }
+.hero-film { position:absolute; inset:0; opacity:0; transition:opacity 1.8s ease; background:no-repeat 85% 34% / auto 135%, #090809; }
+.hero .hero-film {z-index:0; pointer-events:none}
+.hero-film.show-frame {opacity:1}
+.film-toggle {position:absolute; bottom:1rem; right:5%; z-index:3; border-radius:50%; width:44px; height:44px; background:#1b121788; border:1px solid var(--border-strong);color:white}
+@media(prefers-reduced-motion:no-preference){
+  .hero::before {animation:approach 17s ease-in-out infinite alternate}
+  .hero.paused::before {animation-play-state:paused}
+  .hero-logo {animation:develop 1.2s ease-out}
+  .gallery-lightbox.is-open::before {content:'';position:absolute;inset:0;pointer-events:none;animation:flash .35s ease-out}
+  .main-page .reveal-on-scroll {transition:opacity .55s,transform .55s}
+}
+@keyframes approach {from{transform:scaleX(-1) scale(1.01)}to{transform:scaleX(-1) scale(1.075)}}
+@keyframes develop {from{opacity:0;filter:blur(6px);scale:.96}}
+@keyframes flash {from{background:#ffe7de30}to{background:transparent}}
+.journey,.poses {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem}
+.journey article,.guide,.visit {border:1px solid var(--border);border-radius:18px;padding:clamp(1rem,2vw,1.75rem);background:linear-gradient(130deg,#2c191f99,#191517)}
+.journey svg {width:32px;stroke:var(--rose);fill:none;stroke-width:1.6;stroke-linejoin:round;margin-bottom:1rem}
+.journey p,.guide p,figcaption,.nearest {color:var(--muted);font-size:.94rem;margin-top:.7rem}
+.guide {margin-top:.75rem;padding-block:1rem}
+.guide summary {cursor:pointer;font-weight:650}
+.guide[open] summary,.bg-item button {color:var(--rose)}
+.poses figure,#tour figure,#entrance figure {margin:1rem 0}
+.poses img,#tour video,#entrance img {display:block;width:100%;border-radius:14px;max-height:65svh;object-fit:cover}
+#tour video {object-fit:contain}
+.poses img {aspect-ratio:4/5;object-position:50% 30%}
+.filters,.viewer-tools>div,.times,.week-controls {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.filters {margin-bottom:1.2rem}
+.filters select {border-radius:25px;background:var(--surface);color-scheme:dark;width:auto;max-width:100%;font-size:.95rem}
+#matches {color:var(--muted);font-size:.86rem}
+.bg-item {cursor:pointer}
+.bg-item button {padding:.7rem 0 0;border:none;background:none;font-weight:600}
+.gallery-lightbox {padding:0}
+.gallery-lightbox-preview {touch-action:none;overflow:hidden}
+.gallery-lightbox-image {transition:none}
+.gallery-lightbox-dialog {height:calc(100dvh - 5rem); max-height:1050px}
+.gallery-lightbox-close {top:-2.25rem;right:0;width:40px;height:40px}
+.viewer-tools>div {justify-content:center}
+#thumbs {position:relative;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:thin;padding:.3rem;max-width:min(90vw,700px);margin:auto}
+#thumbs button {border:2px solid transparent;padding:0;flex:none;overflow:hidden;border-radius:7px}
+#thumbs img {display:block;width:39px;height:48px;object-fit:cover}
+#thumbs button[aria-pressed=true] {border-color:var(--rose)}
+.viewer-tools button,.calendar button,.visit button,#reservation button,.booking-form>button[type=button] {
+  border:1px solid var(--border-strong);border-radius:12px;min-height:42px;padding:.5rem .85rem;
+  font-size:.88rem;background:var(--surface-2);color:var(--text);cursor:pointer;
+}
+.viewer-tools #book-photo,.calendar button[aria-pressed=true],#reservation button,.booking-form>button[type=button]:first-of-type {background:var(--purple-hover)}
+button:not(:disabled):hover {border-color:var(--rose)}
+.calendar,.booking-form>button[type=button],.booking-form>label,.booking-form>.booking-rules-notice {grid-column:1/-1;min-width:0}
+.booking-form {grid-template-columns:minmax(0,1fr)}
+.booking-modal-grid>* {min-width:0}
+.week-controls {justify-content:space-between;font-size:.9rem;flex-wrap:nowrap}
+.calendar .week-controls button {width:40px;flex:none}
+.week,.times {display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:.35rem;margin:.75rem 0}
+.times {grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
+.week button,.times button {padding:.4rem .12rem;font-variant-numeric:tabular-nums}
+.week {grid-template-columns:repeat(7,minmax(0,1fr))}
+.calendar .week button {white-space:pre-line;font-size:.82rem;line-height:1.4;min-width:0}
+.viewer-tools button {width:auto}
+.viewer-tools #thumbs button {width:43px}
+.hero .film-toggle {padding:0}
+.bg-item button {width:auto}
+.hero .hero-actions {flex-wrap:wrap}
+@media(min-width:901px) {
+  .nav-links a {font-size:clamp(12px,1.2vw,14px)}
+}
+.calendar button:disabled,.booking-form button:disabled {opacity:.45;cursor:not-allowed}
+#reservation,.visit {display:grid;gap:1rem}
+.visit {width:min(650px,94%);margin:7rem auto 1rem}
+.visit a {color:var(--rose)}
+.sticky-book {visibility:hidden}
+@media(max-width:900px){
+  body:not(.no-scroll):not(:has(.nav-open)) .sticky-book.visible {visibility:visible;bottom:calc(.9rem + env(safe-area-inset-bottom));right:1rem}
+  .footer-bottom {padding-bottom:5rem}
+  .hero-film {background-position:60% 30%;background-size:cover}
+}
+@media(max-width:640px){
+  .journey,.poses {grid-template-columns:1fr}
+  .poses figure {display:grid;grid-template-columns:38% 1fr;gap:1rem;align-items:center;margin:0}
+  .poses {margin-top:1rem}
+  .filters select {flex:1;min-width:125px;padding:.5rem;font-size:1rem}
+  #matches {width:100%}
+  .gallery-lightbox-dialog {height:calc(100dvh - 6rem)}
+  .viewer-tools button {font-size:.78rem;padding:.3rem .48rem}
+  .gallery-lightbox-prev,.gallery-lightbox-next {width:40px;height:40px;top:40%}
+  .booking-modal-grid {grid-template-columns:minmax(0,1fr)}
+  .week-controls strong {max-width:56%;text-align:center}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .gallery-lightbox-dialog {height:94dvh}
+  .gallery-lightbox-close {top:0;right:0}
+  #thumbs {display:none}
+  .gallery-lightbox-count {position:absolute;left:0;top:0;background:#100c0e99}
+  .hero .hero-brand{width:9rem}
+  .hero-scroll {display:none}
+  .booking-modal {padding:.4rem}
+  .booking-modal-dialog {max-height:96dvh}
+}

@@ -11,7 +11,8 @@ const privateKey = 'test_private_key';
 const adminToken = 'test_admin_token_123';
 const dbPath = path.join(__dirname, '..', 'data', 'automated-test.db');
 let server;
-let orderId;
+let orderId,secret;
+const future=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10);
 
 async function request(route, options = {}) {
   const response = await fetch(`${baseUrl}${route}`, options);
@@ -88,15 +89,16 @@ test('invalid and past booking data is rejected', async () => {
 test('booking reserves its complete duration and prevents overlap', async () => {
   const first = await request('/api/booking/orders', {
     method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ packageId: '60', name: 'Test Client', phone: '+380501234567', date: '2027-01-15', time: '10:00' }),
+    body: JSON.stringify({ packageId: '60', name: 'Test Client', phone: '+380501234567', date: future(10), time: '10:00' }),
   });
   assert.equal(first.response.status, 201);
   assert.equal(first.body.payment.mode, 'liqpay');
   orderId = first.body.order.publicId;
+  secret = first.body.secret;
 
   const overlap = await request('/api/booking/orders', {
     method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ packageId: '30', name: 'Second Client', phone: '+380671234567', date: '2027-01-15', time: '10:30' }),
+    body: JSON.stringify({ packageId: '30', name: 'Second Client', phone: '+380671234567', date: future(10), time: '10:30' }),
   });
   assert.equal(overlap.response.status, 409);
 });
@@ -121,10 +123,32 @@ test('admin API requires a token and blocks availability', async () => {
   const headers = { 'content-type': 'application/json', authorization: `Bearer ${adminToken}` };
   const block = await request('/api/admin/blocks', {
     method: 'POST', headers,
-    body: JSON.stringify({ date: '2027-01-16', start: '12:00', end: '13:00', reason: 'Test block' }),
+    body: JSON.stringify({ date: future(11), start: '12:00', end: '13:00', reason: 'Test block' }),
   });
   assert.equal(block.response.status, 201);
-  const availability = await request('/api/booking/availability?date=2027-01-16&package=30');
+  const availability = await request('/api/booking/availability?date='+future(11)+'&package=30');
   assert.equal(availability.body.slots.includes('12:00'), false);
   assert.equal(availability.body.slots.includes('12:30'), false);
+  const body=JSON.stringify({packageId:'30',name:'Test',phone:'+380501234567',date:future(11),time:'12:00'});
+  assert.equal((await request('/api/booking/orders',{method:'POST',headers,body})).response.status,409);
+});
+
+test('private management link and blocked move',async()=>{
+  assert.equal((await request('/api/booking/manage',{headers:{authorization:'Bearer '+orderId}})).response.status,404);
+  const headers={authorization:'Bearer '+secret,'content-type':'application/json'};
+  const move=time=>request('/api/booking/manage',{method:'PATCH',headers,body:JSON.stringify({date:future(11),time})});
+  assert.equal((await move('12:00')).response.status,409);
+  assert.equal((await move('14:00')).response.status,204);
+  assert.equal((await request('/api/booking/manage',{headers})).body.time,'14:00');
+});
+
+test('editable prices and one-use discount checked server side',async()=>{
+  const headers={authorization:'Bearer '+adminToken,'content-type':'application/json'};
+  const settings={prices:[1000,1599,1999,2299],discounts:[20,15,10],reviews:[{name:'A',text:'Review'}]};
+  assert.equal((await request('/api/admin/studio',{method:'PUT',headers,body:JSON.stringify(settings)})).response.status,204);
+  const {code}=(await request('/api/admin/vouchers',{method:'POST',headers,body:'{"category":0}'})).body;
+  const order=time=>request('/api/booking/orders',{method:'POST',headers,body:JSON.stringify({code,packageId:'30',name:'Test',phone:'+380501234567',date:future(12),time})});
+  assert.equal((await order('11:00')).body.order.priceUah,800);
+  assert.equal((await order('12:00')).response.status,409);
+  assert.equal((await request('/api/studio')).body.reviews[0].text,'Review');
 });

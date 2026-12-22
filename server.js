@@ -89,6 +89,15 @@ app.use((req, res, next) => {
 });
 app.use(express.json({ limit: '20kb' }));
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
+const homepage = fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8');
+app.get(['/','/index.html'],(_,res)=>{
+  const base = /^https?:\/\/[a-z0-9.:-]+$/i.test(PUBLIC_URL) ? PUBLIC_URL : '';
+  res.type('html').send(homepage.replaceAll('__BASE__',base));
+});
+app.get('/sitemap.xml',(_,res)=>{
+  if(!PUBLIC_URL) return res.sendStatus(404);
+  res.type('xml').send('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+PUBLIC_URL+'/</loc></url></urlset>');
+});
 app.use(express.static(path.join(__dirname, 'public')));
 
 const dbAll = (sql, params = []) => new Promise((resolve, reject) => {
@@ -135,6 +144,7 @@ function dayOfWeek(date) {
 
 function isValidDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return false;
+  if (!Number.isFinite(Date.parse(value))) return false;
   return new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
 }
 
@@ -187,10 +197,12 @@ async function getAvailableSlots(date, durationMinutes) {
   const closing = minutesFromTime(hours.end);
   const reserved = await getReservedRanges(date);
   const slots = [];
+  const now = DateTime.now().setZone(TIME_ZONE);
 
   for (let start = opening; start + durationMinutes <= closing; start += SLOT_STEP_MINUTES) {
     const end = start + durationMinutes;
     const overlaps = reserved.some((range) => start < range.end_minutes && end > range.start_minutes);
+    if (date === now.toISODate() && start <= now.hour*60+now.minute) continue;
     if (!overlaps) slots.push(timeFromMinutes(start));
   }
   return slots;
@@ -235,9 +247,14 @@ function bookingRateLimit(req, res, next) {
   return next();
 }
 
-app.get('/api/booking/config', (_, res) => {
+const { DateTime } = require('luxon');
+const catalog = require('./config/studio')({app,dbRun,dbGet,dbAll,dbPath,requireAdmin});
+const {notify,quote} = require('./config/manage')({app,dbGet,dbRun,catalog,isDateWithinBookingWindow,
+  getAvailableSlots,minutesFromTime,bookingRateLimit,publicUrl:PUBLIC_URL});
+app.get('/api/booking/config', async (_, res) => {
   res.json({
-    packages: Object.values(PACKAGES),
+    packages: (await catalog()).packages,
+    today: currentKyivDate(),
     reservationMinutes: RESERVATION_MINUTES,
     paymentConfigured: PAYMENT_CONFIGURED,
   });
@@ -259,7 +276,9 @@ app.get('/api/booking/availability', async (req, res) => {
 });
 
 app.post('/api/booking/orders', bookingRateLimit, async (req, res) => {
-  const packageItem = PACKAGES[String(req.body.packageId || '')];
+  const data = await catalog();
+  const packageItem = data.packages.find(p=>p.id===String(req.body.packageId));
+  const voucher = String(req.body.code||'').trim()||null;
   const name = String(req.body.name || '').trim().slice(0, 100);
   const phone = String(req.body.phone || '').trim().slice(0, 30);
   const email = String(req.body.email || '').trim().slice(0, 150);
@@ -271,7 +290,7 @@ app.post('/api/booking/orders', bookingRateLimit, async (req, res) => {
   if (!packageItem || !name || name.length < 2 || !/^\+?[\d\s()\-]{7,20}$/.test(phone) || !isDateWithinBookingWindow(date) || startMinutes === null) {
     return res.status(400).json({ error: 'Перевірте тариф, імʼя, телефон, дату та час.' });
   }
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (/[;,<>]/.test(email) || email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: 'Перевірте адресу електронної пошти.' });
   }
 
@@ -281,29 +300,33 @@ app.post('/api/booking/orders', bookingRateLimit, async (req, res) => {
     return res.status(400).json({ error: 'Цей час не входить у графік роботи студії.' });
   }
 
+  const secret = crypto.randomUUID();
+  const price = await quote(packageItem,voucher,data.discounts);
+  if (!price || (req.body.expectedPrice != null && Number(req.body.expectedPrice)!==price))
+    return res.status(409).json({error:'Перевірте код знижки або оновіть тариф.'});
+  packageItem.priceUah = price;
+  if (!(await getAvailableSlots(date,packageItem.durationMinutes)).includes(time))
+    return res.status(409).json({error:'Цей час недоступний.'});
   const publicId = crypto.randomUUID();
   const expiresAt = new Date(Date.now() + RESERVATION_MINUTES * 60 * 1000).toISOString().replace('T', ' ').slice(0, 19);
   try {
     await expireReservations();
-    await dbRun('BEGIN IMMEDIATE');
-    const conflict = await dbGet(
-      `SELECT id FROM booking_orders
-       WHERE booking_date = ? AND start_minutes < ? AND end_minutes > ?
-         AND (status = 'paid' OR (status = 'pending_payment' AND expires_at > datetime('now')))
-       LIMIT 1`,
-      [date, endMinutes, startMinutes]
-    );
-    if (conflict) {
-      await dbRun('ROLLBACK');
-      return res.status(409).json({ error: 'Цей час щойно зайняли. Оберіть інший слот.' });
+    const saved = await dbRun(`INSERT INTO booking_orders
+      (public_id, package_id, duration_minutes, price_uah, name, phone, email, booking_date, start_time, start_minutes, end_minutes, notes, expires_at)
+      SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?
+      WHERE NOT EXISTS(SELECT 1 FROM booking_orders WHERE booking_date=? AND start_minutes<? AND end_minutes>?
+        AND (status='paid' OR (status='pending_payment' AND expires_at>datetime('now'))))
+      AND NOT EXISTS(SELECT 1 FROM blocked_slots WHERE booking_date=? AND start_minutes<? AND end_minutes>?)`,
+      [publicId,packageItem.id,packageItem.durationMinutes,price,name,phone,email,date,time,startMinutes,endMinutes,notes,expiresAt,
+       date,endMinutes,startMinutes,date,endMinutes,startMinutes]);
+    if (!saved.changes) return res.status(409).json({error:'Час щойно зайняли.'});
+    try {
+      await dbRun('INSERT INTO management VALUES(?,?,?)',[publicId,secret,voucher]);
+    } catch(error) {
+      await dbRun("DELETE FROM booking_orders WHERE public_id=? AND status='pending_payment'",[publicId]);
+      if(error.code==='SQLITE_CONSTRAINT') return res.status(409).json({error:'Код уже використано.'});
+      throw error;
     }
-    await dbRun(
-      `INSERT INTO booking_orders
-       (public_id, package_id, duration_minutes, price_uah, name, phone, email, booking_date, start_time, start_minutes, end_minutes, notes, expires_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [publicId, packageItem.id, packageItem.durationMinutes, packageItem.priceUah, name, phone, email, date, time, startMinutes, endMinutes, notes, expiresAt]
-    );
-    await dbRun('COMMIT');
 
     const order = {
       publicId,
@@ -313,14 +336,13 @@ app.post('/api/booking/orders', bookingRateLimit, async (req, res) => {
       priceUah: packageItem.priceUah,
     };
     return res.status(201).json({
-      order,
+      order, secret,
       expiresAt,
       payment: PAYMENT_CONFIGURED
         ? { mode: 'liqpay', ...createLiqPayCheckout(order) }
         : { mode: 'setup_required' },
     });
   } catch (error) {
-    try { await dbRun('ROLLBACK'); } catch (_) { /* transaction already closed */ }
     console.error(error);
     return res.status(500).json({ error: 'Не вдалося зарезервувати слот.' });
   }
@@ -337,13 +359,14 @@ app.post('/api/payments/liqpay/callback', async (req, res) => {
 
   try {
     const payment = JSON.parse(Buffer.from(data, 'base64').toString('utf8'));
-    if (payment.status === 'success' || payment.status === 'sandbox') {
-      await dbRun(
+    if ((payment.status === 'success' || (process.env.NODE_ENV !== 'production' && payment.status === 'sandbox')) && (!payment.currency || payment.currency==='UAH')) {
+      const updated = await dbRun(
         `UPDATE booking_orders
          SET status = 'paid', payment_id = ?, paid_at = datetime('now')
-         WHERE public_id = ? AND price_uah = ? AND status = 'pending_payment'`,
+         WHERE public_id = ? AND price_uah = ? AND status = 'pending_payment' AND expires_at>datetime('now')`,
         [String(payment.payment_id || ''), String(payment.order_id || ''), Number(payment.amount)]
       );
+      if(updated.changes) notify(payment.order_id).catch(()=>console.error('Mail delivery failed'));
     }
     return res.send('ok');
   } catch (error) {
@@ -445,6 +468,24 @@ app.get('/rules', (_, res) => res.sendFile(path.join(__dirname, 'public', 'rules
 app.use('/api', (_, res) => res.status(404).json({ error: 'API endpoint не знайдено.' }));
 app.use((_, res) => res.status(404).sendFile(path.join(__dirname, 'public', '404.html')));
 
+if (dbPath !== ':memory:' && process.env.NODE_ENV !== 'test') {
+  const backup = async () => {
+    const dir = path.join(path.dirname(dbPath),'backups');
+    const name = 'pava-'+currentKyivDate()+'.db';
+    try {
+      await fs.promises.mkdir(dir,{recursive:true,mode:0o700});
+      const dest = path.join(dir,name);
+      if (fs.existsSync(dest)) return;
+      const temp = dest+'.'+crypto.randomUUID();
+      await dbRun('VACUUM INTO ?', [temp]);
+      await fs.promises.rename(temp,dest);
+      const copies = (await fs.promises.readdir(dir)).filter(f=>/^pava-\d{4}-\d{2}-\d{2}\.db$/.test(f)).sort();
+      for(const file of copies.slice(0,-7)) await fs.promises.unlink(path.join(dir,file));
+    } catch { console.error('PAVA database backup failed'); }
+  };
+  setInterval(backup,3600000).unref();
+  backup();
+}
 const server = app.listen(PORT, () => {
   console.log(`Pava Photostudio is running on http://localhost:${PORT}`);
   if (!PAYMENT_CONFIGURED) console.log('LiqPay scaffold mode: add PUBLIC_URL and LIQPAY keys to enable checkout.');
@@ -455,3 +496,4 @@ function shutdown() {
 }
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
+module.exports = {server,db};

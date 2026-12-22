@@ -1,3 +1,12 @@
+[hidden] {display:none!important}
+.admin-page details {padding:1rem 0;border-bottom:1px solid var(--border)}
+.admin-page summary {cursor:pointer;font-weight:700}
+.admin-page details form,#quotes,#quotes>div,#amounts {display:grid;gap:.7rem;margin-block:1rem}
+#amounts {grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+.admin-page details :is(input,textarea,select,button){max-width:100%;min-width:0;font-size:1rem}
+.admin-page details button {border-radius:12px;background:var(--purple);color:white;padding:.65rem 1rem}
+#quotes>div {padding:.8rem;border:1px solid var(--border);border-radius:14px}
+#voucher {display:block;overflow-wrap:anywhere}
 .admin-page {
   min-height: 100vh;
   background:

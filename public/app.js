@@ -17,6 +17,12 @@ const closeRulesModalButton = document.getElementById('close-rules-modal');
 const rulesOpeners = Array.from(document.querySelectorAll('[data-open-rules]'));
 let packages = [];
 let lastFocusedElement = null;
+let rulesTrigger = null;
+function returnFocus(trigger) {
+  const target = trigger?.closest('.nav-links') && !trigger.getClientRects().length
+    ? document.querySelector('.nav-burger') : trigger;
+  target?.focus({ preventScroll: true });
+}
 let pendingPackageId = '';
 
 const focusableSelector = [
@@ -79,6 +85,11 @@ async function loadBookingConfig() {
     if (!response.ok) throw new Error('config');
     const config = await response.json();
     packages = config.packages;
+    dateInput.min=config.today;
+    packages.forEach(item=>{
+      const card=document.querySelector('[data-package-id="'+item.id+'"]')?.closest('.price-item');
+      if(card)card.querySelector('.price-line').textContent=item.priceUah.toLocaleString('uk-UA')+' грн';
+    });
     packages.forEach((item) => {
       const option = document.createElement('option');
       option.value = item.id;
@@ -110,32 +121,8 @@ function selectBookingPackage(packageId) {
   loadAvailability();
 }
 
-async function loadAvailability() {
-  if (!timeSelect || !packageSelect?.value || !dateInput?.value) {
-    timeSelect.disabled = true;
-    timeSelect.innerHTML = '<option value="">Спочатку оберіть тариф і дату</option>';
-    return;
-  }
-  timeSelect.disabled = true;
-  timeSelect.innerHTML = '<option value="">Завантажуємо вільні години…</option>';
-  try {
-    const query = new URLSearchParams({ date: dateInput.value, package: packageSelect.value });
-    const response = await fetch(`api/booking/availability?${query}`);
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error);
-    timeSelect.innerHTML = '<option value="">Оберіть час</option>';
-    result.slots.forEach((slot) => {
-      const option = document.createElement('option');
-      option.value = slot;
-      option.textContent = slot;
-      timeSelect.appendChild(option);
-    });
-    if (!result.slots.length) timeSelect.innerHTML = '<option value="">На цю дату вільних слотів немає</option>';
-    timeSelect.disabled = !result.slots.length;
-  } catch (error) {
-    timeSelect.innerHTML = '<option value="">Не вдалося завантажити години</option>';
-    statusEl.textContent = error.message || 'Помилка завантаження вільних годин.';
-  }
+function loadAvailability(){
+  return window.refreshSchedule?.();
 }
 
 function submitToLiqPay(payment) {
@@ -161,6 +148,7 @@ dateInput?.addEventListener('change', loadAvailability);
 if (form && statusEl) {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if(!timeSelect.value||!form.reportValidity())return;
     submitButton.disabled = true;
     statusEl.textContent = 'Резервуємо слот…';
     const values = Object.fromEntries(new FormData(form).entries());
@@ -172,20 +160,14 @@ if (form && statusEl) {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Не вдалося створити бронювання.');
-      if (result.payment.mode === 'liqpay') {
-        statusEl.textContent = 'Переходимо до безпечної оплати…';
-        submitToLiqPay(result.payment);
-        return;
-      }
-      statusEl.textContent = 'Каркас працює: слот зарезервовано. Для реальної оплати залишилось додати ключі LiqPay.';
-      await loadAvailability();
+      showReservation(result);
     } catch (error) {
       statusEl.textContent = error.message;
     } finally {
-      submitButton.disabled = false;
+      submitButton.disabled = !!document.querySelector('#reservation');
     }
   });
-  loadBookingConfig();
+  loadBookingConfig().then(()=>window.refreshSchedule?.());
 }
 
 function closeBookingModal() {
@@ -195,22 +177,28 @@ function closeBookingModal() {
   bookingModal.setAttribute('inert', '');
   if (window.location.hash === BOOKING_HASH) history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
   updateBodyScrollState();
-  lastFocusedElement?.focus();
+  returnFocus(lastFocusedElement);
+  lastFocusedElement = null;
 }
 
 function openBookingModal() {
   if (!bookingModal) return;
-  lastFocusedElement = document.activeElement;
+  lastFocusedElement ??= document.activeElement;
+  if (!document.querySelector('#reservation') && window.refreshSchedule) {
+    setStep(false);
+    refreshSchedule();
+  }
   bookingModal.classList.add('is-open');
   bookingModal.setAttribute('aria-hidden', 'false');
   bookingModal.removeAttribute('inert');
   updateBodyScrollState();
-  form?.querySelector('select, input, textarea, button')?.focus();
+  (document.querySelector('#reservation button') || form?.querySelector('select, input, textarea, button'))?.focus();
 }
 
 if (bookingModal) {
   bookingOpeners.forEach((opener) => opener.addEventListener('click', (event) => {
     event.preventDefault();
+    lastFocusedElement = opener;
     selectBookingPackage(opener.dataset.packageId);
     if (window.location.hash === BOOKING_HASH) openBookingModal();
     else window.location.hash = BOOKING_HASH;
@@ -220,6 +208,7 @@ if (bookingModal) {
     if (event.target === bookingModal) closeBookingModal();
   });
   document.addEventListener('keydown', (event) => {
+    if (rulesModal?.classList.contains('is-open')) return;
     if (event.key === 'Escape' && bookingModal.classList.contains('is-open')) closeBookingModal();
     trapModalFocus(bookingModal, event);
   });
@@ -232,8 +221,9 @@ if (bookingModal) {
 }
 
 if (rulesModal) {
-  const openRulesModal = () => {
-    lastFocusedElement = document.activeElement;
+  const openRulesModal = (trigger) => {
+    rulesTrigger = trigger;
+    if (bookingModal) bookingModal.inert = true;
     rulesModal.classList.add('is-open');
     rulesModal.setAttribute('aria-hidden', 'false');
     rulesModal.removeAttribute('inert');
@@ -245,11 +235,12 @@ if (rulesModal) {
     rulesModal.setAttribute('aria-hidden', 'true');
     rulesModal.setAttribute('inert', '');
     updateBodyScrollState();
-    lastFocusedElement?.focus();
+    if (bookingModal?.classList.contains('is-open')) bookingModal.inert = false;
+    returnFocus(rulesTrigger);
   };
   rulesOpeners.forEach((opener) => opener.addEventListener('click', (event) => {
     event.preventDefault();
-    openRulesModal();
+    openRulesModal(opener);
   }));
   closeRulesModalButton?.addEventListener('click', closeRulesModal);
   rulesModal.addEventListener('click', (event) => {

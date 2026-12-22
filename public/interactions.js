@@ -30,8 +30,15 @@
 
   // Close on Escape
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeMenu();
+    if (e.key === 'Escape' && nav.classList.contains('nav-open')) {
+      closeMenu();
+      burger.focus();
+    }
   });
+  nav.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !nav.contains(event.relatedTarget)) closeMenu();
+  });
+  window.matchMedia('(max-width: 900px)').addEventListener('change', closeMenu);
 })();
 
 {
@@ -85,7 +92,7 @@ if (!prefersReducedMotion && revealTargets.length) {
         }
       });
     },
-    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    { threshold: 0, rootMargin: '60px 0px' }
   );
 
   revealTargets.forEach((element) => revealObserver.observe(element));
@@ -93,12 +100,22 @@ if (!prefersReducedMotion && revealTargets.length) {
 
 const reviewsCarousel = document.querySelector('[data-reviews-carousel]');
 
-if (reviewsCarousel) {
+function initReviews() {
+  if (!reviewsCarousel) return;
   const reviewsTrack = reviewsCarousel.querySelector('[data-reviews-track]');
   const prevButton = reviewsCarousel.querySelector('[data-reviews-prev]');
   const nextButton = reviewsCarousel.querySelector('[data-reviews-next]');
   const dotsHost = document.querySelector('[data-reviews-dots]');
   const slides = reviewsTrack ? Array.from(reviewsTrack.querySelectorAll('.review-card')) : [];
+  for (const button of [prevButton,nextButton]) button.hidden=slides.length<2;
+  let start;
+  reviewsTrack.addEventListener('touchstart',e=>{start=e.touches[0];},{passive:true});
+  reviewsTrack.addEventListener('touchend',e=>{
+    if(!start)return;
+    const dx=e.changedTouches[0].clientX-start.clientX;
+    if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-start.clientY))
+      (dx<0?nextButton:prevButton).click();
+  });
 
   if (reviewsTrack && slides.length > 1 && dotsHost) {
     let currentIndex = 0;
@@ -122,6 +139,8 @@ if (reviewsCarousel) {
       reviewsTrack.style.transform = `translateX(-${currentIndex * 100}%)`;
       dots.forEach((dot, index) => {
         dot.classList.toggle('is-active', index === currentIndex);
+        dot.setAttribute('aria-current', String(index === currentIndex));
+        slides[index].setAttribute('aria-hidden', String(index !== currentIndex));
       });
     };
 
@@ -142,7 +161,7 @@ if (reviewsCarousel) {
     };
 
     const startAutoplay = () => {
-      if (prefersReducedMotion || autoplayId) return;
+      if (prefersReducedMotion || autoplayId || reviewsCarousel.matches(':hover, :focus-within') || dotsHost.matches(':focus-within')) return;
       autoplayId = window.setInterval(nextSlide, 4200);
     };
 
@@ -168,7 +187,9 @@ if (reviewsCarousel) {
     reviewsCarousel.addEventListener('mouseenter', stopAutoplay);
     reviewsCarousel.addEventListener('mouseleave', startAutoplay);
     reviewsCarousel.addEventListener('focusin', stopAutoplay);
-    reviewsCarousel.addEventListener('focusout', startAutoplay);
+    reviewsCarousel.addEventListener('focusout', () => requestAnimationFrame(startAutoplay));
+    dotsHost.addEventListener('focusin', stopAutoplay);
+    dotsHost.addEventListener('focusout', () => requestAnimationFrame(startAutoplay));
 
     renderSlide();
     startAutoplay();
@@ -177,7 +198,7 @@ if (reviewsCarousel) {
 // Animated stat counters
 {
   const statNums = Array.from(document.querySelectorAll('.stat-num[data-target]'));
-  if (statNums.length) {
+  if (statNums.length && !prefersReducedMotion) {
     const counterObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
@@ -228,7 +249,7 @@ if (reviewsCarousel) {
     scrollBtn.addEventListener('click', (e) => {
       e.preventDefault();
       const target = document.querySelector('#about');
-      if (target) target.scrollIntoView({ behavior: 'smooth' });
+      if (target) target.scrollIntoView({ behavior: prefersReducedMotion ? 'instant' : 'smooth' });
     });
   }
 }

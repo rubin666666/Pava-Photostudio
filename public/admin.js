@@ -61,6 +61,7 @@ async function loadAdmin() {
     renderBlocks(blocks);
     login.hidden = true;
     content.hidden = false;
+    window.loadEditor?.();
   } catch (error) {
     statusElement.textContent = error.message;
     login.hidden = false;

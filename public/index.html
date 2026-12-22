@@ -4,18 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pava Photostudio — фотостудія без фотографа у Дніпрі</title>
-    <meta name="description" content="Pava Photostudio — фотостудія без фотографа у Дніпрі. Професійне обладнання, три фотофони та повна конфіденційність." />
+    <meta name="description" content="Pava Photostudio — фотостудія без фотографа у Дніпрі. Професійне обладнання, чотири фотофони та повна конфіденційність." />
     <meta property="og:title" content="Pava Photostudio — фотостудія без фотографа у Дніпрі" />
     <meta property="og:description" content="Твій простір для фотосесії без фотографа у центрі Дніпра." />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="uk_UA" />
     <meta name="theme-color" content="#120f11" />
     <link rel="icon" type="image/png" href="images/logo.png?v=2" />
-    <link rel="stylesheet" href="styles.css?v=72" />
+    <link rel="stylesheet" href="styles.css?v=74" />
+    <link rel="stylesheet" href="/studio.css" />
+    <link rel="canonical" href="__BASE__/" />
+    <meta property="og:url" content="__BASE__/" />
+    <meta property="og:image" content="__BASE__/preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Портрет у фотостудії PAVA в Дніпрі" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/images/main/IMG_7329.webp" as="image" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "PhotographyBusiness",
+        "@type": "LocalBusiness",
         "name": "Pava Photostudio",
         "description": "Фотостудія без фотографа у Дніпрі",
         "telephone": "+380688961808",
@@ -46,33 +55,35 @@
         <a class="nav-brand" href="./">
           <img src="images/logo-white.png?v=2" alt="Pava Photo Studio" class="nav-logo" width="256" height="256" />
         </a>
-        <button class="nav-burger" aria-label="Відкрити меню" aria-expanded="false">
+        <button class="nav-burger" aria-controls="site-menu" aria-label="Відкрити меню" aria-expanded="false">
           <span></span>
           <span></span>
           <span></span>
         </button>
-        <div class="nav-links">
+        <div class="nav-links" id="site-menu">
           <a href="./">Головна</a>
-          <a href="#about">Про формат фотопростору</a>
+          <a href="#about">Про студію</a>
           <a href="#pricing">Прайс</a>
-          <a href="#services">Обладнання та фони</a>
+          <a href="#gallery">Галерея</a>
+          <a href="#services">Фони й обладнання</a>
           <a href="#" data-open-rules>Правила</a>
           <a href="#reviews">Відгуки</a>
           <a href="#footer-contacts">Контакти</a>
-          <a href="#booking" data-open-booking>Бронювання</a>
+          <a href="#booking" data-open-booking>Забронювати</a>
         </div>
       </div>
     </nav>
 
     <header class="hero">
+      <div class="hero-film" aria-hidden="true"></div>
+      <button class="film-toggle" type="button" aria-label="Призупинити зміну фото">Ⅱ</button>
       <div class="container">
         <div class="hero-brand hero-anim" style="--d:0" aria-label="Pava Photostudio">
           <img src="images/pava-logo-hero.png?v=1" alt="Pava Photostudio" class="hero-logo" width="1400" height="1410" />
         </div>
         <h1 class="hero-title hero-anim" style="--d:1">Фотостудія без фотографа у Дніпрі</h1>
         <p class="subtitle hero-anim" style="--d:2">
-          <span class="subtitle-desktop">Фотопростір у Дніпрі, де ти сам собі фотограф<br><span class="subtitle-tail">твій простір, твоя <span id="typed-word" class="typed-word"></span></span></span>
-          <span class="subtitle-mobile">Фотопростір у Дніпрі,<br>де ти сам собі фотограф<br>твоя <span id="typed-word-mobile" class="typed-word"></span></span>
+          Твій простір, твоя <span id="typed-word" class="typed-word">свобода</span>
         </p>
         <div class="hero-actions hero-anim" style="--d:3">
           <a class="cta-btn" href="#booking" data-open-booking>Забронювати слот</a>
@@ -107,39 +118,13 @@
         </div>
       </section>
       <section class="intro-card intro-story" id="about">
-        <p class="intro-kicker">НОВИЙ ФОРМАТ ФОТОСЕСІЇ</p>
-        <h2>Фотостудія без фотографа в Дніпрі</h2>
-        <p class="intro-lead">Зупини час. Почуй себе без слів. Фото — це твоя історія. Саме час розкрити твою магію.</p>
-        <p class="intro-highlight">Фотопростір, де фотограф не потрібен.</p>
-
-        <div class="intro-columns">
-          <div class="intro-column">
-            <p class="section-text">
-              Ми представляємо новий формат фотосесій без фотографа. Ми віримо, що справжнє пізнання себе
-              починається з усамітнення.
-            </p>
-            <p class="section-text">
-              В нашому фотопросторі ти залишаєшся наодинці з дзеркалом, схованою за ним фотокамерою та пультом
-              дистанційного керування. Сором'язливість, скутість, чужий погляд на речі, нав'язливі думки
-              залишаються за порогом нашого простору.
-            </p>
-            <p class="section-text">
-              Це абсолютно нові відчуття, можливість ближче познайомитись з собою, побачити зі сторони свій
-              внутрішній світ, відкрити та побачити свої грані. Повне занурення в себе протягом всього фотосеансу.
-            </p>
-          </div>
-          <div class="intro-column">
-            <p class="section-text">
-              Наш фотопростір оздоблений професійним обладнанням для того, щоб подарувати тобі ідеальні світлини.
-              Тобі залишається лише увімкнути улюблену музику на нашій колонці та поринути в момент і закохатись в
-              себе.
-            </p>
-            <p class="section-text">
-              Протягом доби після сеансу ти отримуєш доступ до папки з твоїми світлинами. Їх буде стільки, скільки
-              встигнеш зробити за сеанс. Залишиться лише налити запашну каву, зручно всістись та почати роздивлятись
-              фото, на яких ти справжня (-ій).
-            </p>
-          </div>
+        <div class="story-copy">
+          <p class="intro-kicker">Про студію</p>
+          <h2>По той бік дзеркала</h2>
+          <p class="intro-lead">Ти бачиш своє відображення, а камера за дзеркалом знімає, коли ти натискаєш кнопку.</p>
+          <p class="section-text">Увімкни улюблену музику, спробуй різні пози й образи. У студії немає фотографа, тож ти вирішуєш, коли зробити кадр і коли взяти паузу.</p>
+          <p class="section-text">Протягом доби ти отримаєш посилання на приватну папку з усіма фото. Кількість кадрів залежить тільки від тебе.</p>
+          <a class="story-link" href="#pricing">Обрати тривалість зйомки <span aria-hidden="true">↓</span></a>
         </div>
         <picture class="intro-photo">
           <source srcset="images/main/IMG_3964.webp" type="image/webp" />
@@ -147,6 +132,25 @@
         </picture>
       </section>
 
+      <section id="experience" class="info-card">
+        <h2>Як проходить фотосесія</h2>
+        <div class="journey">
+          <article><svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="21" rx="4"/><path d="M10 4v6m12-6v6M4 14h24M11 21l3 3 7-7"/></svg><h3>Обери час</h3><p>Від пів години до двох. Після оплати час закріплюється за тобою.</p></article>
+          <article><svg viewBox="0 0 32 32"><path d="M3 10h7l3-4h6l3 4h7v17H3z"/><circle cx="16" cy="18" r="6"/></svg><h3>Знімай у своєму ритмі</h3><p>Стань перед дзеркалом, увімкни музику й натисни на пульт. Змінюй пози та образи, коли захочеш.</p></article>
+          <article><svg viewBox="0 0 32 32"><path d="M3 7h10l3 4h13v16H3zM16 14v9m-4-4 4 4 4-4"/></svg><h3>Забери всі кадри</h3><p>Протягом доби отримаєш посилання на приватну папку. Фото передаємо без ретуші.</p></article>
+        </div>
+        <div id="tour"></div>
+        <details class="guide"><summary>Що вдягнути й узяти із собою</summary>
+          <p>Візьми чисте змінне взуття й улюблений аксесуар. Для чорного фону спробуй світлий верх, для білого — контрастний силует. Для парної зйомки оберіть два близькі відтінки.</p>
+        </details>
+        <details class="guide"><summary>Три ідеї для перших кадрів</summary>
+          <div class="poses">
+            <figure><img loading="lazy" src="images/gallery/IMG_4103.webp" alt="Портрет стоячи"><figcaption>Перенеси вагу на одну ногу й нахили голову.</figcaption></figure>
+            <figure><img loading="lazy" src="images/gallery/IMG_0243.webp" alt="Портрет у кріслі"><figcaption>Сядь боком і поверни обличчя до світла.</figcaption></figure>
+            <figure><img loading="lazy" src="images/gallery/IMG_5978.webp" alt="Рух тканини"><figcaption>Підкинь край тканини й зроби кілька кадрів у русі.</figcaption></figure>
+          </div>
+        </details>
+      </section>
       <section class="stats-section">
         <div class="stats-grid">
           <div class="stat-row stat-mobile">
@@ -176,16 +180,16 @@
           <article class="price-item">
             <div>
               <h3>30 хв</h3>
-              <p class="section-text">Ідеально щоб зловити настрій та спробувати наш формат вперше.</p>
+              <p class="section-text">Для першого знайомства зі студією або короткої серії портретів.</p>
             </div>
             <p class="price-line">959 грн</p>
             <a class="price-cta" href="#booking" data-open-booking data-package-id="30">Забронювати</a>
           </article>
           <article class="price-item price-popular">
-            <span class="price-badge">⭐️ Найпопулярніше</span>
+            <span class="price-badge">Найпопулярніше</span>
             <div>
               <h3>60 хв</h3>
-              <p class="section-text">Достатньо часу щоб розслабитись та звикнути до дзеркала та фотокамери.</p>
+              <p class="section-text">Щоб звикнути до дзеркала й спробувати кілька образів без поспіху.</p>
             </div>
             <p class="price-line">1 599 грн</p>
             <a class="price-cta" href="#booking" data-open-booking data-package-id="60">Забронювати</a>
@@ -193,7 +197,7 @@
           <article class="price-item">
             <div>
               <h3>90 хв</h3>
-              <p class="section-text">Час для глибинної роботи з емоціями, почуттями, образом. Можна обрати 2 фони або навіть спробувати всі 4.</p>
+              <p class="section-text">Для експериментів зі світлом і настроєм на двох або всіх чотирьох фонах.</p>
             </div>
             <p class="price-line">1 999 грн</p>
             <a class="price-cta" href="#booking" data-open-booking data-package-id="90">Забронювати</a>
@@ -201,7 +205,7 @@
           <article class="price-item">
             <div>
               <h3>120 хв</h3>
-              <p class="section-text">Максимально комфортний слот для тих, хто не любить поспішати. Можна встигнути спробувати всі наші фотофони.</p>
+              <p class="section-text">Для неквапливої зйомки з перевдяганнями й паузами на всіх чотирьох фонах.</p>
             </div>
             <p class="price-line">2 299 грн</p>
             <a class="price-cta" href="#booking" data-open-booking data-package-id="120">Забронювати</a>
@@ -220,6 +224,11 @@
       <section class="gallery-card gallery-full" id="gallery">
         <div class="container gallery-content">
           <h2>Галерея студії</h2>
+          <div class="filters">
+            <select id="tone" aria-label="Фотофон"><option value="">Усі фони</option><option value="white">Білий</option><option value="black">Чорний</option><option value="red">Червоний</option><option value="brown">Коричневий</option></select>
+            <select id="genre" aria-label="Тип зйомки"><option value="">Усі зйомки</option><option value="solo">Індивідуальні</option><option value="pair">Парні</option><option value="family">Сімейні</option><option value="pets">З тваринами</option><option value="group">Групові</option></select>
+            <span id="matches" role="status"></span>
+          </div>
           <div class="gallery gallery-large" id="studio-gallery">
             <div class="tile tile-1 photo-tile">
               <picture>
@@ -439,7 +448,7 @@
             </div>
           </div>
           <div class="gallery-actions">
-            <button id="load-more-gallery" class="load-more-btn" type="button">Завантажити ще</button>
+            <button id="load-more-gallery" class="load-more-btn" type="button">Показати всі фото</button>
             <button id="collapse-gallery" class="load-more-btn collapse-btn" type="button">Згорнути</button>
           </div>
         </div>
@@ -473,34 +482,36 @@
             </ul>
           </article>
         </div>
+        <div id="props" class="poses"></div>
         <h3 class="subsection-title">Фотофони</h3>
+        <p class="section-text">Натисни на фон, щоб переглянути зйомки на ньому.</p>
         <div class="bg-grid">
           <article class="bg-item">
-            <span class="bg-swatch bg-white"></span>
+            <img src="images/gallery/IMG_4106.webp" alt="" loading="lazy" decoding="async" />
             <div>
               <h3>Білий фон</h3>
-              <p class="section-text">На білому фоні фото виходять ніжними та світлими, з класичним, витонченим виглядом, де кожен кадр підкреслює природну красу та елегантність.</p>
+              <p class="section-text">М’яке світло й чистий портрет. Добре видно деталі одягу.</p>
             </div>
           </article>
           <article class="bg-item">
-            <span class="bg-swatch bg-black"></span>
+            <img src="images/gallery/IMG_4463.webp" alt="" loading="lazy" decoding="async" />
             <div>
               <h3>Чорний фон</h3>
-              <p class="section-text">На чорному фоні фото набувають глибини та драматичності, створюючи класичний і стильний образ з чітким акцентом на головному об'єкті.</p>
+              <p class="section-text">Глибокі тіні підкреслюють контури обличчя та силует.</p>
             </div>
           </article>
           <article class="bg-item">
-            <span class="bg-swatch bg-red"></span>
+            <img src="images/gallery/IMG_5978.webp" alt="" loading="lazy" decoding="async" />
             <div>
               <h3>Червоний фон</h3>
-              <p class="section-text">На червоному фоні фото виходять яскравими та емоційними, поєднуючи класичну енергію кольору з ніжним акцентом на настрої й деталях.</p>
+              <p class="section-text">Насичений колір для виразних кадрів зі світлим одягом.</p>
             </div>
           </article>
           <article class="bg-item">
-            <span class="bg-swatch bg-brown"></span>
+            <img src="images/gallery/IMG_1298.webp" alt="" loading="lazy" decoding="async" />
             <div>
               <h3>Коричневий фон</h3>
-              <p class="section-text">Теплий коричневий фон додає кадрам глибини, камерності та м'якої преміальної атмосфери.</p>
+              <p class="section-text">Теплі відтінки для камерних портретів і природних текстур.</p>
             </div>
           </article>
         </div>
@@ -508,10 +519,10 @@
 
       <section class="cta-strip" id="cta-mid">
         <div>
-          <h2>Готові бронювати?</h2>
-          <p class="section-text">Оберіть слот за 1 хвилину — без дзвінків і довгого узгодження.</p>
+          <h2>Подаруй фотосесію</h2>
+          <p class="section-text">Обери електронний сертифікат або листівку з особистим побажанням. Замовлення — у Telegram.</p>
         </div>
-        <a class="cta-btn" href="#booking" data-open-booking>Відкрити бронювання</a>
+        <a class="cta-btn" href="https://t.me/pavaphoto?text=Хочу%20замовити%20сертифікат%20PAVA" target="_blank" rel="noopener">Замовити сертифікат ↗</a>
       </section>
 
             <section class="info-card" id="reviews">
@@ -577,7 +588,7 @@
 
 
       <section class="info-card" id="faq">
-        <h2>Питання, які нам часто задають</h2>
+        <h2>Часті запитання</h2>
         <div class="faq-list">
           <details>
             <summary>Чи можна до вас з домашніми улюбленцями?</summary>
@@ -593,7 +604,7 @@
           </details>
           <details>
             <summary>Як ви працюєте під час вимкнення світла?</summary>
-            <p class="section-text">Ми працюємо стабільно, бо в нас є EcoFlow якого нам вистачає приблизно на 3–3,5 години.</p>
+            <p class="section-text">Ми працюємо стабільно, бо в нас є EcoFlow, якого нам вистачає приблизно на 3–3,5 години.</p>
           </details>
           <details>
             <summary>У вас є подарунковий сертифікат?</summary>
@@ -638,30 +649,13 @@
               pavaphoto6@gmail.com
             </a>
           </li>
-          <li>
-            <a href="https://t.me/pavaphoto" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.17 13.5l-2.964-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.982.059z"/></svg>
-              @pavaphoto
-            </a>
-          </li>
-          <li>
-            <a href="https://instagram.com/pava_photostudio" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/></svg>
-              @pava_photostudio
-            </a>
-          </li>
-          <li>
-            <a href="https://www.google.com/maps/dir/?api=1&amp;destination=вул.+Королеви+Єлизавети+II,+16,+Дніпро,+Україна" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              м. Дніпро, вул. Королеви Єлизавети II, 16
-            </a>
-          </li>
           <li class="footer-hours">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             Щодня 09:00–21:00
           </li>
         </ul>
         <div class="footer-map">
+          <div id="entrance"></div>
           <div class="footer-location-card">
             <div class="footer-location-info">
               <p class="footer-location-kicker">АДРЕСА СТУДІЇ</p>
@@ -733,7 +727,7 @@
                 <textarea name="notes" rows="3" maxlength="500" placeholder="Побажання по залу або реквізиту"></textarea>
               </label>
 
-              <p class="booking-rules-notice">Натискаючи «Забронювати», ви підтверджуєте, що ознайомились із <a href="#" data-open-rules>правилами студії</a>.</p>
+              <p class="booking-rules-notice">Переходячи до оплати, ви підтверджуєте, що ознайомилися з <a href="#" data-open-rules>правилами студії</a>.</p>
               <button type="submit" id="booking-submit">Перейти до оплати</button>
               <p id="form-status" class="status" aria-live="polite"></p>
             </form>
@@ -812,7 +806,7 @@
               </span>
               <h3>Фотофон</h3>
             </div>
-            <p>Фон паперовий — легко забруднюється і складно очищується. Просимо стежти за чистотою взуття та заклеювати підошву.</p>
+            <p>Фон паперовий — легко забруднюється і складно очищується. Просимо стежити за чистотою взуття та заклеювати підошву.</p>
             <p>Якщо плануєте принести <strong>живі квіти</strong> або ваша ідея може забруднити фон — будь ласка, попередьте нас про це заздалегідь.</p>
           </div>
 
@@ -836,9 +830,12 @@
       </div>
     </div>
 
-    <script src="app.js?v=2"></script>
-    <script src="gallery.js?v=4"></script>
-    <script src="interactions.js?v=4"></script>
+    <a href="#booking" data-open-booking id="sticky-book" class="sticky-book">Забронювати</a>
+    <script src="app.js?v=4"></script>
+    <script src="schedule.js"></script>
+    <script src="gallery.js?v=6"></script>
+    <script src="interactions.js?v=6"></script>
+    <script src="studio.js"></script>
   </body>
 </html>
 

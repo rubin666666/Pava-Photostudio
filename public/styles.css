@@ -1,4 +1,4 @@
-@import url('legacy.css?v=3');
+@import url('legacy.css?v=4');
 
 /* Pava design system. Legacy compatibility rules are isolated in legacy.css. */
 :root {
@@ -1478,8 +1478,8 @@ h3 {
 }
 
 .booking-form label {
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 0.78rem;
+  color: var(--text);
+  font-size: 0.9rem;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -2264,21 +2264,192 @@ textarea:focus {
   }
 }
 
+/* Studio layout */
+:root {
+  --rose: #ee9aa9;
+}
+
+:focus-visible {
+  outline-color: var(--rose);
+}
+
+.booking-form :is(input, textarea, select) {
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  background-color: var(--surface-2);
+  color-scheme: dark;
+}
+
 @media (min-width: 901px) {
-  .hero-brand {
-    width: min(440px, 36vw);
-  }
+  .nav-links a { white-space: nowrap; }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .nav-links { gap: 0; }
+  .nav-links a { padding-inline: .48rem; font-size: .8rem; }
+}
 
-  .intro-columns {
-    max-width: 1060px;
+@media (max-width: 900px) {
+  .nav-links {
+    max-height: calc(100dvh - 86px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+.hero {
+  min-height: 100svh;
+  padding-block: 6.5rem 5rem;
+}
+
+.hero .container {
+  padding-right: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hero .hero-brand {
+  width: min(39vw, 43svh, 410px);
+  translate: -6% 0;
+  margin: 0 0 .65rem;
+}
+
+.hero .hero-logo { display: block; }
+.hero-title {
+  max-width: min(15em, 100%);
+  font-size: clamp(2rem, 3vw, 3.1rem);
+  margin-bottom: .5rem;
+}
+
+.hero .subtitle { color: #f4e7e5; line-height: 1.55; }
+.hero .typed-word, .intro-kicker, .review-stars, .stat-item .stat-suffix,
+.footer-location-kicker { color: var(--rose); }
+
+.hero .hero-actions { margin-top: 1.55rem; }
+.hero .hero-actions .cta-btn {
+  width: auto;
+  inline-size: auto;
+  min-inline-size: 12.75rem;
+  column-gap: .7rem;
+  white-space: normal;
+}
+.hero-scroll { bottom: 1rem; }
+.main-page > section:not(.cta-strip) { animation: none; }
+.main-page > .intro-story {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  text-align: left;
+}
+.story-copy .intro-kicker { text-transform: uppercase; }
+.story-copy h2 { margin-bottom: 1.35rem; text-wrap: balance; }
+.story-copy .intro-lead {
+  font: 500 clamp(1.4rem, 2vw, 1.85rem)/1.28 var(--font-heading);
+  margin: 0 0 1.2rem;
+}
+.story-copy .section-text {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  color: var(--muted);
+}
+.story-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .8rem;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--rose);
+}
+.story-link:hover { color: white; }
+.intro-story .intro-photo { margin: 0; height: 100%; min-height: 420px; position: relative; }
+.intro-story .intro-photo img { position: absolute; inset: 0; height: 100%; }
+.stat-row .stat-item { display: block; text-align: center; }
+.stat-item .stat-num { font-size: clamp(3rem, 5vw, 5rem); }
+.stat-item .stat-suffix { font-size: clamp(2rem, 3.5vw, 3.4rem); }
+.price-line { margin: auto 0 .8rem; padding-top: 1rem; }
+.price-item .price-cta { margin-top: 0; }
+.price-popular .price-cta { background: var(--purple-hover); }
+.price-item .price-badge { top: -.75rem; font-size: .65rem; }
+.main-page .bg-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bg-grid .bg-item {
+  display: block;
+  overflow: hidden;
+  min-height: 0;
+  padding: 0;
+}
+.bg-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 28%;
+}
+.bg-item > div { padding: 1.2rem; }
+.bg-item .section-text { margin: 0; line-height: 1.55; font-size: .9rem; }
+.reviews-track .review-card { padding: clamp(1.4rem, 3vw, 2.6rem); }
+.review-card p { font-size: clamp(1.2rem, 1.85vw, 1.65rem); }
+.review-meta { margin-bottom: .85rem; }
+.review-meta .review-avatar { display: none; }
+.reviews-dot {
+  height: 32px;
+  background-clip: content-box;
+  padding: 14px 0;
+}
+.reviews-dot.is-active { background-clip: content-box; }
+.footer .footer-tagline { font-size: clamp(1.35rem, 2vw, 2rem); line-height: 1.15; }
+
+@media (max-width: 950px) {
+  .main-page .bg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .main-page > .intro-story { grid-template-columns: 1fr; }
+  .intro-story .intro-photo { min-height: 0; height: clamp(250px, 60vw, 420px); }
+}
+
+@media (max-width: 640px) {
+  .container.main-page { width: 100%; padding: 0; }
+  .hero { padding-block: 6rem 2.5rem; min-height: min(100svh, 800px); }
+  .hero .hero-brand { width: min(65vw, 37svh, 290px); }
+  .hero .hero-actions .cta-btn { width: 100%; min-inline-size: 0; }
+  .hero .subtitle { font-size: 1rem; }
+  .main-page > section:not(.cta-strip) { padding-block: 2.15rem; }
+  .main-page .stats-section { padding: .65rem 1.2rem !important; }
+  .stats-grid .stat-row { padding: .8rem 0; }
+  .stats-grid .stat-row .stat-item {
     display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-    gap: clamp(2rem, 5vw, 4.5rem);
+    grid-template-columns: auto auto 1fr;
+    align-items: baseline;
+    gap: 0;
+    width: 100%;
   }
+  .stat-row .stat-item .stat-num { font-size: 2.2rem; }
+  .stat-row .stat-item .stat-suffix { font-size: 1.5rem; }
+  .stat-row .stat-item p {
+    grid-column: 3;
+    text-align: right;
+    letter-spacing: normal;
+    text-transform: none;
+    margin: 0;
+    font-size: .86rem;
+  }
+  .price-grid .price-item { min-height: 0; padding: 1.25rem; }
+  .price-grid .price-item h3 { font-size: 1.8rem; }
+  .discount-grid .discount-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: .6rem 1.2rem;
+  }
+  .main-page .bg-grid { gap: .65rem; }
+  .bg-item > div { padding: .85rem .7rem; }
+  .bg-item h3 { font-size: clamp(1rem, 4.8vw, 1.25rem); overflow-wrap: anywhere; }
+  .booking-modal-dialog h2 { font-size: clamp(1.8rem, 8vw, 2.35rem); }
+  .booking-form label, .inline-fields { min-width: 0; }
+  .nav-links a { white-space: normal; }
+  .bg-item .section-text { font-size: .82rem; }
+  .footer-top .footer-socials { flex-direction: row; max-width: 100%; }
+  .footer-top .footer-socials a { padding-inline: .4rem; }
+}
 
-  .intro-column + .intro-column {
-    margin-top: 0;
-    padding-left: clamp(1.5rem, 3vw, 3rem);
-    border-left: 1px solid var(--border);
-  }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; }
 }
