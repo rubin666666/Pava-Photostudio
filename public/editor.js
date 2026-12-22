@@ -2,8 +2,8 @@ const get=id=>document.getElementById(id);
 const feedback=get('editor-status');
 async function action(fn){
   feedback.textContent='Зачекайте…';
-  try{await fn();feedback.textContent='Готово';}
-  catch(error){feedback.textContent=error.message;}
+  try{await fn();feedback.textContent='Готово';notifyUser('Зміни збережено');}
+  catch(error){feedback.textContent=error.message;notifyUser(error.message,true);}
 }
 function addQuote(data={name:'',text:''}){
   const row=document.createElement('div');
@@ -35,7 +35,7 @@ window.loadEditor=async()=>{
       const row=document.createElement('p'),remove=document.createElement('button');
       row.textContent=item.caption+' ';
       remove.textContent='Видалити';
-      remove.onclick=()=>{if(confirm('Видалити файл?'))action(async()=>{
+      remove.onclick=async()=>{if(await studioDialog('Видалити файл?'))action(async()=>{
         await adminFetch('/api/admin/media/'+item.file,{method:'DELETE'});row.remove();
       });};
       row.append(remove);return row;

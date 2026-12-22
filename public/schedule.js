@@ -27,6 +27,9 @@ const summarySlot=document.createElement('p');
 summaryPrice.after(summarySlot);
 let firstDay='',requestId=0,quoteId=0;
 function setStep(contacts){
+  form.dataset.stage=contacts?'2':'1';
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    form.animate([{opacity:.4,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:240});
   step.textContent=contacts?'02 / Контакти':'01 / Тариф і час';
   [packageSelect.parentElement,calendar,forward].forEach(e=>e.hidden=contacts);
   [...contactFields,back,codeField,form.querySelector('.booking-rules-notice'),submitButton].forEach(e=>e.hidden=!contacts);
@@ -49,6 +52,9 @@ async function updateQuote(){
     if(!price)throw Error();
     form.elements.expectedPrice.value=price;
     summaryPrice.textContent=price.toLocaleString('uk-UA')+' грн';
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      summaryPrice.animate([{color:'#ee9aa9',transform:'translateY(5px)'},{transform:'translateY(0)'}],{duration:400});
+    notifyUser('Знижку застосовано');
     submitButton.disabled=false;
   }catch{if(id===quoteId){updatePackageSummary();statusEl.textContent='Перевірте код або очистьте поле.';}}
 }
@@ -109,6 +115,7 @@ function showReservation(result){
   const panel=document.createElement('div');
   panel.id='reservation';
   form.hidden=true;step.hidden=true;form.after(panel);
+  form.dataset.stage='3';
   const countdown=document.createElement('strong');
   panel.append(countdown);
   const pay=makeButton('Оплатити '+result.order.priceUah+' грн',()=>submitToLiqPay(result.payment));
@@ -140,9 +147,11 @@ async function manageVisit(){
       if(!id)throw Error();
       const result=await (await fetch('/api/booking/orders/'+encodeURIComponent(id)+'/status')).json();
       panel.textContent=result.status==='paid'?'Оплату підтверджено. '+result.date+' · '+result.time:'Оплату ще не підтверджено. ';
+      panel.classList.toggle('confirmed',result.status==='paid');
       panel.append(makeButton('Перевірити ще раз',()=>location.reload()));return;
     }
     const visit=await response.json();
+    panel.classList.add('confirmed');
     const stamp=date=>date.replace(/[-:]/g,'').replace(/\.\d+Z/,'Z');
     const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PAVA//Studio//UK','BEGIN:VEVENT','UID:'+visit.id+'@pava','DTSTAMP:'+stamp(new Date().toISOString()),'DTSTART:'+stamp(visit.start),'DTEND:'+stamp(visit.end),'SUMMARY:PAVA Photostudio','LOCATION:Дніпро — Королеви Єлизавети II 16','END:VEVENT','END:VCALENDAR',''];
     const download=document.createElement('a');
@@ -158,7 +167,7 @@ async function manageVisit(){
         const [day]=await fetchWeek(value,visit.packageId);
         if(value!==date.value)return;
         slots.replaceChildren(...day.slots.map(time=>makeButton(time,async()=>{
-          if(!confirm('Перенести запис на '+value+' о '+time+'?'))return;
+          if(!await studioDialog('Перенести запис на '+value+' о '+time+'?'))return;
           try{
             const r=await fetch('/api/booking/manage',{method:'PATCH',headers,body:JSON.stringify({date:value,time})});
             if(!r.ok)throw Error();

@@ -13,6 +13,7 @@
     <link rel="icon" type="image/png" href="images/logo.png?v=2" />
     <link rel="stylesheet" href="styles.css?v=74" />
     <link rel="stylesheet" href="/studio.css" />
+    <link rel="stylesheet" href="/edition.css" />
     <link rel="canonical" href="__BASE__/" />
     <meta property="og:url" content="__BASE__/" />
     <meta property="og:image" content="__BASE__/preview.jpg" />
@@ -51,6 +52,7 @@
   <body>
     <a class="skip-link" href="#main">Перейти до вмісту</a>
     <nav class="top-nav">
+      <span class="read-progress" aria-hidden="true"></span>
       <div class="container nav-inner">
         <a class="nav-brand" href="./">
           <img src="images/logo-white.png?v=2" alt="Pava Photo Studio" class="nav-logo" width="256" height="256" />
@@ -76,6 +78,8 @@
 
     <header class="hero">
       <div class="hero-film" aria-hidden="true"></div>
+      <div class="grain" aria-hidden="true"></div>
+      <div class="frame-index" aria-hidden="true"><i></i><i></i></div>
       <button class="film-toggle" type="button" aria-label="Призупинити зміну фото">Ⅱ</button>
       <div class="container">
         <div class="hero-brand hero-anim" style="--d:0" aria-label="Pava Photostudio">
@@ -151,6 +155,10 @@
           </div>
         </details>
       </section>
+      <figure class="spread">
+        <img src="images/gallery/IMG_1184.webp" loading="lazy" alt="Портрет на червоному тлі з виразною тінню">
+        <blockquote>За дзеркалом — камера.<br>Перед ним — тільки ти.</blockquote>
+      </figure>
       <section class="stats-section">
         <div class="stats-grid">
           <div class="stat-row stat-mobile">
@@ -176,6 +184,17 @@
 
       <section class="info-card" id="pricing">
         <h2>Прайс</h2>
+        <details class="guide plan-guide">
+          <summary>Який тариф мені підійде?</summary>
+          <p>Що хочеш встигнути за сеанс?</p>
+          <div class="plan-options">
+            <button type="button">Спробувати формат</button>
+            <button type="button">Змінити кілька образів</button>
+            <button type="button">Попрацювати з різними фонами</button>
+            <button type="button">Зняти серію без поспіху</button>
+          </div>
+          <div class="plan-result" aria-live="polite"></div>
+        </details>
         <div class="price-grid price-grid-4">
           <article class="price-item">
             <div>
@@ -517,6 +536,17 @@
         </div>
       </section>
 
+      <section class="info-card" id="compare">
+        <h2>Порівняй фони</h2>
+        <p class="section-text">Обери два фони й посунь межу між кадрами.</p>
+        <div class="compare-controls"></div>
+        <div class="split-frame">
+          <img loading="lazy" alt="Перший фон">
+          <img loading="lazy" alt="Другий фон">
+          <span aria-hidden="true">↔</span>
+          <input type="range" min="0" max="100" value="50" aria-label="Межа між фотографіями">
+        </div>
+      </section>
       <section class="cta-strip" id="cta-mid">
         <div>
           <h2>Подаруй фотосесію</h2>
@@ -587,6 +617,10 @@
       </section>
 
 
+      <figure class="spread mono">
+        <img src="images/gallery/IMG_0243.webp" loading="lazy" alt="Чорно-білий кадр у кріслі">
+        <blockquote>Можна не позувати.<br>Можна просто бути.</blockquote>
+      </figure>
       <section class="info-card" id="faq">
         <h2>Часті запитання</h2>
         <div class="faq-list">
@@ -831,11 +865,14 @@
     </div>
 
     <a href="#booking" data-open-booking id="sticky-book" class="sticky-book">Забронювати</a>
+    <button id="to-top" type="button" aria-label="Повернутися нагору" hidden>↑</button>
+    <script src="/feedback.js"></script>
     <script src="app.js?v=4"></script>
-    <script src="schedule.js"></script>
-    <script src="gallery.js?v=6"></script>
-    <script src="interactions.js?v=6"></script>
+    <script src="schedule.js?v=2"></script>
+    <script src="gallery.js?v=7"></script>
+    <script src="interactions.js?v=7"></script>
     <script src="studio.js"></script>
+    <script src="/edition.js"></script>
   </body>
 </html>
 

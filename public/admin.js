@@ -80,22 +80,32 @@ document.getElementById('admin-logout').addEventListener('click', () => { sessio
 bookingsBody.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-status]');
   if (!button) return;
-  await adminFetch(`api/admin/bookings/${button.dataset.id}/status`, { method: 'PATCH', body: JSON.stringify({ status: button.dataset.status }) });
-  loadAdmin();
+  if(!await studioDialog('Скасувати цей запис?')) return;
+  try {
+    await adminFetch(`api/admin/bookings/${button.dataset.id}/status`, { method: 'PATCH', body: JSON.stringify({ status: button.dataset.status }) });
+    notifyUser('Запис скасовано');
+    loadAdmin();
+  } catch(error){notifyUser(error.message,true);}
 });
 
 blockForm.addEventListener('submit', async (event) => {
   event.preventDefault();
-  await adminFetch('api/admin/blocks', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(blockForm))) });
-  blockForm.reset();
-  loadAdmin();
+  try {
+    await adminFetch('api/admin/blocks', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(blockForm))) });
+    blockForm.reset();
+    notifyUser('Час заблоковано');
+    loadAdmin();
+  } catch(error){notifyUser(error.message,true);}
 });
 
 blocksHost.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-block-id]');
   if (!button) return;
-  await adminFetch(`api/admin/blocks/${button.dataset.blockId}`, { method: 'DELETE' });
-  loadAdmin();
+  try {
+    await adminFetch(`api/admin/blocks/${button.dataset.blockId}`, { method: 'DELETE' });
+    notifyUser('Час розблоковано');
+    loadAdmin();
+  } catch(error){notifyUser(error.message,true);}
 });
 
 if (adminToken) loadAdmin();

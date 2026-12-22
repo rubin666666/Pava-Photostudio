@@ -5,9 +5,9 @@ test('gallery, calendar, menu, rotation and enlarged text',async({page})=>{
   await page.goto('/');
   await page.evaluate(()=>document.fonts.ready);
   await expect(page.locator('#matches')).toContainText('36');
-  await page.selectOption('#genre','pets');
+  await page.getByRole('button',{name:'З тваринами',exact:true}).click();
   await expect(page.locator('#studio-gallery .tile:visible')).toHaveCount(1);
-  await page.selectOption('#genre','');
+  await page.getByRole('button',{name:'Усі зйомки',exact:true}).click();
   await page.locator('#studio-gallery .tile').first().click();
   await page.locator('.gallery-lightbox-prev').click();
   await expect(page.locator('#gallery-lightbox-count')).toHaveText('36 / 36');
@@ -39,4 +39,31 @@ test('slow studio API and delayed pictures',async({page})=>{
   await page.locator('.price-popular a').click();
   await expect(page.locator('.times button').first()).toBeVisible();
   await expect(page.locator('.reviews-dot').first()).toBeAttached();
+});
+
+test('favorites survive reload, filmstrip, comparison and plan recommendation',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  const photos=page.locator('#studio-gallery .tile:visible');
+  const favorites=page.getByRole('button',{name:'♡ Обране'});
+  await photos.first().click();
+  await page.locator('.save-photo').click();
+  await page.reload();
+  await favorites.click();
+  await expect(photos).toHaveCount(1);
+  await photos.first().click();
+  await page.locator('.save-photo').click();
+  await page.keyboard.press('Escape');
+  await expect(photos).toHaveCount(0);
+  await favorites.click();
+  await page.getByRole('button',{name:'Фотоплівка'}).click();
+  await expect(photos).toHaveCount(36);
+  await page.getByLabel('Лівий фон').selectOption('1');
+  await expect(page.locator('.split-frame img').first()).toHaveAttribute('alt','Чорний фон');
+  await page.locator('.split-frame input').press('ArrowRight');
+  await expect(page.locator('.split-frame input')).toHaveValue('51');
+  await page.locator('.plan-guide summary').click();
+  await page.locator('.plan-options button').nth(2).click();
+  await page.locator('.plan-result button').click();
+  await expect(page.locator('#booking-package')).toHaveValue('90');
 });
