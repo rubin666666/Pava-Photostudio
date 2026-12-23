@@ -65,8 +65,14 @@ module.exports = function studio({ app, dbRun, dbGet, dbAll, dbPath, requireAdmi
     }
     res.type('webp').set('Cache-Control','public, max-age=86400').send(await previews.get(file));
   });
-  app.get('/preview.jpg',async(_,res)=>{
-    const image=await sharp(path.join(__dirname,'../public/images/main/IMG_7329.webp'))
+  app.get('/preview.jpg',async(req,res)=>{
+    const file=req.query.photo;
+    let src=path.join(__dirname,'../public/images/main/IMG_7329.webp');
+    if(typeof file==='string' && /^(IMG_[0-9-]+|[a-f0-9-]{36})\.webp$/.test(file)){
+      const candidate=path.join(file.startsWith('IMG_')?path.join(__dirname,'../public/images/gallery'):folder,file);
+      if(fs.existsSync(candidate))src=candidate;
+    }
+    const image=await sharp(src)
       .resize(1200,630,{position:'attention'}).jpeg({quality:86}).toBuffer();
     res.type('jpg').set('Cache-Control','public, max-age=86400').send(image);
   });

@@ -7,6 +7,16 @@
 #chart{display:flex;gap:3px;height:112px;margin:1rem 0}
 #chart button{flex:1;min-width:0;padding:0;background:linear-gradient(to top,#ac4057 max(var(--level),3px),var(--surface-2) 0);border:0;border-radius:5px}
 #chart button:hover{outline:1px solid var(--blush)}
+#chart button{background:linear-gradient(to top,#ae3e59 var(--paid),#91878b var(--paid) max(var(--level),3px),var(--surface-2) 0)}
+.legend{font-size:.83rem;color:var(--muted)}
+.preview-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+#preview-dialog{width:min(96vw,1440px);max-width:none;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:18px;padding:.7rem;margin:auto}
+#preview-dialog::backdrop{background:#090708cc}
+#preview-dialog form{display:flex;justify-content:end;margin-bottom:.5rem}
+#preview-window{overflow:auto}
+#preview-window iframe{display:block;margin:auto;border:none;height:76dvh;max-width:none}
+#announcement-preview:not(:empty){display:block;background:#431923;color:#fff6f1;border-radius:12px;padding:1rem;overflow-wrap:anywhere}
+#photo-sort div:has(:focus-visible),#photo-sort div:hover{outline:1px solid var(--blush);outline-offset:3px;border-radius:12px}
 #plan-chart div{display:grid;grid-template-columns:4rem 1fr 2rem;gap:1rem;align-items:center;margin-block:.65rem}
 #plan-chart progress{width:100%;accent-color:#ac4057}
 #period{width:auto;max-width:100%}

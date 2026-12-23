@@ -31,7 +31,7 @@
           <h2>Огляд за 30 днів</h2>
           <div id="totals"></div>
           <div class="chart-layout">
-            <div><h3>Створені записи</h3><div id="chart"></div><output id="chart-info"></output></div>
+            <div><h3>Створені записи</h3><div id="chart"></div><p class="legend">Бордовий — оплачені · сірий — решта</p><output id="chart-info"></output></div>
             <div><h3>Оплачені тарифи</h3><div id="plan-chart"></div></div>
           </div>
         </section>
@@ -58,11 +58,21 @@
 
         <section class="admin-panel">
           <h2>Налаштування студії</h2>
+          <div class="preview-actions">
+            <button type="button" id="desktop-preview">Перегляд · ПК</button>
+            <button type="button" id="mobile-preview">Перегляд · телефон</button>
+            <button type="button" id="undo-edit" hidden>Скасувати зміну</button>
+          </div>
+          <dialog id="preview-dialog" aria-label="Попередній перегляд сайту">
+            <form method="dialog"><button>Закрити ×</button></form>
+            <div id="preview-window"></div>
+          </dialog>
           <details>
             <summary>Акція над прайсом</summary>
             <form id="announcement-form">
               <label>Текст до 160 знаків (залиште порожнім, щоб прибрати)<input name="message" maxlength="160"></label>
               <label>Показувати включно до<input type="date" name="until"></label>
+              <output id="announcement-preview"></output>
               <button>Зберегти оголошення</button>
             </form>
             <p>Це лише повідомлення. Воно не змінює цін.</p>
@@ -105,7 +115,8 @@
               <label>Фон<select name="tone"><option value="white">Білий</option><option value="black">Чорний</option><option value="red">Червоний</option><option value="brown">Коричневий</option></select></label>
               <label>Зйомка<select name="genre"><option value="solo">Індивідуальна</option><option value="pair">Парна</option><option value="family">Сімейна</option><option value="pets">З тваринами</option><option value="group">Групова</option></select></label>
               <label>Опис або інструкція<input name="caption" required maxlength="160"></label>
-              <label>JPEG, PNG, WebP або MP4 до 40 МБ<input id="file" type="file" accept="image/jpeg,image/webp,image/png,video/mp4" required></label>
+              <label>Виберіть один або кілька файлів до 40 МБ кожен. Опис і категорії спільні для всієї добірки.<input id="file" type="file" multiple accept="image/jpeg,image/webp,image/png,video/mp4" required></label>
+              <output id="upload-progress"></output>
               <button>Опублікувати</button>
             </form>
             <div id="media-list"></div>
@@ -127,7 +138,7 @@
     <script src="/feedback.js"></script>
     <script src="admin.js?v=4"></script>
     <script src="dashboard.js"></script>
-    <script src="editor.js?v=4"></script>
+    <script src="editor.js?v=5"></script>
   </body>
 </html>
 

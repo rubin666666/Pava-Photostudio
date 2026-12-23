@@ -38,6 +38,7 @@ async function loadDashboard(){
       bar.title=day+' · '+(entry?.total||0)+' записів · оплачено: '+(entry?.paid||0);
       bar.setAttribute('aria-label',bar.title);
       bar.style.setProperty('--level',((entry?.total||0)*100/max)+'%');
+      bar.style.setProperty('--paid',((entry?.paid||0)*100/max)+'%');
       bar.onfocus=bar.onmouseenter=bar.onclick=()=>get('chart-info').textContent=bar.title;
       chart.append(bar);
     }
@@ -110,6 +111,4 @@ function showOrder(root,data){
     return item;
   }));
 }
-document.getElementById('save-order').onclick=()=>action(()=>adminFetch('/api/admin/gallery-order',{
-  method:'PUT',body:JSON.stringify({order:[...sorter.children].map(item=>item.dataset.file)})
-}));
+document.getElementById('save-order').onclick=()=>saveEdit('gallery-order',{order:[...sorter.children].map(item=>item.dataset.file)},'порядок фото');

@@ -75,7 +75,7 @@ app.use((req, res, next) => {
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data:",
-      "frame-src https://maps.google.com",
+      "frame-src 'self' https://maps.google.com",
       "connect-src 'self'",
       "form-action 'self' https://www.liqpay.ua",
       "base-uri 'self'",
@@ -94,13 +94,22 @@ const homepage = fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8'
 require('./config/journal')(app,base);
 app.get(['/','/index.html'],(req,res)=>{
   const saving=req.get('Save-Data')==='on'||/2g/.test(req.get('ECT')||'');
-  res.vary('Save-Data').vary('ECT').type('html').send(homepage.replace(
+  const photo=req.query.photo;
+  const page=typeof photo==='string' && /^(IMG_[0-9-]+|[a-f0-9-]{36})\.webp$/.test(photo)
+    ? homepage.replace('og:url" content="'+base+'/"','og:url" content="'+base+'/?photo='+photo+'"')
+      .replace('/preview.jpg"', '/preview.jpg?photo='+photo+'"')
+    : homepage;
+  res.vary('Save-Data').vary('ECT').type('html').send(page.replace(
     /<source srcset="images\/gallery\/(IMG_[\d-]+\.webp)" type="image\/webp" \/>/g,
     (_,file)=>saving ? `<source srcset="/photo/320/${file}">`
       : `<source sizes="(max-width:900px) 90vw, 45vw" srcset="/photo/320/${file} 320w, /photo/640/${file} 640w, /photo/960/${file} 960w, /images/gallery/${file} 1200w">`
   ));
 });
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'),{
+  setHeaders(res,file){
+    if(/\.(?:webp|jpg|png|woff2)$/i.test(file))res.set('Cache-Control','public, max-age=86400, stale-while-revalidate=604800');
+  }
+}));
 
 const dbAll = (sql, params = []) => new Promise((resolve, reject) => {
   db.all(sql, params, (error, rows) => (error ? reject(error) : resolve(rows)));

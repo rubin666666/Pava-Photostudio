@@ -32,7 +32,10 @@ function journal(app,base){
       <title>${title} | PAVA</title><meta name="description" content="${description}">
       <link rel="canonical" href="${base+url}"><meta property="og:title" content="${title}">
       <meta property="og:url" content="${base+url}"><meta property="og:description" content="${description}">
-      <meta property="og:image" content="${base}/images/gallery/IMG_${id}.webp">
+      <meta property="og:type" content="${post?'article':'website'}"><meta property="og:site_name" content="PAVA Photostudio">
+      <meta property="og:image" content="${base}/preview.jpg?photo=IMG_${id}.webp">
+      <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+      <meta name="twitter:card" content="summary_large_image">
       ${en?'<link rel="alternate" hreflang="uk" href="'+base+'/"><link rel="alternate" hreflang="en" href="'+base+'/en">':''}
       <link rel="manifest" href="/site.webmanifest"><link rel="stylesheet" href="/styles.css?v=74">
       <link rel="stylesheet" href="/journal.css"><script src="/experience.js" defer></script>

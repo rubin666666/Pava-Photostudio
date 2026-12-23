@@ -1,25 +1,45 @@
 (() => {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const slow=navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType||'');
+  const slow=document.documentElement.classList.contains('light-effects');
   const $=s=>document.querySelector(s);
   const home=!!$('#quiz-panel');
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
   // Send only fixed event names. Never collect paths, inputs or exception strings.
   const sent=new Set();
   function signal(name){
-    if(sent.has(name)||navigator.doNotTrack==='1')return;
+    if(window.self!==window.top||sent.has(name)||navigator.doNotTrack==='1')return;
     sent.add(name);
     fetch('/api/public-event/'+name,{method:'POST',keepalive:true,referrerPolicy:'no-referrer',credentials:'omit'}).catch(()=>{});
   }
   window.addEventListener('error',e=>signal(e.target instanceof HTMLImageElement?'image-error':'script-error'),true);
   window.addEventListener('unhandledrejection',()=>signal('script-error'));
   if(!home){signal(document.documentElement.lang==='en'?'english':'ideas');return;}
+  const reveal=new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting){
+      entry.target.classList.add('in-frame');
+      reveal.unobserve(entry.target);
+    }
+  });
+  document.querySelectorAll('.main-page h2:not(.sr-heading)').forEach(title=>{
+    if(title.children.length)return;
+    const words=title.textContent.trim().split(/\s+/);
+    title.replaceChildren();
+    words.forEach((word,i)=>{
+      const span=document.createElement('span');
+      span.textContent=word;
+      span.style.setProperty('--word',i);
+      if(/^(кадр|фони|фотосесію|дзеркала)$/i.test(word))span.className='ink';
+      title.append(i?' ':'',span);
+    });
+    reveal.observe(title);
+  });
+  document.querySelectorAll('#studio-gallery .tile,.art-preview').forEach(tile=>reveal.observe(tile));
   if(slow)document.querySelectorAll('#studio-gallery source').forEach(source=>{
     const id=source.nextElementSibling.getAttribute('src').split('/').pop();
     source.srcset='/photo/320/'+id;
   });
   try{
-    if(!sessionStorage.getItem('pava-intro')&&!location.hash&&!location.search&&!reduced.matches){
+    if(!slow&&!sessionStorage.getItem('pava-intro')&&!location.hash&&!location.search&&!reduced.matches){
       document.body.classList.add('first-visit');
       sessionStorage.setItem('pava-intro','1');
     }

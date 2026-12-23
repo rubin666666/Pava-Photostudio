@@ -1,6 +1,8 @@
 const film=document.querySelector('.hero-film');
 const pauseFilm=document.querySelector('.film-toggle');
-let paused=prefersReducedMotion||navigator.connection?.saveData;
+const lightEffects=navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'')||navigator.deviceMemory<=2;
+document.documentElement.classList.toggle('light-effects',lightEffects);
+let paused=prefersReducedMotion||lightEffects;
 pauseFilm.hidden=!!paused;
 pauseFilm.onclick=()=>{
   paused=!paused;
@@ -10,21 +12,24 @@ pauseFilm.onclick=()=>{
 };
 if(!paused){
   const frames=['','4463','1184','1305'];
+  const alternate=film.cloneNode(false);
+  film.after(alternate);
+  let visible=film;
   let frame=0;
   async function advance(){
     if(!paused&&!document.hidden&&scrollY<innerHeight){
       frame=(frame+1)%frames.length;
       const image=new Image();
       if(frame){
-        image.src='images/gallery/IMG_'+frames[frame]+'.webp';
+        image.src=(innerWidth<760?'/photo/960/':'images/gallery/')+'IMG_'+frames[frame]+'.webp';
         try{await image.decode();}catch{setTimeout(advance,1000);return;}
       }
-      if(!paused){
-        film.classList.remove('show-frame');
+      if(!paused&&!document.hidden&&scrollY<innerHeight){
+        visible.classList.remove('show-frame');
         if(frame){
-          film.style.backgroundImage='url('+image.src+')';
-          film.classList.add('show-frame');
-          film.animate([{filter:'blur(10px)',opacity:0},{filter:'blur(0)',opacity:1}],{duration:1150});
+          visible=visible===film?alternate:film;
+          visible.style.backgroundImage='url('+image.src+')';
+          visible.classList.add('show-frame');
         }
         document.querySelector('.frame-index').textContent='0'+(frame+1)+' / 04';
       }
@@ -33,7 +38,7 @@ if(!paused){
   }
   setTimeout(advance,8500);
 }
-fetch('/api/view',{method:'POST'}).catch(()=>{});
+if(window.self===window.top)fetch('/api/view',{method:'POST'}).catch(()=>{});
 async function loadStudio(){
   const response=await fetch('/api/studio',{signal:AbortSignal.timeout(8000)});
   const data=await response.json();

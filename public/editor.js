@@ -1,5 +1,55 @@
 const get=id=>document.getElementById(id);
 const feedback=get('editor-status');
+const preview=get('preview-dialog');
+for(const mode of ['desktop','mobile']){
+  get(mode+'-preview').onclick=()=>{
+    const frame=document.createElement('iframe');
+    frame.title='Сайт PAVA';
+    frame.style.width=mode==='desktop'?'1366px':'390px';
+    frame.src='/?preview=1';
+    get('preview-window').replaceChildren(frame);
+    preview.showModal();
+  };
+}
+preview.onclose=()=>get('preview-window').replaceChildren();
+const undo=get('undo-edit');
+async function readEdit(key){
+  if(key==='announcement'){
+    const {promo}=await adminFetch('/api/admin/activity');
+    return {message:promo?.message||'',until:promo?.until_day||''};
+  }
+  const {prices,discounts,reviews,order}=await adminFetch('/api/studio');
+  return key==='studio'?{prices,discounts,reviews}:{order};
+}
+let saving=false;
+function saveEdit(key,payload,label){
+  if(saving)return;
+  action(async()=>{
+    saving=true;
+    try{
+      const put=data=>adminFetch('/api/admin/'+key,{method:'PUT',body:JSON.stringify(data)});
+      const previous=await readEdit(key);
+      await put(payload);
+      undo.hidden=true;
+      const saved=await readEdit(key);
+      undo.textContent='Скасувати: '+label;
+      undo.hidden=JSON.stringify(saved)===JSON.stringify(previous);
+      undo.onclick=async()=>{
+        if(saving||!await studioDialog('Повернути попередні дані: '+label+'? Незбережені правки у формах буде втрачено.'))return;
+        action(async()=>{
+          saving=true;
+          try{
+            if(JSON.stringify(await readEdit(key))!==JSON.stringify(saved))throw Error('Дані вже змінилися. Оновіть сторінку.');
+            await put(previous);
+            undo.hidden=true;
+            await loadEditor();
+          }finally{saving=false;}
+        });
+      };
+      await loadActivity();
+    }finally{saving=false;}
+  });
+}
 async function action(fn){
   feedback.textContent='Зачекайте…';
   try{await fn();feedback.textContent='Готово';notifyUser('Зміни збережено');}
@@ -51,7 +101,7 @@ get('editor').onsubmit=e=>{
   e.preventDefault();
   const values=[...get('amounts').querySelectorAll('input')].map(i=>i.valueAsNumber);
   const reviews=[...get('quotes').children].map(row=>({name:row.children[0].value,text:row.children[1].value}));
-  action(()=>adminFetch('/api/admin/studio',{method:'PUT',body:JSON.stringify({prices:values.slice(0,4),discounts:values.slice(4),reviews})}));
+  saveEdit('studio',{prices:values.slice(0,4),discounts:values.slice(4),reviews},'тарифи й відгуки');
 };
 get('issue').onclick=()=>action(async()=>{
   const result=await adminFetch('/api/admin/vouchers',{method:'POST',body:JSON.stringify({category:get('category').selectedIndex})});
@@ -59,13 +109,23 @@ get('issue').onclick=()=>action(async()=>{
 });
 get('upload').onsubmit=e=>{
   e.preventDefault();
-  const form=e.currentTarget, file=get('file').files[0];
+  const form=e.currentTarget, files=Array.from(get('file').files);
+  const query=new URLSearchParams(new FormData(form));
   action(async()=>{
-    if(file.size>40*1024*1024)throw Error('Максимум 40 МБ');
+    if(files.some(file=>file.size>40*1024*1024))throw Error('Максимум 40 МБ на файл');
+    if(files.some(file=>query.get('kind')==='tour'?file.type!=='video/mp4':!['image/jpeg','image/png','image/webp'].includes(file.type)))throw Error('Формат файлу не відповідає розділу');
     form.querySelector('button').disabled=true;
+    const failed=[];
     try{
-      await adminFetch('/api/admin/media?'+new URLSearchParams(new FormData(form)),{method:'POST',headers:{'Content-Type':file.type},body:file});
+      for(const [i,file] of files.entries()){
+        get('upload-progress').textContent=(i+1)+' / '+files.length+' · '+file.name;
+        try{
+          await adminFetch('/api/admin/media?'+query,{method:'POST',headers:{'Content-Type':file.type},body:file});
+        }catch(err){failed.push(file.name+': '+err.message);}
+      }
       form.reset();await loadEditor();
+      get('upload-progress').textContent='Опубліковано: '+(files.length-failed.length)+' / '+files.length;
+      if(failed.length)throw Error('Не завантажено: '+failed.join('; '));
     }finally{form.querySelector('button').disabled=false;}
   });
 };
@@ -98,12 +158,11 @@ async function loadActivity(){
     const announcement=get('announcement-form');
     announcement.elements.message.value=promo?.message||'';
     announcement.elements.until.value=promo?.until_day||'';
+    announcement.oninput=()=>get('announcement-preview').textContent=announcement.elements.message.value.trim();
+    announcement.oninput();
     announcement.onsubmit=e=>{
       e.preventDefault();
-      action(async()=>{
-        await adminFetch('/api/admin/announcement',{method:'PUT',body:JSON.stringify(Object.fromEntries(new FormData(announcement)))});
-        await loadActivity();
-      });
+      saveEdit('announcement',Object.fromEntries(new FormData(announcement)),'оголошення');
     };
   }catch(error){notifyUser(error.message,true);}
 }

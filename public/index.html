@@ -8,6 +8,7 @@
     <meta property="og:title" content="Pava Photostudio — фотостудія без фотографа у Дніпрі" />
     <meta property="og:description" content="Твій простір для фотосесії без фотографа у центрі Дніпра." />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PAVA Photostudio" />
     <meta property="og:locale" content="uk_UA" />
     <meta name="theme-color" content="#120f11" />
     <link rel="icon" type="image/png" href="images/logo.png?v=2" />
@@ -24,15 +25,18 @@
     <link rel="canonical" href="__BASE__/" />
     <meta property="og:url" content="__BASE__/" />
     <meta property="og:image" content="__BASE__/preview.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Портрет у фотостудії PAVA в Дніпрі" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" href="/images/main/IMG_7329.webp" as="image" />
+    <link rel="preload" href="/images/main/IMG_7329.webp" as="image" fetchpriority="high" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "LocalBusiness",
+        "url": "__BASE__/",
+        "image": "__BASE__/preview.jpg",
         "name": "Pava Photostudio",
         "description": "Фотостудія без фотографа у Дніпрі",
         "telephone": "+380688961808",
@@ -205,6 +209,11 @@
         <p id="announcement" hidden></p>
         <details class="guide plan-guide">
           <summary>Який тариф мені підійде?</summary>
+          <div class="plan-inputs">
+            <label>Учасників<select id="people-count"><option>1</option><option>2</option><option>3</option><option>4</option><option value="5">5 і більше</option></select></label>
+            <label>Образів<select id="look-count"><option>1</option><option>2</option><option>3</option><option value="4">4 і більше</option></select></label>
+            <button type="button" id="match-plan">Підібрати час →</button>
+          </div>
           <p>Що хочеш встигнути за сеанс?</p>
           <div class="plan-options">
             <button type="button">Спробувати формат</button>
@@ -213,6 +222,11 @@
             <button type="button">Зняти серію без поспіху</button>
           </div>
           <div class="plan-result" aria-live="polite"></div>
+          <div class="plan-inputs">
+            <label>Порівняти<select id="plan-from"></select></label>
+            <label>З тарифом<select id="plan-to"></select></label>
+          </div>
+          <p id="plan-difference" aria-live="polite"></p>
         </details>
         <div class="price-grid price-grid-4">
           <article class="price-item">
@@ -927,9 +941,9 @@
     </nav>
     <script src="app.js?v=4"></script>
     <script src="schedule.js?v=2"></script>
-    <script src="gallery.js?v=9"></script>
+    <script src="gallery.js?v=10"></script>
     <script src="interactions.js?v=7"></script>
-    <script src="studio.js?v=2"></script>
+    <script src="studio.js?v=3"></script>
     <script src="/edition.js"></script>
     <script src="/atelier.js"></script>
   </body>
