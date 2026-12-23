@@ -4,6 +4,7 @@ const crypto = require('node:crypto');
 const sharp = require('sharp');
 const express = require('express');
 const { PACKAGES } = require('./booking');
+const { DateTime } = require('luxon');
 
 module.exports = function studio({ app, dbRun, dbGet, dbAll, dbPath, requireAdmin }) {
   const folder = path.resolve(dbPath === ':memory:' ? 'data' : path.dirname(dbPath), 'media');
@@ -11,6 +12,10 @@ module.exports = function studio({ app, dbRun, dbGet, dbAll, dbPath, requireAdmi
   const prices = Object.values(PACKAGES).map(p => p.priceUah);
   const defaults = { prices, discounts, reviews: null };
   const ready = Promise.all([
+    dbRun('CREATE TABLE IF NOT EXISTS site_events (day TEXT, event TEXT, total INTEGER, PRIMARY KEY(day,event))'),
+    dbRun('CREATE TABLE IF NOT EXISTS changes (id INTEGER PRIMARY KEY, action TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP)'),
+    dbRun('CREATE TABLE IF NOT EXISTS announcement (id INTEGER PRIMARY KEY, message TEXT, until_day TEXT)'),
+    dbRun('CREATE TABLE IF NOT EXISTS gallery_layout (id INTEGER PRIMARY KEY, files TEXT NOT NULL)'),
     dbRun('CREATE TABLE IF NOT EXISTS studio (id INTEGER PRIMARY KEY, settings TEXT)'),
     dbRun('CREATE TABLE IF NOT EXISTS media (file TEXT PRIMARY KEY, kind TEXT, caption TEXT, tone TEXT, genre TEXT)'),
     dbRun('CREATE TABLE IF NOT EXISTS visits (day TEXT PRIMARY KEY, views INTEGER NOT NULL)'),
@@ -28,6 +33,26 @@ module.exports = function studio({ app, dbRun, dbGet, dbAll, dbPath, requireAdmi
   }
   app.use('/media', express.static(folder, { index:false, immutable:true, maxAge:'1y' }));
   const previews = new Map();
+  app.get('/icon/:size.png',async(req,res)=>{
+    const size=Number(req.params.size);
+    if(![192,512].includes(size))return res.sendStatus(404);
+    const icon=await sharp(path.join(__dirname,'../public/images/pava-logo-hero.png'))
+      .resize(size,size,{fit:'contain',background:'#211419'}).flatten({background:'#211419'}).png().toBuffer();
+    res.type('png').set('Cache-Control','public, max-age=86400').send(icon);
+  });
+  app.get('/photo/:width/:file',async(req,res)=>{
+    const {file}=req.params,width=Number(req.params.width);
+    if(![320,640,960].includes(width)||!/^(IMG_[0-9-]+|[a-f0-9-]{36})\.webp$/.test(file))return res.sendStatus(404);
+    const src=path.join(file.startsWith('IMG_')?path.join(__dirname,'../public/images/gallery'):folder,file);
+    if(!fs.existsSync(src))return res.sendStatus(404);
+    const key=width+'/'+file;
+    if(!previews.has(key)){
+      if(previews.size>=96)previews.delete(previews.keys().next().value);
+      previews.set(key,sharp(src).resize({width,withoutEnlargement:true}).webp({quality:width===320?69:80}).toBuffer());
+    }
+    try{res.type('webp').set('Cache-Control','public, max-age=86400').send(await previews.get(key));}
+    catch{previews.delete(key);res.sendStatus(404);}
+  });
   app.get('/thumb/:file',async(req,res)=>{
     const {file}=req.params;
     const original=/^IMG_[0-9-]+\.webp$/.test(file);
@@ -50,7 +75,65 @@ module.exports = function studio({ app, dbRun, dbGet, dbAll, dbPath, requireAdmi
   }
   app.get('/api/studio', async (_,res)=>{
     const data = await settings();
-    res.json({ ...data, media:await dbAll('SELECT * FROM media ORDER BY rowid DESC') });
+    const layout=await dbGet('SELECT files FROM gallery_layout WHERE id=1');
+    const announcement=await dbGet('SELECT message FROM announcement WHERE until_day>=?',[DateTime.now().setZone('Europe/Kyiv').toISODate()]);
+    res.json({ ...data, announcement:announcement?.message,order:layout?JSON.parse(layout.files):[], media:await dbAll('SELECT * FROM media ORDER BY rowid DESC') });
+  });
+  const events=['english','ideas','quiz','gallery','contact','image-error','script-error'];
+  app.post('/api/public-event/:name',async(req,res)=>{
+    if(!events.includes(req.params.name))return res.sendStatus(400);
+    await ready;
+    await dbRun("INSERT INTO site_events VALUES(date('now'),?,1) ON CONFLICT(day,event) DO UPDATE SET total=total+1",[req.params.name]);
+    res.sendStatus(204);
+  });
+  app.get('/api/admin/activity',requireAdmin,async(_,res)=>{
+    await ready;
+    const counts=await dbAll("SELECT event,SUM(total) AS total FROM site_events WHERE day>=date('now','-29 days') GROUP BY event");
+    const history=await dbAll('SELECT action,created FROM changes ORDER BY id DESC LIMIT 50');
+    const promo=await dbGet('SELECT message,until_day FROM announcement');
+    res.json({counts,history,promo});
+  });
+  app.use('/api/admin',(req,res,next)=>{
+    const action={'/gallery-order':'Порядок галереї','/studio':'Тарифи й відгуки','/media':'Медіа','/announcement':'Оголошення'}['/'+req.path.split('/')[1]];
+    if(action&&req.method!=='GET')res.once('finish',()=>{
+      if(res.statusCode>=200&&res.statusCode<300)dbRun('INSERT INTO changes(action) VALUES(?)',[req.method+' · '+action]).catch(()=>console.error('Activity log unavailable'));
+    });
+    next();
+  });
+  app.put('/api/admin/announcement',requireAdmin,async(req,res)=>{
+    const message=String(req.body.message||'').trim(),until=String(req.body.until||'');
+    if(message.length>160||message&&(!/^\d{4}-\d\d-\d\d$/.test(until)||!DateTime.fromISO(until).isValid))
+      return res.status(400).json({error:'Перевірте текст і дату завершення.'});
+    await ready;
+    if(message)await dbRun('INSERT OR REPLACE INTO announcement VALUES(1,?,?)',[message,until]);
+    else await dbRun('DELETE FROM announcement');
+    res.sendStatus(204);
+  });
+  app.put('/api/admin/gallery-order',requireAdmin,async(req,res)=>{
+    const {order}=req.body;
+    const originals=await fs.promises.readdir(path.join(__dirname,'../public/images/gallery'));
+    const uploaded=await dbAll("SELECT file FROM media WHERE kind='gallery'");
+    const files=new Set([...originals.filter(f=>f.endsWith('.webp')),...uploaded.map(m=>m.file)]);
+    if(!Array.isArray(order)||order.length!==new Set(order).size||order.some(file=>!files.has(file)))
+      return res.status(400).json({error:'Перевірте список фотографій.'});
+    await dbRun('INSERT OR REPLACE INTO gallery_layout VALUES(1,?)',[JSON.stringify(order)]);
+    res.sendStatus(204);
+  });
+  app.get('/api/admin/dashboard',requireAdmin,async(req,res)=>{
+    const month=DateTime.fromFormat(String(req.query.month),'yyyy-MM',{zone:'Europe/Kyiv'});
+    if(!month.isValid)return res.status(400).json({error:'Неправильний місяць.'});
+    const start=month.startOf('month').toISODate(),end=month.endOf('month').toISODate();
+    const intervals=await dbAll(`SELECT booking_date AS day,start_minutes AS start,end_minutes AS finish,status
+      FROM booking_orders WHERE booking_date BETWEEN ? AND ? AND
+      (status='paid' OR (status='pending_payment' AND expires_at>datetime('now')))
+      UNION ALL SELECT booking_date,start_minutes,end_minutes,'blocked' FROM blocked_slots
+      WHERE booking_date BETWEEN ? AND ? ORDER BY day,start`,[start,end,start,end]);
+    const series=await dbAll(`SELECT date(created_at) AS day,COUNT(*) AS total,
+      SUM(CASE WHEN status='paid' THEN 1 ELSE 0 END) AS paid
+      FROM booking_orders WHERE created_at>=date('now','-29 days') GROUP BY day ORDER BY day`);
+    const plans=await dbAll(`SELECT package_id AS id, COUNT(*) AS total FROM booking_orders
+      WHERE created_at>=date('now','-29 days') AND status='paid' GROUP BY package_id`);
+    res.json({intervals,series,plans,today:DateTime.utc().toISODate()});
   });
   app.post('/api/view',async (_,res)=>{
     await ready;

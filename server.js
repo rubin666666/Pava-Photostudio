@@ -89,14 +89,16 @@ app.use((req, res, next) => {
 });
 app.use(express.json({ limit: '20kb' }));
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
-const homepage = fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8');
-app.get(['/','/index.html'],(_,res)=>{
-  const base = /^https?:\/\/[a-z0-9.:-]+$/i.test(PUBLIC_URL) ? PUBLIC_URL : '';
-  res.type('html').send(homepage.replaceAll('__BASE__',base));
-});
-app.get('/sitemap.xml',(_,res)=>{
-  if(!PUBLIC_URL) return res.sendStatus(404);
-  res.type('xml').send('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+PUBLIC_URL+'/</loc></url></urlset>');
+const base = /^https?:\/\/[a-z0-9.:-]+$/i.test(PUBLIC_URL) ? PUBLIC_URL : '';
+const homepage = fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8').replaceAll('__BASE__',base);
+require('./config/journal')(app,base);
+app.get(['/','/index.html'],(req,res)=>{
+  const saving=req.get('Save-Data')==='on'||/2g/.test(req.get('ECT')||'');
+  res.vary('Save-Data').vary('ECT').type('html').send(homepage.replace(
+    /<source srcset="images\/gallery\/(IMG_[\d-]+\.webp)" type="image\/webp" \/>/g,
+    (_,file)=>saving ? `<source srcset="/photo/320/${file}">`
+      : `<source sizes="(max-width:900px) 90vw, 45vw" srcset="/photo/320/${file} 320w, /photo/640/${file} 640w, /photo/960/${file} 960w, /images/gallery/${file} 1200w">`
+  ));
 });
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -249,6 +251,7 @@ function bookingRateLimit(req, res, next) {
 
 const { DateTime } = require('luxon');
 const catalog = require('./config/studio')({app,dbRun,dbGet,dbAll,dbPath,requireAdmin});
+app.locals.catalog=catalog;
 const {notify,quote} = require('./config/manage')({app,dbGet,dbRun,catalog,isDateWithinBookingWindow,
   getAvailableSlots,minutesFromTime,bookingRateLimit,publicUrl:PUBLIC_URL});
 app.get('/api/booking/config', async (_, res) => {

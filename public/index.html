@@ -14,6 +14,13 @@
     <link rel="stylesheet" href="styles.css?v=74" />
     <link rel="stylesheet" href="/studio.css" />
     <link rel="stylesheet" href="/edition.css" />
+    <link rel="stylesheet" href="/atelier.css" />
+    <link rel="stylesheet" href="/journal.css" />
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="apple-touch-icon" href="/icon/192.png">
+    <link rel="alternate" hreflang="uk" href="__BASE__/">
+    <link rel="alternate" hreflang="en" href="__BASE__/en">
+    <script src="/experience.js" defer></script>
     <link rel="canonical" href="__BASE__/" />
     <meta property="og:url" content="__BASE__/" />
     <meta property="og:image" content="__BASE__/preview.jpg" />
@@ -63,7 +70,7 @@
           <span></span>
         </button>
         <div class="nav-links" id="site-menu">
-          <a href="./">Головна</a>
+          <a href="/ideas">Ідеї</a>
           <a href="#about">Про студію</a>
           <a href="#pricing">Прайс</a>
           <a href="#gallery">Галерея</a>
@@ -71,18 +78,20 @@
           <a href="#" data-open-rules>Правила</a>
           <a href="#reviews">Відгуки</a>
           <a href="#footer-contacts">Контакти</a>
+          <a href="/en" lang="en" aria-label="EN · English">EN</a>
           <a href="#booking" data-open-booking>Забронювати</a>
         </div>
       </div>
     </nav>
 
-    <header class="hero">
+    <header class="hero" id="top">
       <div class="hero-film" aria-hidden="true"></div>
       <div class="grain" aria-hidden="true"></div>
-      <div class="frame-index" aria-hidden="true"><i></i><i></i></div>
+      <div class="frame-index" aria-hidden="true">01 / 04</div>
       <button class="film-toggle" type="button" aria-label="Призупинити зміну фото">Ⅱ</button>
       <div class="container">
         <div class="hero-brand hero-anim" style="--d:0" aria-label="Pava Photostudio">
+          <svg class="bird-line" viewBox="0 0 140 140" fill="none" aria-hidden="true"><path pathLength="1" d="M88 12c-11 2-5 7 6 10s3 8 9 12c-11-1-9-9-15-7-10 4 7 23 5 38-2 22-37 29-45 0 17-14 37-11 31 6-5 9-17 8-24 2-22 8-39 50-29 50l13-2q0-23 9-33"/></svg>
           <img src="images/pava-logo-hero.png?v=1" alt="Pava Photostudio" class="hero-logo" width="1400" height="1410" />
         </div>
         <h1 class="hero-title hero-anim" style="--d:1">Фотостудія без фотографа у Дніпрі</h1>
@@ -104,6 +113,7 @@
 
     <main class="container main-page" id="main">
       <section class="benefit-strip" aria-label="Переваги фотопростору">
+        <h2 class="sr-heading">Переваги фотопростору</h2>
         <div class="benefit-strip-inner">
           <div class="intro-points">
             <article class="intro-point">
@@ -182,8 +192,17 @@
         </div>
       </section>
 
+      <section class="info-card" id="quiz">
+        <div class="quiz-intro">
+          <p class="intro-kicker">PAVA / 5 ЗАПИТАНЬ</p>
+          <h2>Яка зйомка тобі пасує?</h2>
+          <p class="section-text">Підберемо фон, світло й тривалість. Відповіді залишаються на твоєму пристрої.</p>
+        </div>
+        <div id="quiz-panel"></div>
+      </section>
       <section class="info-card" id="pricing">
         <h2>Прайс</h2>
+        <p id="announcement" hidden></p>
         <details class="guide plan-guide">
           <summary>Який тариф мені підійде?</summary>
           <p>Що хочеш встигнути за сеанс?</p>
@@ -248,6 +267,7 @@
             <select id="genre" aria-label="Тип зйомки"><option value="">Усі зйомки</option><option value="solo">Індивідуальні</option><option value="pair">Парні</option><option value="family">Сімейні</option><option value="pets">З тваринами</option><option value="group">Групові</option></select>
             <span id="matches" role="status"></span>
           </div>
+          <div id="empty-selection" hidden><span aria-hidden="true">♡</span><h3>Твоя добірка починається з одного кадру</h3><p>Відкрий фото й натисни сердечко. Збережені кадри залишаться тут у цьому браузері.</p><button type="button">Переглянути всі фото</button></div>
           <div class="gallery gallery-large" id="studio-gallery">
             <div class="tile tile-1 photo-tile">
               <picture>
@@ -536,6 +556,21 @@
         </div>
       </section>
 
+      <section class="info-card atelier" id="atelier">
+        <div class="art-preview">
+          <img loading="lazy" alt="" id="art-image">
+          <span id="art-index"></span>
+          <div><button type="button" aria-label="Попередній приклад">←</button><button type="button" aria-label="Наступний приклад">→</button></div>
+        </div>
+        <div>
+          <p class="intro-kicker">PAVA / ВІРТУАЛЬНА СТУДІЯ</p>
+          <h2>Створи свій кадр</h2>
+          <p class="section-text">Обери настрій зйомки. Додамо побажання до запису.</p>
+          <div id="art-options"></div>
+          <p class="art-hint">Світло й чорно-білий ефект змодельовані для перегляду. Готові фото можуть відрізнятися.</p>
+          <button type="button" class="cta-btn" id="art-book">Забронювати цей образ →</button>
+        </div>
+      </section>
       <section class="info-card" id="compare">
         <h2>Порівняй фони</h2>
         <p class="section-text">Обери два фони й посунь межу між кадрами.</p>
@@ -552,7 +587,15 @@
           <h2>Подаруй фотосесію</h2>
           <p class="section-text">Обери електронний сертифікат або листівку з особистим побажанням. Замовлення — у Telegram.</p>
         </div>
-        <a class="cta-btn" href="https://t.me/pavaphoto?text=Хочу%20замовити%20сертифікат%20PAVA" target="_blank" rel="noopener">Замовити сертифікат ↗</a>
+        <div class="gift-fields">
+          <label>Для кого<input id="gift-name" maxlength="40" placeholder="Ім’я отримувача"></label>
+          <label>Тривалість<select id="gift-time"><option>30 хв</option><option selected>60 хв</option><option>90 хв</option><option>120 хв</option></select></label>
+          <a class="cta-btn" id="gift-order" href="https://t.me/pavaphoto" target="_blank" rel="noopener">Замовити в Telegram ↗</a>
+        </div>
+        <button class="envelope" type="button" aria-expanded="false">
+          <span class="gift-paper"><small>PAVA / PHOTOSTUDIO</small><strong id="gift-who">Для тебе</strong><span id="gift-duration">60 хв</span><small>ЗРАЗОК СЕРТИФІКАТА</small></span>
+          <span class="gift-front"><img loading="lazy" src="images/logo-white.png" alt=""><span>Відкрити конверт</span></span>
+        </button>
       </section>
 
             <section class="info-card" id="reviews">
@@ -621,6 +664,17 @@
         <img src="images/gallery/IMG_0243.webp" loading="lazy" alt="Чорно-білий кадр у кріслі">
         <blockquote>Можна не позувати.<br>Можна просто бути.</blockquote>
       </figure>
+      <section class="info-card" id="journal">
+        <h2>Ідеї для зйомки</h2>
+        <div class="ribbon">
+          <a href="/ideas/couple"><img src="/photo/640/IMG_0485.webp" loading="lazy" alt="">Для двох ↗</a>
+          <a href="/ideas/family"><img src="/photo/640/IMG_3514.webp" loading="lazy" alt="">Для родини ↗</a>
+          <a href="/ideas/pets"><img src="/photo/640/IMG_9506.webp" loading="lazy" alt="">З улюбленцем ↗</a>
+          <a href="/ideas/portrait"><img src="/photo/640/IMG_4463.webp" loading="lazy" alt="">Наодинці ↗</a>
+          <a href="/ideas/movement"><img src="/photo/640/IMG_5978.webp" loading="lazy" alt="">У русі ↗</a>
+        </div>
+        <div class="ribbon-tools"><a href="/ideas">Усі статті →</a><button type="button" id="ribbon-pause">Призупинити</button></div>
+      </section>
       <section class="info-card" id="faq">
         <h2>Часті запитання</h2>
         <div class="faq-list">
@@ -867,12 +921,17 @@
     <a href="#booking" data-open-booking id="sticky-book" class="sticky-book">Забронювати</a>
     <button id="to-top" type="button" aria-label="Повернутися нагору" hidden>↑</button>
     <script src="/feedback.js"></script>
+    <nav class="dock" aria-label="Швидкі переходи">
+      <a href="#top" aria-label="Нагору">↑</a>
+      <a href="#gallery">Галерея</a><a href="#atelier">Студія</a><a href="#pricing">Прайс</a><a href="#booking" data-open-booking>Запис</a>
+    </nav>
     <script src="app.js?v=4"></script>
     <script src="schedule.js?v=2"></script>
-    <script src="gallery.js?v=7"></script>
+    <script src="gallery.js?v=9"></script>
     <script src="interactions.js?v=7"></script>
-    <script src="studio.js"></script>
+    <script src="studio.js?v=2"></script>
     <script src="/edition.js"></script>
+    <script src="/atelier.js"></script>
   </body>
 </html>
 

@@ -10,12 +10,14 @@
     <link rel="stylesheet" href="styles.css?v=74" />
     <link rel="stylesheet" href="admin.css?v=6" />
     <link rel="stylesheet" href="/edition.css" />
+    <link rel="stylesheet" href="/dashboard.css" />
   </head>
   <body class="admin-page">
     <main class="admin-shell">
       <header class="admin-header">
         <a href="./" aria-label="Повернутися на сайт"><img src="images/logo-white.png?v=2" alt="" width="64" height="64" /></a>
         <div><p class="intro-kicker">PAVA PHOTOSTUDIO</p><h1>Керування записами</h1></div>
+        <button type="button" id="theme">Світла тема</button>
       </header>
 
       <section class="admin-login" id="admin-login">
@@ -25,6 +27,19 @@
       </section>
 
       <div id="admin-content" hidden>
+        <section class="admin-panel overview">
+          <h2>Огляд за 30 днів</h2>
+          <div id="totals"></div>
+          <div class="chart-layout">
+            <div><h3>Створені записи</h3><div id="chart"></div><output id="chart-info"></output></div>
+            <div><h3>Оплачені тарифи</h3><div id="plan-chart"></div></div>
+          </div>
+        </section>
+        <section class="admin-panel">
+          <div class="admin-panel-heading"><h2>Зайнятість студії</h2><input type="month" aria-label="Місяць" id="period"></div>
+          <div id="month-grid"></div>
+          <p id="day-info" role="status"></p>
+        </section>
         <section class="admin-toolbar">
           <label>Показати записи від <input id="admin-from" type="date" /></label>
           <button id="admin-refresh" type="button">Оновити</button>
@@ -42,8 +57,31 @@
         </section>
 
         <section class="admin-panel">
-          <h2>За останні 30 днів</h2>
-          <p id="metrics"></p>
+          <h2>Налаштування студії</h2>
+          <details>
+            <summary>Акція над прайсом</summary>
+            <form id="announcement-form">
+              <label>Текст до 160 знаків (залиште порожнім, щоб прибрати)<input name="message" maxlength="160"></label>
+              <label>Показувати включно до<input type="date" name="until"></label>
+              <button>Зберегти оголошення</button>
+            </form>
+            <p>Це лише повідомлення. Воно не змінює цін.</p>
+          </details>
+          <details>
+            <summary>Переходи й помилки за 30 днів</summary>
+            <div id="site-counts"></div><button type="button" id="report">Експорт CSV для Excel</button>
+          </details>
+          <details>
+            <summary>Журнал змін контенту</summary>
+            <label>Пошук<input type="search" id="find-action"></label><ol id="audit-list"></ol>
+          </details>
+          <p id="metrics" hidden></p>
+          <details>
+            <summary>Порядок фото галереї</summary>
+            <p>Перетягніть фото або використайте стрілки. Перші шість зображень видно до розгортання.</p>
+            <div id="photo-sort"></div>
+            <button id="save-order" type="button">Зберегти порядок</button>
+          </details>
           <p role="status" id="editor-status"></p>
           <details>
             <summary>Тарифи, знижки та відгуки</summary>
@@ -87,8 +125,9 @@
       </div>
     </main>
     <script src="/feedback.js"></script>
-    <script src="admin.js?v=3"></script>
-    <script src="editor.js?v=2"></script>
+    <script src="admin.js?v=4"></script>
+    <script src="dashboard.js"></script>
+    <script src="editor.js?v=4"></script>
   </body>
 </html>
 

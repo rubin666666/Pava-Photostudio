@@ -152,3 +152,39 @@ test('editable prices and one-use discount checked server side',async()=>{
   assert.equal((await order('12:00')).response.status,409);
   assert.equal((await request('/api/studio')).body.reviews[0].text,'Review');
 });
+
+test('public journal, responsive photos and install assets',async()=>{
+  const sitemap=(await request('/sitemap.xml')).body;
+  for(const route of ['/ideas','/ideas/family','/ideas/couple','/ideas/pets','/ideas/movement','/ideas/portrait','/en']){
+    assert.ok(sitemap.includes(baseUrl+route+'</loc>'));
+    const {body,response}=await request(route);
+    assert.equal(response.status,200);
+    assert.match(body,/<h1>/);
+  }
+  const {body}=await request('/',{headers:{'Save-Data':'on'}});
+  assert.match(body,/srcset="\/photo\/320\/IMG_4103.webp"/);
+  for(const path of ['/photo/320/IMG_4103.webp','/icon/192.png','/icon/512.png']){
+    const r=await fetch(baseUrl+path);
+    assert.equal(r.status,200);
+    const metadata=await require('sharp')(Buffer.from(await r.arrayBuffer())).metadata();
+    assert.equal(metadata.width,Number(path.match(/\d+/)[0]));
+  }
+  assert.equal((await request('/photo/999/IMG_4103.webp')).response.status,404);
+});
+
+test('only authorized changes are logged; public counters accept fixed categories',async()=>{
+  const headers={authorization:'Bearer '+adminToken,'content-type':'application/json'};
+  const path='/api/admin/announcement';
+  assert.equal((await request(path,{method:'PUT'})).response.status,401);
+  assert.equal((await request('/api/admin/activity')).response.status,401);
+  assert.equal((await request('/api/public-event/unknown',{method:'POST'})).response.status,400);
+  await request('/api/public-event/quiz',{method:'POST'});
+  for(const [date,expected] of [[future(3),'Hello'],['2020-01-01',undefined]]){
+    const result=await request(path,{method:'PUT',headers,body:JSON.stringify({message:'Hello',until:date})});
+    assert.equal(result.response.status,204);
+    assert.equal((await request('/api/studio')).body.announcement,expected);
+  }
+  const {body}=await request('/api/admin/activity',{headers});
+  assert.equal(body.counts[0].total,1);
+  assert.equal(body.history.filter(item=>item.action.includes('Оголошення')).length,2);
+});

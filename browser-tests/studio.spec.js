@@ -67,3 +67,48 @@ test('favorites survive reload, filmstrip, comparison and plan recommendation',a
   await page.locator('.plan-result button').click();
   await expect(page.locator('#booking-package')).toHaveValue('90');
 });
+
+test('studio preferences, gift preview and minimalist gallery',async({page})=>{
+  await page.goto('/');
+  await page.locator('#art-options button').filter({hasText:'Червоний'}).click();
+  await page.locator('#art-options button').filter({hasText:'Бічне'}).click();
+  await page.locator('#art-options button').filter({hasText:'Чорно-білий'}).click();
+  await page.click('#art-book');
+  await expect(page.locator('#booking-modal')).toHaveClass(/is-open/);
+  await expect(page.locator('[name=notes]')).toHaveValue(/червоний.*бічне.*чорно-білий/);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#booking-modal')).not.toHaveClass(/is-open/);
+  await page.fill('#gift-name','Марія');
+  await page.selectOption('#gift-time','90 хв');
+  await expect(page.locator('.envelope')).toHaveAttribute('aria-expanded','true');
+  expect(new URL(await page.getAttribute('#gift-order','href')).searchParams.get('text')).toContain('90 хв. Отримувач: Марія');
+  await page.getByRole('button',{name:'Мозаїка'}).click();
+  await page.getByRole('button',{name:'Чорно-білі',exact:true}).click();
+  await expect(page.locator('#matches')).toContainText('12');
+  await page.locator('#studio-gallery .tile:visible').first().click();
+  await page.click('.clean-view');
+  await expect(page.locator('.viewer-tools')).toBeHidden();
+  await page.click('.gallery-lightbox-close');
+});
+
+test('dashboard, theme and gallery order',async({page})=>{
+  await page.goto('/admin');
+  await page.fill('#admin-token','test-only');
+  await page.click('#admin-connect');
+  await expect(page.locator('#chart button')).toHaveCount(30);
+  await expect(page.locator('#month-grid button').first()).toBeVisible();
+  await page.click('#theme');
+  await expect(page.locator('body')).toHaveClass(/light/);
+  await page.getByText('Порядок фото галереї',{exact:true}).click();
+  await expect(page.locator('#photo-sort img')).toHaveCount(36);
+  const original=await page.locator('#photo-sort div').evaluateAll(items=>items.map(i=>i.dataset.file));
+  await page.locator('#photo-sort button').nth(1).click();
+  await page.click('#save-order');
+  await expect(page.locator('#editor-status')).toHaveText('Готово');
+  try{
+    await page.goto('/');
+    await expect(page.locator('#studio-gallery img').first()).toHaveAttribute('src','images/gallery/'+original[1]);
+  }finally{
+    await page.request.put('/api/admin/gallery-order',{headers:{Authorization:'Bearer test-only'},data:{order:original}});
+  }
+});

@@ -1,0 +1,52 @@
+.sr-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#announcement{background:#431923;color:var(--paper);border-radius:12px;padding:1rem;overflow-wrap:anywhere}
+body[data-mood] .main-page{transition:background-color 1.2s}
+body[data-mood=wine] .main-page{background-color:#3b15204a}
+@media(prefers-reduced-motion:no-preference){
+  .first-visit .hero:after{animation:cinema 1.45s ease-out}
+  button:active,.cta-btn:active,.price-cta:active{scale:.97}
+  button,.cta-btn,.price-cta{transition:scale .16s,background-color .25s}
+}
+@keyframes cinema{0%{box-shadow:inset 0 0 0 60vh #100d0f}100%{box-shadow:inset 0 0 0 0 #100d0f00}}
+@media(pointer:fine){
+  #studio-gallery .tile,.art-preview img,.ribbon a{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='13' stroke='%23171014' fill='none' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='13' stroke='white' fill='none'/%3E%3Cpath d='M10 16h12M16 10v12' stroke='white'/%3E%3C/svg%3E") 16 16,pointer}
+}
+#quiz,.story-lead{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(1.2rem,4vw,4rem);align-items:center}
+#quiz h2,.story-lead h1{font:600 clamp(2.45rem,4vw,4.5rem)/1.02 var(--font-heading);margin-bottom:1rem;letter-spacing:-.02em}
+#quiz-panel,#empty-selection,.story-card{border:1px solid var(--border);border-radius:var(--radius-md);padding:clamp(1.1rem,3vw,2.4rem);background:linear-gradient(140deg,#361821,#1c1418)}
+#quiz-panel h3{margin-bottom:1rem}
+#quiz-panel button,.lighting-switch,.ribbon-tools button,#empty-selection button,.journal-page .pill{background:#29191e;color:var(--text);border:1px solid var(--border-strong);border-radius:28px;padding:.66rem 1rem;margin:.3rem .4rem .3rem 0;width:auto;font:600 .92rem var(--font-body);min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+#quiz-panel button:hover,.lighting-switch:hover,.journal-page .pill:hover{background:var(--wine)}
+#quiz-panel p,#empty-selection p,.journal-page p{color:var(--muted);margin:1rem 0}
+.samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:1rem 0}
+.samples img,.ribbon img,.story-card img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 24%;border-radius:12px;display:block;margin-bottom:.75rem}
+#empty-selection{text-align:center}
+#empty-selection span{color:var(--rose);font-size:3rem}
+.split-frame.lighting img:nth-child(2){filter:contrast(1.5) brightness(.88)}
+#compare .lighting-switch{margin:0 0 1.25rem}
+.ribbon{display:flex;gap:1rem;overflow:auto;padding:.5rem 0 1rem;scrollbar-color:var(--wine) transparent}
+.ribbon a{flex:none;width:clamp(200px,26vw,330px);font:600 1.65rem var(--font-heading);text-decoration:none;color:var(--text)}
+.ribbon a:focus-visible{outline-offset:-3px}
+.ribbon-tools,.journal-nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.ribbon-tools a,.journal-page a:not(.pill){color:var(--rose)}
+.journal-page{width:min(1150px,92%);margin:auto;padding-bottom:4rem}
+.journal-nav{padding:1rem 0;margin-bottom:2rem}
+.journal-nav img{width:58px}
+.story-lead>img{width:100%;max-height:65svh;object-fit:cover;object-position:50% 25%;border-radius:22px}
+.story-lead p{max-width:60ch}
+.journal-page h2{font-size:clamp(2rem,3vw,3rem);margin:2.5rem 0 1rem}
+.story-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}
+.story-card{padding:1rem;color:var(--text);text-decoration:none}
+.story-card h3{margin-bottom:.7rem}
+.journal-page .prose{max-width:700px;margin:2rem auto;font-size:1.1rem}
+.journal-page .prose a{display:inline-flex}
+@media(max-width:760px){
+  #quiz,.story-lead{grid-template-columns:1fr}
+  .story-lead>img{max-height:50svh}
+  .journal-nav{margin-bottom:.5rem}
+  .journal-nav a{font-size:.88rem}
+  #quiz-panel button{font-size:.9rem}
+}
+@media(min-width:901px) and (max-width:1150px){
+  .nav-inner .nav-links a{font-size:.75rem;padding-inline:.36rem}
+}

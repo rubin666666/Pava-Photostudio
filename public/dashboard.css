@@ -1,0 +1,32 @@
+.admin-header #theme{width:auto;margin-left:auto}
+.admin-header{flex-wrap:wrap}
+#totals,.chart-layout{display:grid;gap:1rem;margin-block:1.2rem;grid-template-columns:repeat(3,minmax(0,1fr))}
+#totals div{background:var(--surface-2);border-radius:14px;padding:1rem;color:var(--muted)}
+#totals strong{display:block;color:var(--text);font:600 2.6rem var(--font-heading)}
+.chart-layout{grid-template-columns:1.4fr 1fr;gap:2rem}
+#chart{display:flex;gap:3px;height:112px;margin:1rem 0}
+#chart button{flex:1;min-width:0;padding:0;background:linear-gradient(to top,#ac4057 max(var(--level),3px),var(--surface-2) 0);border:0;border-radius:5px}
+#chart button:hover{outline:1px solid var(--blush)}
+#plan-chart div{display:grid;grid-template-columns:4rem 1fr 2rem;gap:1rem;align-items:center;margin-block:.65rem}
+#plan-chart progress{width:100%;accent-color:#ac4057}
+#period{width:auto;max-width:100%}
+#month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.45rem;text-align:center;margin:1rem 0}
+#month-grid button{background:var(--surface-2);color:var(--text);padding:.6rem 0}
+#month-grid .busy{background:var(--wine);color:white}
+#month-grid [aria-pressed=true]{outline:2px solid var(--rose);outline-offset:1px}
+#photo-sort{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:.7rem;padding-block:1rem}
+#photo-sort div{display:grid;grid-template-columns:1fr 1fr;gap:.2rem;cursor:grab}
+#photo-sort img{width:100%;grid-column:1/-1;border-radius:12px}
+#photo-sort button{padding:.45rem}
+.admin-page.light{--text:#24161a;--muted:#604a50;--surface:#fffdfb;--surface-2:#f7ece9;--blush:#841d35;--border:#e3cbcc;--rose:#ae314d;--shadow-soft:0 12px 38px #53182b0a;background:#f7f1ef;color:var(--text)}
+.light :is(.admin-login,.admin-panel,.admin-toolbar,.studio-dialog){background:var(--surface);color:var(--text)}
+.light :is(h1,h2,h3,label,summary,.admin-action,.admin-secondary,.section-text,.admin-status-badge){color:var(--text)}
+.light :is(input,select,textarea){color-scheme:light;background:#fff;color:var(--text)}
+.light button:hover{color:white}
+.light .admin-header img{background:#281820;border-radius:50%}
+@media(max-width:760px){
+  .chart-layout{grid-template-columns:minmax(0,1fr)}
+  #totals{gap:.35rem}
+  #totals div{padding:.5rem;font-size:.78rem;overflow-wrap:anywhere}
+  #month-grid{gap:.3rem}
+}

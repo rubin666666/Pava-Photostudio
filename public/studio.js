@@ -9,19 +9,38 @@ pauseFilm.onclick=()=>{
   pauseFilm.setAttribute('aria-label',paused?'Продовжити зміну фото':'Призупинити зміну фото');
 };
 if(!paused){
-  const image=new Image();
-  image.src='images/gallery/IMG_4463.webp';
-  image.decode().then(()=>{
-    film.style.backgroundImage='url('+image.src+')';
-    setInterval(()=>{
-      if(!paused&&!document.hidden&&scrollY<innerHeight)film.classList.toggle('show-frame');
-    },8500);
-  }).catch(()=>{pauseFilm.hidden=true;});
+  const frames=['','4463','1184','1305'];
+  let frame=0;
+  async function advance(){
+    if(!paused&&!document.hidden&&scrollY<innerHeight){
+      frame=(frame+1)%frames.length;
+      const image=new Image();
+      if(frame){
+        image.src='images/gallery/IMG_'+frames[frame]+'.webp';
+        try{await image.decode();}catch{setTimeout(advance,1000);return;}
+      }
+      if(!paused){
+        film.classList.remove('show-frame');
+        if(frame){
+          film.style.backgroundImage='url('+image.src+')';
+          film.classList.add('show-frame');
+          film.animate([{filter:'blur(10px)',opacity:0},{filter:'blur(0)',opacity:1}],{duration:1150});
+        }
+        document.querySelector('.frame-index').textContent='0'+(frame+1)+' / 04';
+      }
+    }
+    setTimeout(advance,8500);
+  }
+  setTimeout(advance,8500);
 }
 fetch('/api/view',{method:'POST'}).catch(()=>{});
 async function loadStudio(){
   const response=await fetch('/api/studio',{signal:AbortSignal.timeout(8000)});
   const data=await response.json();
+  if(data.announcement){
+    el('announcement').textContent=data.announcement;
+    el('announcement').hidden=false;
+  }
   document.querySelectorAll('.discount-item').forEach((item,i)=>item.firstChild.nodeValue='−'+data.discounts[i]+'%');
   if(data.reviews){
     const track=document.querySelector('[data-reviews-track]');
@@ -37,6 +56,11 @@ async function loadStudio(){
   }
   for(const item of data.media){
     const media=document.createElement(item.kind==='tour'?'video':'img');
+    if(item.kind==='gallery'){
+      media.sizes='(max-width:900px) 90vw,45vw';
+      media.srcset=(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'')?[320]:[320,640,960])
+        .map(w=>'/photo/'+w+'/'+item.file+' '+w+'w').join(',');
+    }
     media.src='/media/'+item.file;
     if(item.kind==='tour'){
       media.controls=true;media.preload='none';media.playsInline=true;
@@ -56,7 +80,12 @@ async function loadStudio(){
       figure.append(media,caption);el(item.kind).append(figure);
     }
   }
-  if(data.media.length&&!lightbox.classList.contains('is-open')){
+  if(data.order?.length){
+    const ranks=new Map(data.order.map((file,i)=>[file,i]));
+    allTiles.sort((a,b)=>(ranks.get(photoId(a))??Infinity)-(ranks.get(photoId(b))??Infinity));
+    galleryHost.append(...allTiles);
+  }
+  if((data.order?.length||data.media.length)&&!lightbox.classList.contains('is-open')){
     filterGallery(less.style.display==='inline-flex');
     sharedPhoto();
   }
