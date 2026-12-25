@@ -102,7 +102,7 @@ app.get(['/','/index.html'],(req,res)=>{
   res.vary('Save-Data').vary('ECT').type('html').send(page.replace(
     /<source srcset="images\/gallery\/(IMG_[\d-]+\.webp)" type="image\/webp" \/>/g,
     (_,file)=>saving ? `<source srcset="/photo/320/${file}">`
-      : `<source sizes="(max-width:900px) 90vw, 45vw" srcset="/photo/320/${file} 320w, /photo/640/${file} 640w, /photo/960/${file} 960w, /images/gallery/${file} 1200w">`
+      : `<source sizes="(max-width:900px) 49vw, min(33vw, 385px)" srcset="/photo/320/${file} 320w, /photo/640/${file} 640w, /photo/960/${file} 960w, /images/gallery/${file} 1200w">`
   ));
 });
 app.use(express.static(path.join(__dirname, 'public'),{

@@ -2,20 +2,20 @@
 
 /* Pava design system. Legacy compatibility rules are isolated in legacy.css. */
 :root {
-  --bg: #120f11;
-  --surface: #181315;
-  --surface-2: #21171b;
-  --surface-3: #2a1b20;
-  --text: #f7f1ef;
-  --muted: #c0b4b0;
-  --border: rgba(255, 230, 224, 0.12);
-  --border-strong: rgba(255, 230, 224, 0.22);
-  --purple: #6f1422;
-  --purple-dark: #4b0c16;
-  --purple-hover: #842033;
-  --purple-accent: #9d2a3d;
-  --purple-soft: rgba(111, 20, 34, 0.2);
-  --purple-glow: rgba(111, 20, 34, 0.38);
+  --bg: #101113;
+  --surface: #191a1c;
+  --surface-2: #212225;
+  --surface-3: #2a2b2e;
+  --text: #f6f4ef;
+  --muted: #bcbdbf;
+  --border: #ffffff1f;
+  --border-strong: #ffffff38;
+  --purple: #842438;
+  --purple-dark: #531927;
+  --purple-hover: #9e3147;
+  --purple-accent: #d8c4a7;
+  --purple-soft: #ffffff0c;
+  --purple-glow: transparent;
   --shadow-soft: 0 18px 50px rgba(0, 0, 0, 0.24);
   --shadow-strong: 0 28px 90px rgba(0, 0, 0, 0.55);
   --radius-sm: 12px;
@@ -29,14 +29,7 @@ html {
 
 body {
   min-width: 0;
-  background-size: 130% 130%, 120% 120%, 140% 140%, 100% 100%, auto;
-  background:
-    radial-gradient(circle at 12% 14%, rgba(111, 20, 34, 0.24), transparent 27rem),
-    radial-gradient(circle at 88% 38%, rgba(132, 32, 51, 0.16), transparent 30rem),
-    radial-gradient(circle at 50% 86%, rgba(111, 20, 34, 0.12), transparent 34rem),
-    linear-gradient(180deg, #171214 0%, #100e10 42%, #171113 100%),
-    var(--bg);
-  animation: ambientBurgundy 18s ease-in-out infinite alternate;
+  background: var(--bg);
   color: var(--text);
   font-size: 16px;
   line-height: 1.7;
@@ -100,7 +93,7 @@ textarea {
 .top-nav {
   position: fixed;
   width: 100%;
-  background: rgba(20, 15, 18, 0.82);
+  background: rgba(16, 17, 19, 0.88);
   border-bottom: 1px solid rgba(255, 230, 224, 0.1);
   box-shadow: 0 10px 34px rgba(0, 0, 0, 0.22);
   backdrop-filter: blur(20px) saturate(130%);
@@ -190,9 +183,8 @@ textarea {
 
 .hero::after {
   background:
-    radial-gradient(circle at 18% 54%, rgba(111, 20, 34, 0.2), transparent 30rem),
-    linear-gradient(90deg, rgba(16, 12, 14, 0.88) 0%, rgba(16, 12, 14, 0.7) 36%, rgba(16, 12, 14, 0.24) 76%, rgba(16, 12, 14, 0.08) 100%),
-    linear-gradient(0deg, #120f11 0%, transparent 22%, transparent 80%, rgba(18, 15, 17, 0.25) 100%);
+    linear-gradient(90deg, rgba(12, 13, 15, 0.88) 0%, rgba(12, 13, 15, 0.7) 36%, rgba(12, 13, 15, 0.24) 76%, rgba(12, 13, 15, 0.08) 100%),
+    linear-gradient(0deg, var(--bg) 0%, transparent 22%, transparent 80%, rgba(16, 17, 19, 0.25) 100%);
 }
 
 .hero .container {
@@ -893,14 +885,14 @@ h3 {
   padding-block: 7.5rem;
   background:
     radial-gradient(circle at 12% 12%, rgba(111, 20, 34, 0.18), transparent 30rem),
-    linear-gradient(180deg, #171214, #120f11);
+    linear-gradient(180deg, #171214, var(--bg));
 }
 
 .main-page > .gallery-full {
   background:
     radial-gradient(circle at 12% 12%, rgba(111, 20, 34, 0.18), transparent 30rem),
     radial-gradient(circle at 92% 72%, rgba(132, 32, 51, 0.12), transparent 34rem),
-    linear-gradient(180deg, #171214, #120f11);
+    linear-gradient(180deg, #171214, var(--bg));
 }
 
 .gallery-large {
@@ -1399,14 +1391,6 @@ h3 {
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
 }
 
-@keyframes ambientBurgundy {
-  0% {
-    background-position: 0% 0%, 100% 20%, 50% 100%, center, center;
-  }
-  100% {
-    background-position: 8% 4%, 92% 28%, 44% 92%, center, center;
-  }
-}
 
 @keyframes slowDrift {
   0% {
@@ -1721,9 +1705,8 @@ textarea:focus {
 
   .hero::after {
     background:
-      radial-gradient(circle at 18% 54%, rgba(111, 20, 34, 0.17), transparent 24rem),
-      linear-gradient(90deg, rgba(16, 12, 14, 0.86), rgba(16, 12, 14, 0.42)),
-      linear-gradient(0deg, #120f11 0%, transparent 28%);
+      linear-gradient(90deg, rgba(12, 13, 15, 0.86), rgba(12, 13, 15, 0.42)),
+      linear-gradient(0deg, var(--bg) 0%, transparent 28%);
   }
 
   .hero .container {
@@ -1862,9 +1845,8 @@ textarea:focus {
 
   .hero::after {
     background:
-      radial-gradient(circle at 18% 50%, rgba(111, 20, 34, 0.15), transparent 21rem),
-      linear-gradient(90deg, rgba(16, 12, 14, 0.84), rgba(16, 12, 14, 0.28)),
-      linear-gradient(0deg, #120f11 0%, rgba(18, 15, 17, 0.18) 42%, rgba(18, 15, 17, 0.32) 100%);
+      linear-gradient(90deg, rgba(12, 13, 15, 0.84), rgba(12, 13, 15, 0.28)),
+      linear-gradient(0deg, var(--bg) 0%, rgba(16, 17, 19, 0.18) 42%, rgba(16, 17, 19, 0.32) 100%);
   }
 
   .hero-brand {

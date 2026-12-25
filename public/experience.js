@@ -1,5 +1,4 @@
 (() => {
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const slow=document.documentElement.classList.contains('light-effects');
   const $=s=>document.querySelector(s);
   const home=!!$('#quiz-panel');
@@ -20,30 +19,11 @@
       reveal.unobserve(entry.target);
     }
   });
-  document.querySelectorAll('.main-page h2:not(.sr-heading)').forEach(title=>{
-    if(title.children.length)return;
-    const words=title.textContent.trim().split(/\s+/);
-    title.replaceChildren();
-    words.forEach((word,i)=>{
-      const span=document.createElement('span');
-      span.textContent=word;
-      span.style.setProperty('--word',i);
-      if(/^(кадр|фони|фотосесію|дзеркала)$/i.test(word))span.className='ink';
-      title.append(i?' ':'',span);
-    });
-    reveal.observe(title);
-  });
   document.querySelectorAll('#studio-gallery .tile,.art-preview').forEach(tile=>reveal.observe(tile));
   if(slow)document.querySelectorAll('#studio-gallery source').forEach(source=>{
     const id=source.nextElementSibling.getAttribute('src').split('/').pop();
     source.srcset='/photo/320/'+id;
   });
-  try{
-    if(!slow&&!sessionStorage.getItem('pava-intro')&&!location.hash&&!location.search&&!reduced.matches){
-      document.body.classList.add('first-visit');
-      sessionStorage.setItem('pava-intro','1');
-    }
-  }catch{}
   document.addEventListener('click',event=>{
     if(event.target.closest('a[href="#gallery"]'))signal('gallery');
     if(event.target.closest('#footer-contacts a'))signal('contact');

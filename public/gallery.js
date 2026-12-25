@@ -34,6 +34,8 @@ layouts.className='chip-row layouts';
 const modes=['journal','masonry','grid','filmstrip'];
 function changeLayout(index){
   strip=index===3;
+  const sizes=strip?'min(76vw, 375px)':index===0?'(max-width:900px) 95vw, min(66vw, 800px)':'(max-width:900px) 49vw, min(33vw, 385px)';
+  galleryHost.querySelectorAll('source[sizes], img[sizes]').forEach(img=>img.sizes=sizes);
   modes.forEach((mode,i)=>{
     galleryHost.classList.toggle(mode,i===index);
     layouts.children[i].setAttribute('aria-pressed',String(i===index));
@@ -483,13 +485,6 @@ document.querySelector('#book-photo').onclick=()=>{
   document.querySelector('.hero-actions a').click();
 };
 function bindTile(tile){
-  if(matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches){
-    tile.onpointermove=e=>{
-      const r=tile.getBoundingClientRect();
-      tile.style.setProperty('--mx',e.clientX-r.left+'px');
-      tile.style.setProperty('--my',e.clientY-r.top+'px');
-    };
-  }
   const source=tile.querySelector('img');
   source.addEventListener('error',()=>{
     if(!source.src.includes('/images/gallery/')&&!source.src.includes('/media/'))return;

@@ -61,7 +61,7 @@ async function loadStudio(){
   for(const item of data.media){
     const media=document.createElement(item.kind==='tour'?'video':'img');
     if(item.kind==='gallery'){
-      media.sizes='(max-width:900px) 90vw,45vw';
+      media.sizes=galleryHost.querySelector('source[sizes]')?.sizes||'100vw';
       media.srcset=(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'')?[320]:[320,640,960])
         .map(w=>'/photo/'+w+'/'+item.file+' '+w+'w').join(',');
     }
