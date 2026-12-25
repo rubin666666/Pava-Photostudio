@@ -37,8 +37,9 @@ function journal(app,base){
       <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
       <meta name="twitter:card" content="summary_large_image">
       ${en?'<link rel="alternate" hreflang="uk" href="'+base+'/"><link rel="alternate" hreflang="en" href="'+base+'/en">':''}
-      <link rel="manifest" href="/site.webmanifest"><link rel="stylesheet" href="/styles.css?v=74">
-      <link rel="stylesheet" href="/journal.css"><script src="/experience.js" defer></script>
+      <meta name="theme-color" content="#101113"><script src="/theme.js"></script>
+      <link rel="manifest" href="/site.webmanifest"><link rel="stylesheet" href="/styles.css?v=75">
+      <link rel="stylesheet" href="/journal.css"><link rel="stylesheet" href="/theme.css"><script src="/experience.js" defer></script>
     </head><body class="journal-page">
       <nav class="journal-nav"><a href="/"><img src="/images/logo-white.png" alt="PAVA"></a>
         ${en?'<a href="/">Українська</a>':'<a href="/ideas">Ідеї</a><a href="/#quiz">Підібрати зйомку</a>'}

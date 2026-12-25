@@ -1,0 +1,68 @@
+:root{color-scheme:dark;--rose:#d7c4a8;--blush:var(--rose);--paper:var(--text)}
+:root[data-theme=light]{
+  color-scheme:light;
+  --bg:#f5f1e9;--surface:#fffdf8;--surface-2:#ebe5d9;--surface-3:#f6f2ea;
+  --text:#25241f;--muted:#615e55;--rose:#775c34;--purple-accent:#735733;
+  --border:#29261824;--border-strong:#29261850;--purple-soft:#382d190d;
+  --control:#fffcf6;--control-hover:#eae1d3;--control-border:#a9a091;
+}
+.theme-switch{
+  display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid var(--border);
+  border-radius:50%;background:none;color:var(--text);box-shadow:none
+}
+.theme-switch:hover{background:var(--surface-2);color:var(--text)}
+.theme-switch svg{width:21px;height:21px}
+[data-theme=dark] .moon,[data-theme=light] .sun{display:none}
+.nav-inner .theme-switch{margin-left:auto}
+@media(max-width:900px){.nav-inner .theme-switch{margin-right:.6rem}}
+@media(max-width:550px){.journal-nav{gap:.5rem}.journal-nav .theme-switch{order:3}}
+
+/* Photograph surfaces retain a dark surround in either theme. */
+.hero,.gallery-lightbox{--bg:#101113;--text:#f6f4ef;--paper:#f6f4ef;--rose:#d7c4a8;--blush:#d7c4a8;--surface-2:#212225;--border-strong:#ffffff38;color:var(--text)}
+.hero .hero-actions .cta-btn{border-radius:99px;box-shadow:none;text-decoration:none}
+.hero .hero-actions .cta-btn:not(.cta-btn-ghost){background:#f6f4ef;color:#181919;border-color:transparent}
+.hero .hero-actions .cta-btn:not(.cta-btn-ghost):hover{background:#ebdfcc;color:#181919}
+.hero .hero-actions .cta-btn:not(.cta-btn-ghost):after{background:#16161612;color:#181919}
+.hero .hero-actions .cta-btn-ghost{background:#18191a93;color:white;border-color:#ffffff73}
+.hero .hero-actions .cta-btn-ghost:hover{background:#242527;color:white}
+.hero .hero-title,.journal-page .story-lead h1,.sheet h2,.sheet #quiz h2,.booking-modal-dialog h2{font-weight:500;letter-spacing:.005em}
+#studio-gallery .tile,#studio-gallery picture,#studio-gallery img,#services .bg-item,.story-card img,.story-lead>img{border-radius:6px}
+#studio-gallery .tile:hover img{transform:scale(1.015)}
+.gallery-lightbox-preview.is-switching{filter:none;transform:none}
+.hero .hero-scroll svg,.hero .cta-btn:before{animation:none}
+.gallery-lightbox .viewer-tools #book-photo{color:white}
+.footer .footer-contacts-list svg{width:18px;height:18px}
+.footer .footer-contacts-list .footer-hours{justify-content:start}
+.footer .footer-map{background:none;border:none;box-shadow:none}
+.footer .footer-map-directions{background:none;border:none;padding:0;border-radius:0;color:var(--rose);justify-content:end;text-decoration:none;box-shadow:none}
+.footer .footer-map-directions:hover{background:none;color:var(--text)}
+.footer .footer-bottom{border-top:1px solid var(--border)}
+@media(min-width:901px) and (max-width:1340px){
+  .footer .footer-bottom{padding-right:64px;flex-wrap:wrap}
+}
+[data-theme=light] #to-top{background:var(--surface-2);color:var(--text)}
+.footer .footer-tagline{color:var(--text)}
+
+[data-theme=light] .top-nav:not(.nav-open){background:#f5f1e9f2;box-shadow:0 1px 0 var(--border)}
+[data-theme=light] .top-nav.nav-open{background:var(--bg)}
+[data-theme=light] :is(.nav-logo,.footer-logo,.journal-nav img){background:#202124;border-radius:50%;padding:4px}
+[data-theme=light] #site-menu a:not([data-open-booking]){color:var(--text)}
+[data-theme=light] .nav-burger{background:var(--surface);border-color:var(--border-strong);box-shadow:none}
+[data-theme=light] .nav-burger span{background:var(--text)}
+[data-theme=light] .dock.visible{background:#fffdf8f5;box-shadow:0 4px 18px #35241622}
+[data-theme=light] .dock a.current{background:var(--surface-2)}
+[data-theme=light] :is(.main-page,.sheet,.booking-modal,.journal-page) :is(h1,h2,h3,h4,summary,.section-text,.intro-lead,.feature-list,.faq-list p,.price-line,.rules-modal-content,.booking-summary-list){color:var(--text)}
+[data-theme=light] #pricing .price-badge{color:white}
+[data-theme=light] #pricing .links button:hover{color:white}
+[data-theme=light] :is(#pricing .price-item:not(.price-popular) .price-cta,#services .links button,.gallery-bar button,.gallery-actions button,.footer-socials a):is(:hover,:focus-visible){color:var(--text)}
+[data-theme=light] .gallery-bar button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+[data-theme=light] :is(.sheet,.sheet select,.sheet input,.booking-modal input,.booking-modal select,.booking-modal textarea){background:var(--surface);color:var(--text);color-scheme:light}
+[data-theme=light] .sheet :is(.equipment-card,.journey article,.intro-point,.guide,.faq-list details){background:var(--surface-3);border-color:var(--border)}
+[data-theme=light] :is(#match-plan,.plan-result button,.sheet-body>[data-dismiss],.calendar button[aria-pressed=true],#reservation button,.booking-form>button[type=button]:first-of-type,.studio-dialog button[value=ok],#quiz-panel button:hover,.lighting-switch:hover,.journal-page .pill:hover){color:white}
+[data-theme=light] .sheet .plan-options button[aria-pressed=true]{color:white}
+[data-theme=light] #atelier .intro-kicker{color:var(--rose)}
+[data-theme=light] .split-frame span{color:white}
+[data-theme=light] :is(.booking-summary,.visit,.notice:not(.error),.studio-dialog){background:var(--surface-2);color:var(--text)}
+[data-theme=light] :is(.booking-modal,.sheet) a:not(.cta-btn){color:var(--wine)}
+[data-theme=light] #reviews .reviews-dot.is-active{background-color:var(--rose)}
+[data-theme=light] .journal-page a.story-card{color:var(--text)}

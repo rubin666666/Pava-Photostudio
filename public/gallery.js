@@ -321,11 +321,6 @@ const openLightbox = (tile) => {
   lightbox.setAttribute('aria-hidden', 'false');
   document.body.classList.add('no-scroll');
   lightboxClose.focus();
-  const rect=tile.getBoundingClientRect();
-  if(rect.width&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const dx=rect.left+rect.width/2-innerWidth/2,dy=rect.top+rect.height/2-innerHeight/2;
-    lightboxPreview.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+Math.min(1,rect.height/innerHeight)+')'},{transform:'none'}],{duration:330,easing:'cubic-bezier(.18,.8,.3,1)'});
-  }
 };
 
 const navigateLightbox = (dir,automatic=false) => {
@@ -339,7 +334,6 @@ const navigateLightbox = (dir,automatic=false) => {
   }
 
   window.clearTimeout(lightboxTransitionTimer);
-  lightboxPreview.animate([{clipPath:'inset(0)'},{clipPath:'inset(50% 0)'},{clipPath:'inset(0)'}],{duration:300});
   lightboxPreview.classList.add('is-switching');
 
   lightboxTransitionTimer = window.setTimeout(() => {

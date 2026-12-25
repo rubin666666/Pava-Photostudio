@@ -79,27 +79,6 @@
   }
   refreshGift();
   const dock=document.querySelector('.dock');
-  const hero=document.querySelector('.hero');
-  const desktop=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
-  if(desktop.matches&&!document.documentElement.classList.contains('light-effects')){
-    hero.addEventListener('pointermove',event=>{
-      if(!desktop.matches||hero.classList.contains('paused'))return;
-      hero.style.setProperty('--dx',(event.clientX/innerWidth-.5)*14+'px');
-      hero.style.setProperty('--dy',(event.clientY/innerHeight-.5)*10+'px');
-    });
-    hero.onpointerleave=()=>{
-      hero.style.removeProperty('--dx');
-      hero.style.removeProperty('--dy');
-    };
-    document.querySelectorAll('.hero-actions a,.price-cta,#art-book').forEach(link=>{
-      link.onpointermove=e=>{
-        if(!desktop.matches)return;
-        const r=link.getBoundingClientRect();
-        link.style.translate=(e.clientX-r.left-r.width/2)*.05+'px '+(e.clientY-r.top-r.height/2)*.12+'px';
-      };
-      link.onpointerleave=link.onblur=()=>link.style.removeProperty('translate');
-    });
-  }
   const sync=()=>{
     dock.classList.toggle('visible',document.querySelector('.hero').getBoundingClientRect().bottom<80);
     const active=[...dock.children].filter(a=>document.querySelector(a.hash)?.getBoundingClientRect().top<=160)

@@ -13,13 +13,6 @@
   window.addEventListener('error',e=>signal(e.target instanceof HTMLImageElement?'image-error':'script-error'),true);
   window.addEventListener('unhandledrejection',()=>signal('script-error'));
   if(!home){signal(document.documentElement.lang==='en'?'english':'ideas');return;}
-  const reveal=new IntersectionObserver(entries=>{
-    for(const entry of entries)if(entry.isIntersecting){
-      entry.target.classList.add('in-frame');
-      reveal.unobserve(entry.target);
-    }
-  });
-  document.querySelectorAll('#studio-gallery .tile,.art-preview').forEach(tile=>reveal.observe(tile));
   if(slow)document.querySelectorAll('#studio-gallery source').forEach(source=>{
     const id=source.nextElementSibling.getAttribute('src').split('/').pop();
     source.srcset='/photo/320/'+id;

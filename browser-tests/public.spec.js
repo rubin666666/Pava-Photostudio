@@ -1,6 +1,20 @@
 const {test,expect}=require('@playwright/test');
 const AxeBuilder=require('@axe-core/playwright').default;
 test.use({reducedMotion:'reduce'});
+test('public theme persists between pages and switches back',async({page})=>{
+  await page.goto('/');
+  await page.click('.theme-switch');
+  for (const path of ['/','/ideas','/en']){
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+    await expect(page.locator('.theme-switch')).toBeVisible();
+    const {violations}=await new AxeBuilder({page}).analyze();
+    expect(violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
+  }
+  await page.click('.theme-switch');
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+});
 test('shared gallery, saved layout and recent frame',async({page})=>{
   await page.goto('/#set=IMG_4103.webp,IMG_0243.webp');
   const tiles=page.locator('#studio-gallery .tile:visible');

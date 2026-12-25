@@ -4,13 +4,8 @@
 .hero-film.show-frame {opacity:1}
 .film-toggle {position:absolute; bottom:1rem; right:5%; z-index:3; border-radius:50%; width:44px; height:44px; background:#1b121788; border:1px solid var(--border-strong);color:white}
 @media(prefers-reduced-motion:no-preference){
-  .hero::before {animation:approach 17s ease-in-out infinite alternate}
-  .hero.paused::before {animation-play-state:paused}
-  .gallery-lightbox.is-open::before {content:'';position:absolute;inset:0;pointer-events:none;animation:flash .35s ease-out}
   .main-page .reveal-on-scroll {transition:opacity .55s,transform .55s}
 }
-@keyframes approach {from{transform:scaleX(-1) scale(1.01)}to{transform:scaleX(-1) scale(1.075)}}
-@keyframes flash {from{background:#ffe7de30}to{background:transparent}}
 .journey,.poses {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem}
 .journey article,.guide,.visit {border:1px solid var(--border);border-radius:18px;padding:clamp(1rem,2vw,1.75rem);background:linear-gradient(130deg,#2c191f99,#191517)}
 .journey svg {width:32px;stroke:var(--rose);fill:none;stroke-width:1.6;stroke-linejoin:round;margin-bottom:1rem}
