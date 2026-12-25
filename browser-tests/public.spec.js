@@ -1,6 +1,25 @@
 const {test,expect}=require('@playwright/test');
 const AxeBuilder=require('@axe-core/playwright').default;
 test.use({reducedMotion:'reduce'});
+test('journal hearts and photo mode share the active selection',async({page})=>{
+  await page.goto('/');
+  const hearts=page.locator('#studio-gallery.journal .tile-heart:visible');
+  await expect(hearts).toHaveCount(6);
+  await hearts.first().click();
+  await expect(page.locator('.gallery-lightbox')).not.toHaveClass(/is-open/);
+  await page.reload();
+  await page.getByRole('button',{name:'♡ Обране'}).click();
+  await expect(hearts).toHaveCount(1);
+  const mode=page.getByRole('button',{name:'Фоторежим'});
+  await mode.click();
+  await expect(page.locator('.gallery-lightbox')).toHaveClass(/clean/);
+  await page.keyboard.press('=');
+  await expect(page.locator('#gallery-lightbox-image')).toHaveCSS('transform',/matrix\(1.5/);
+  await page.click('.gallery-lightbox-close');
+  await hearts.first().click();
+  await expect(page.locator('#empty-selection')).toBeVisible();
+  await expect(mode).toBeDisabled();
+});
 test('public theme persists between pages and switches back',async({page})=>{
   await page.goto('/');
   await page.click('.theme-switch');

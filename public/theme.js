@@ -15,14 +15,20 @@
       : (light ? 'Увімкнути темну тему' : 'Увімкнути світлу тему');
     button.title = label;
     button.setAttribute('aria-label', label);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f5f1e9' : '#101113');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f5f1e9' : '#151412');
   }
   let light = false;
   try { light = localStorage.getItem(key) === 'light'; } catch {}
   apply(light);
   button.onclick = () => {
-    apply(root.dataset.theme !== 'light');
-    try { localStorage.setItem(key,root.dataset.theme); } catch {}
+    const next=root.dataset.theme !== 'light';
+    const change=()=>{
+      apply(next);
+      try { localStorage.setItem(key,root.dataset.theme); } catch {}
+    };
+    if(document.startViewTransition && !root.classList.contains('light-effects') && matchMedia('(prefers-reduced-motion:no-preference)').matches){
+      document.startViewTransition(change);
+    }else change();
   };
   window.addEventListener('storage',e => { if (e.key === key) apply(e.newValue === 'light'); });
   document.addEventListener('DOMContentLoaded',()=>{

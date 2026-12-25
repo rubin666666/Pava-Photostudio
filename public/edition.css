@@ -37,7 +37,11 @@
 [data-color=red]{--swatch:#ce2939}
 [data-color=brown]{--swatch:#875334}
 #matches{width:auto}
-.gallery-large .tile.saved:after{content:'♥';position:absolute;inset:auto .7rem .7rem auto;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#111b;color:white;pointer-events:none}
+#studio-gallery .open-frame{position:absolute;inset:0;width:100%;height:100%;padding:0;background:none;border:none;border-radius:inherit;box-shadow:none;transform:none;cursor:zoom-in}
+#studio-gallery button:focus-visible{outline:3px solid white;outline-offset:-4px;box-shadow:inset 0 0 0 5px #171615}
+#studio-gallery .tile-heart{position:absolute;bottom:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;padding:0;font:24px/1 sans-serif;border:1px solid #ffffff47;border-radius:50%;background:#15141399;color:#fff;box-shadow:none}
+#studio-gallery .tile-heart[aria-pressed=true]{background:#fff9ed;color:#762138}
+.gallery-bar button:disabled{opacity:.5;cursor:default}
 .gallery-large .tile:hover img{transform:scale(1.045)}
 .gallery-large .tile:not(.loaded){background:linear-gradient(105deg,#202124 30%,#303135 48%,#251a20 66%) 0/250% 100%;animation:glint 1.6s infinite}
 @keyframes glint{to{background-position:140% 0}}

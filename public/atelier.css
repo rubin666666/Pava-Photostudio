@@ -10,9 +10,14 @@
 .filters{display:grid;grid-template-columns:1fr auto;gap:.7rem}
 .filters .chip-row{grid-column:1}
 .layouts button{border-radius:10px}
-#studio-gallery.journal{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:dense}
-#studio-gallery.journal .lead-photo{grid-column:span 2;grid-row:span 2;aspect-ratio:auto;align-self:stretch}
-#studio-gallery.journal .tile:not(.tile-hidden):last-of-type{min-width:0}
+.gallery-content{container-type:inline-size}
+#studio-gallery.journal{
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.1cqw,14px);
+  grid-auto-flow:dense;grid-auto-rows:7cqw
+}
+#studio-gallery.journal .tile{grid-row:span 5;aspect-ratio:auto;align-self:stretch;width:100%}
+#studio-gallery.journal .tile:nth-child(6n+2 of .tile:not(.tile-hidden)):nth-last-child(n+4 of .tile:not(.tile-hidden)){grid-row:span 4}
+#studio-gallery.journal .tile:nth-child(6n+4 of .tile:not(.tile-hidden)){grid-row:span 6}
 #studio-gallery.masonry{display:block;columns:3;column-gap:1rem}
 #studio-gallery.masonry .tile{break-inside:avoid;width:100%;margin-bottom:1rem;aspect-ratio:2/3}
 #studio-gallery.masonry .tile:nth-child(3n+2){aspect-ratio:4/5}
@@ -134,9 +139,9 @@
   #booking-modal.is-open .booking-modal-dialog{animation:sheet .35s ease-out}
   .gallery-lightbox progress{left:28%;width:55%}
   #studio-gallery.masonry{columns:2;column-gap:.6rem}
-  #studio-gallery.journal{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #studio-gallery.journal .lead-photo{aspect-ratio:4/5;grid-row:span 1}
-  #studio-gallery.journal .tile:not(.tile-hidden):nth-child(even of .tile:not(.tile-hidden)):nth-last-child(1 of .tile:not(.tile-hidden)){grid-column:span 2;aspect-ratio:1}
+  #studio-gallery.journal{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:calc(12cqw - 7px)}
+  #studio-gallery.journal .tile:nth-child(6n+3 of .tile:not(.tile-hidden)):nth-last-child(n+3 of .tile:not(.tile-hidden)){grid-row:span 6}
+  #studio-gallery.journal .tile:nth-child(6n+4 of .tile:not(.tile-hidden)){grid-row:span 5}
 }
 @keyframes sheet{from{transform:translateY(100%)}}
 @media(max-width:640px){

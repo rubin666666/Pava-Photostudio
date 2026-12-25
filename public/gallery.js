@@ -34,8 +34,8 @@ layouts.className='chip-row layouts';
 const modes=['journal','masonry','grid','filmstrip'];
 function changeLayout(index){
   strip=index===3;
-  const sizes=strip?'min(76vw, 375px)':index===0?'(max-width:900px) 95vw, min(66vw, 800px)':'(max-width:900px) 49vw, min(33vw, 385px)';
-  galleryHost.querySelectorAll('source[sizes], img[sizes]').forEach(img=>img.sizes=sizes);
+  const sizes=strip?'min(76vw, 375px)':'(max-width:900px) 49vw, min(33vw, 385px)';
+  galleryHost.querySelectorAll('source[sizes], img[sizes]').forEach(img=>img.sizes='auto, '+sizes);
   modes.forEach((mode,i)=>{
     galleryHost.classList.toggle(mode,i===index);
     layouts.children[i].setAttribute('aria-pressed',String(i===index));
@@ -44,7 +44,7 @@ function changeLayout(index){
 ['Журнал','Мозаїка','Сітка','Фотоплівка'].forEach((label,i)=>{
   layouts.append(makeButton(label,()=>{changeLayout(i);filterGallery();}));
 });
-let preferredMode=2,lastPhoto;
+let preferredMode=0,lastPhoto;
 try{
   const stored=modes.indexOf(localStorage.getItem('pava-layout'));
   if(stored>=0)preferredMode=stored;
@@ -131,24 +131,30 @@ toolsBar.innerHTML='<div id="thumbs"></div><div><button id="share-photo">Под�
 lightbox.firstElementChild.append(toolsBar);
 const thumbs=toolsBar.querySelector('#thumbs');
 const photoId=tile=>tile.querySelector('img').getAttribute('src').split('/').pop();
-const savePhoto=makeButton('♡',()=>{
-  const key=photoId(galleryTiles[currentIndex]);
+function toggleFavorite(tile){
+  const key=photoId(tile);
   const saved=favorites.has(key);
   if(saved)favorites.delete(key);else favorites.add(key);
-  updateSaved();
+  updateHeart(tile.querySelector('.tile-heart'),tile);
   try{
     localStorage.setItem('pava-favorites',JSON.stringify([...favorites]));
     notifyUser(saved?'Видалено з обраного':'Додано до обраного');
   }catch{notifyUser('Обране збережено лише до оновлення сторінки');}
+}
+const savePhoto=makeButton('♡',()=>{
+  toggleFavorite(galleryTiles[currentIndex]);
+  updateSaved();
 });
 savePhoto.className='save-photo';
 lightbox.firstElementChild.append(savePhoto);
-function updateSaved(){
-  const saved=favorites.has(photoId(galleryTiles[currentIndex]));
-  savePhoto.textContent=saved?'♥':'♡';
-  savePhoto.setAttribute('aria-pressed',String(saved));
-  savePhoto.setAttribute('aria-label',saved?'Вилучити з обраного':'Додати до обраного');
+function updateHeart(button,tile){
+  const saved=favorites.has(photoId(tile));
+  button.textContent=saved?'♥':'♡';
+  button.setAttribute('aria-pressed',String(saved));
+  button.setAttribute('aria-label',(saved?'Вилучити з обраного':'Додати до обраного')+
+    (button===savePhoto?'':': '+tile.querySelector('img').alt));
 }
+function updateSaved(){updateHeart(savePhoto,galleryTiles[currentIndex]);}
 
 const lightboxPreview = document.getElementById('gallery-lightbox-preview');
 const lightboxImage = document.getElementById('gallery-lightbox-image');
@@ -183,6 +189,14 @@ document.addEventListener('fullscreenchange',()=>{
 cleanView.className='clean-view';
 cleanView.setAttribute('aria-label','Перегляд без панелей');
 lightbox.firstElementChild.append(cleanView);
+const photoMode=makeButton('⛶',()=>{
+  openLightbox(galleryTiles[0]);
+  lastFocusedTile=photoMode;
+  cleanView.click();
+});
+photoMode.title='Фоторежим';
+photoMode.setAttribute('aria-label',photoMode.title);
+document.querySelector('.gallery-bar').append(photoMode);
 let slideTimer, tapTimer, lastTap;
 const playSlides=makeButton('▶',()=>setPlaying(!slideTimer));
 playSlides.className='play-slides';
@@ -242,7 +256,7 @@ const closeLightbox = () => {
   const position=galleryHost.scrollLeft;
   filterGallery(less.style.display==='inline-flex');
   if(strip)galleryHost.scrollLeft=position;
-  (lastFocusedTile?.offsetWidth ? lastFocusedTile : savedFilter).focus({preventScroll:true});
+  (lastFocusedTile?.offsetWidth ? lastFocusedTile.querySelector('.open-frame')||lastFocusedTile : savedFilter).focus({preventScroll:true});
   if(location.hash.startsWith('#photo=')){
     const url=new URL(location.href);
     url.searchParams.delete('photo');
@@ -265,7 +279,11 @@ const renderLightboxTile = (tile) => {
   const active=thumbs.children[currentIndex];
   thumbs.scrollLeft=active.offsetLeft-thumbs.clientWidth/2+active.offsetWidth/2;
   const next=galleryTiles[(currentIndex+1)%galleryTiles.length];
-  if(!navigator.connection?.saveData&&navigator.deviceMemory>2&&galleryTiles.length>1) (new Image()).src=next.querySelector('img').src;
+  if(!navigator.connection?.saveData&&navigator.deviceMemory>2&&galleryTiles.length>1){
+    const preload=new Image();
+    preload.fetchPriority='low';
+    preload.src=next.querySelector('img').src;
+  }
   const tileVariantClass = Array.from(tile.classList).find((className) => /^tile-\d+$/.test(className));
   const isPhotoTile = tile.classList.contains('photo-tile');
   const tileImageElement = tile.querySelector('img');
@@ -308,8 +326,9 @@ const openLightbox = (tile) => {
     const button=document.createElement('button');
     button.setAttribute('aria-label','Кадр '+(i+1));
     const image=new Image();
-    image.src='/thumb/'+photoId(entry);
     image.loading='lazy';
+    image.decoding='async';
+    image.src='/thumb/'+photoId(entry);
     button.append(image);
     button.onclick=()=>navigateLightbox(i-currentIndex);
     return button;
@@ -429,11 +448,9 @@ function filterGallery(expanded=false){
   monoFilter.setAttribute('aria-pressed',String(monochrome));
   picksFilter.setAttribute('aria-pressed',String(curated));
   galleryTiles=allTiles.filter(t=>(!onlySaved||favorites.has(photoId(t)))&&(!monochrome||bwFiles.has(photoId(t))||t.dataset.mono==='true')&&(!curated||picks.has(photoId(t)))&&(!toneFilter.value||toneFilter.value===t.dataset.tone)&&(!genreFilter.value||genreFilter.value===t.dataset.genre));
-  allTiles.forEach(t=>t.classList.remove('lead-photo'));
   if(collection)galleryTiles=galleryTiles.filter(t=>collection.has(photoId(t)));
-  if(galleryTiles.length>=3)galleryTiles[0].classList.add('lead-photo');
+  photoMode.disabled=!galleryTiles.length;
   const previous=new Map(allTiles.filter(t=>t.offsetWidth).map(t=>[t,t.getBoundingClientRect()]));
-  allTiles.forEach(t=>t.classList.toggle('saved',favorites.has(photoId(t))));
   expanded=strip||(expanded&&galleryTiles.length>6);
   allTiles.forEach(t=>t.classList.toggle('tile-hidden',!(expanded?galleryTiles:galleryTiles.slice(0,6)).includes(t)));
   more.style.display=galleryTiles.length>6&&!expanded?'inline-flex':'none';
@@ -454,7 +471,7 @@ function filterGallery(expanded=false){
 document.querySelector('#empty-selection button').onclick=()=>{
   clearExtras();toneFilter.value=genreFilter.value='';filterGallery();savedFilter.focus();
 };
-more.onclick=()=>{filterGallery(true);galleryTiles[6]?.focus({preventScroll:true});};
+more.onclick=()=>{filterGallery(true);galleryTiles[6]?.querySelector('.open-frame').focus({preventScroll:true});};
 less.onclick=()=>{filterGallery();more.focus();};
 toneFilter.onchange=genreFilter.onchange=()=>filterGallery();
 document.querySelectorAll('.bg-item').forEach((el,i)=>{
@@ -480,6 +497,7 @@ document.querySelector('#book-photo').onclick=()=>{
 };
 function bindTile(tile){
   const source=tile.querySelector('img');
+  if(photoId(tile)==='IMG_1298.webp')tile.style.setProperty('--gallery-focus-y','4%');
   source.addEventListener('error',()=>{
     if(!source.src.includes('/images/gallery/')&&!source.src.includes('/media/'))return;
     source.parentElement.querySelector('source')?.remove();
@@ -490,17 +508,22 @@ function bindTile(tile){
   source.addEventListener('load',ready,{once:true});
   source.addEventListener('error',ready,{once:true});
   if(source.complete)ready();
-  tile.setAttribute('role', 'button');
-  tile.setAttribute('tabindex', '0');
-  tile.setAttribute('aria-label', tile.querySelector('img')?.alt || 'Відкрити фото галереї');
-
-  tile.addEventListener('click', () => openLightbox(tile));
-  tile.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      openLightbox(tile);
+  const open=makeButton('',()=>openLightbox(tile));
+  open.className='open-frame';
+  open.setAttribute('aria-label',source.alt||'Відкрити фото галереї');
+  const heart=makeButton('',()=>{
+    const index=galleryTiles.indexOf(tile);
+    toggleFavorite(tile);
+    shareSet.hidden=!favorites.size;
+    if(onlySaved){
+      filterGallery(less.style.display==='inline-flex');
+      const remaining=galleryTiles[Math.min(index,galleryTiles.length-1)];
+      (remaining?.querySelector('.tile-heart')||savedFilter).focus({preventScroll:true});
     }
   });
+  heart.className='tile-heart';
+  updateHeart(heart,tile);
+  tile.append(open,heart);
 }
 allTiles.forEach(bindTile);
 filterGallery();
@@ -540,6 +563,13 @@ document.addEventListener('keydown', (event) => {
   if (!lightbox.classList.contains('is-open')) return;
   trapLightboxFocus(event);
   if (event.key === 'Escape') closeLightbox();
+  if(event.key==='+'||event.key==='='){
+    setPlaying(false);
+    zoom=Math.min(4,zoom+.5);
+    paintZoom();
+  }
+  if(event.key==='-'||event.key==='0')resetZoom();
+  if(event.key==='f'&&!event.ctrlKey&&!event.metaKey&&!event.repeat)cleanView.click();
   if (event.key === 'ArrowLeft') navigateLightbox(-1);
   if (event.key === 'ArrowRight') navigateLightbox(1);
 });

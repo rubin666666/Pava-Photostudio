@@ -79,13 +79,20 @@
   }
   refreshGift();
   const dock=document.querySelector('.dock');
+  const hero=document.querySelector('.hero');
+  const footer=document.querySelector('.footer');
+  const mobile=matchMedia('(max-width:900px)');
+  const links=[...dock.children].filter(a=>!a.hasAttribute('data-open-booking'));
   const sync=()=>{
-    dock.classList.toggle('visible',document.querySelector('.hero').getBoundingClientRect().bottom<80);
-    const active=[...dock.children].filter(a=>document.querySelector(a.hash)?.getBoundingClientRect().top<=160)
+    const visible=mobile.matches&&hero.getBoundingClientRect().bottom<80&&footer.getBoundingClientRect().top>innerHeight-80;
+    dock.classList.toggle('visible',visible);
+    if(!visible)return;
+    const active=links.filter(a=>document.querySelector(a.hash)?.getBoundingClientRect().top<=160)
       .sort((a,b)=>document.querySelector(b.hash).offsetTop-document.querySelector(a.hash).offsetTop)[0];
     for(const a of dock.children)a.classList.toggle('current',a===active);
   };
   addEventListener('scroll',sync,{passive:true});
   addEventListener('resize',sync);
+  new ResizeObserver(sync).observe(document.body);
   sync();
 })();

@@ -21,6 +21,7 @@ if(!paused){
       frame=(frame+1)%frames.length;
       const image=new Image();
       if(frame){
+        image.fetchPriority='low';
         image.src=(innerWidth<760?'/photo/960/':'images/gallery/')+'IMG_'+frames[frame]+'.webp';
         try{await image.decode();}catch{setTimeout(advance,1000);return;}
       }
@@ -28,6 +29,8 @@ if(!paused){
         visible.classList.remove('show-frame');
         if(frame){
           visible=visible===film?alternate:film;
+          const ratio=image.naturalWidth/image.naturalHeight;
+          visible.style.setProperty('--frame-width','min('+(120*ratio)+'cqh,'+(1650*ratio)+'px)');
           visible.style.backgroundImage='url('+image.src+')';
           visible.classList.add('show-frame');
         }
@@ -61,7 +64,7 @@ async function loadStudio(){
   for(const item of data.media){
     const media=document.createElement(item.kind==='tour'?'video':'img');
     if(item.kind==='gallery'){
-      media.sizes=galleryHost.querySelector('source[sizes]')?.sizes||'100vw';
+      media.sizes=galleryHost.querySelector('source[sizes]')?.sizes||'auto, 100vw';
       media.srcset=(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'')?[320]:[320,640,960])
         .map(w=>'/photo/'+w+'/'+item.file+' '+w+'w').join(',');
     }

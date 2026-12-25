@@ -1,4 +1,5 @@
-:root{color-scheme:dark;--rose:#d7c4a8;--blush:var(--rose);--paper:var(--text)}
+:root{color-scheme:dark;--rose:#decaab;--blush:var(--rose);--paper:var(--text);--title-size:clamp(2.1rem,3.7vw,3.6rem)}
+:root[data-theme=dark]{--bg:#151412;--surface:#1d1c1a;--surface-2:#272522;--surface-3:#302e2a;--text:#faf6ed;--muted:#c4bfb6;--control:#272522;--control-hover:#38352f;--control-border:#615c54}
 :root[data-theme=light]{
   color-scheme:light;
   --bg:#f5f1e9;--surface:#fffdf8;--surface-2:#ebe5d9;--surface-3:#f6f2ea;
@@ -52,7 +53,6 @@
 [data-theme=light] .dock.visible{background:#fffdf8f5;box-shadow:0 4px 18px #35241622}
 [data-theme=light] .dock a.current{background:var(--surface-2)}
 [data-theme=light] :is(.main-page,.sheet,.booking-modal,.journal-page) :is(h1,h2,h3,h4,summary,.section-text,.intro-lead,.feature-list,.faq-list p,.price-line,.rules-modal-content,.booking-summary-list){color:var(--text)}
-[data-theme=light] #pricing .price-badge{color:white}
 [data-theme=light] #pricing .links button:hover{color:white}
 [data-theme=light] :is(#pricing .price-item:not(.price-popular) .price-cta,#services .links button,.gallery-bar button,.gallery-actions button,.footer-socials a):is(:hover,:focus-visible){color:var(--text)}
 [data-theme=light] .gallery-bar button[aria-pressed=true]{background:var(--text);color:var(--bg)}
@@ -66,3 +66,39 @@
 [data-theme=light] :is(.booking-modal,.sheet) a:not(.cta-btn){color:var(--wine)}
 [data-theme=light] #reviews .reviews-dot.is-active{background-color:var(--rose)}
 [data-theme=light] .journal-page a.story-card{color:var(--text)}
+
+/* Keep the masthead legible over every exposure, including in day mode. */
+[data-theme] .top-nav:not(.compact,.nav-open){
+  --text:#fffaf1;--paper:var(--text);--border:#ffffff47;--surface:transparent;--surface-2:#ffffff18;
+  background:linear-gradient(#100f0db3,transparent);border-color:transparent;backdrop-filter:none;box-shadow:none
+}
+[data-theme] .top-nav:not(.compact,.nav-open) .nav-logo{background:none;padding:0}
+[data-theme] .top-nav:not(.compact,.nav-open) #site-menu a:not([data-open-booking]){color:var(--text)}
+[data-theme=dark] .top-nav.compact:not(.nav-open){background:#151412de}
+[data-theme=light] .top-nav.compact:not(.nav-open){background:#f5f1e9df}
+body:has(dialog[open],.nav-open,.booking-modal.is-open) .dock.visible,.no-scroll .dock.visible{display:none}
+@media(max-width:900px){
+  .dock.visible{max-width:380px;padding:4px;border-radius:99px}
+  .dock.visible a{border-radius:99px}
+  .dock.visible a:last-child{flex:1.5;background:var(--text);color:var(--bg)}
+  .footer .footer-bottom{padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:no-preference){
+  .hero:before,.hero .hero-film.show-frame{animation:exposure 11s ease-out both}
+  .hero .hero-film:not(.show-frame){transition:opacity 1.8s ease,scale 1.8s ease}
+  .hero.paused:before,.hero.paused .hero-film{animation-play-state:paused}
+  .theme-switch svg,.links button:after,.section-row>[data-panel]:after,.hero .cta-btn:after,#studio-gallery .tile-heart{transition:translate .24s,scale .24s,rotate .35s,background-color .24s}
+  .theme-switch:hover svg{rotate:18deg}
+  .links button:hover:after,.section-row>[data-panel]:hover:after{translate:2px -2px}
+  .hero .cta-btn:hover:after{translate:2px 0}
+  #studio-gallery .tile-heart:active{scale:.9}
+  ::view-transition-old(root){animation:fade-print .36s ease both}
+  ::view-transition-new(root){animation:develop .42s ease-out both}
+}
+@keyframes exposure{from{scale:1}to{scale:1.055}}
+@keyframes fade-print{to{opacity:0}}
+@keyframes develop{from{opacity:0;filter:brightness(1.12) saturate(.35)}to{opacity:1;filter:none}}
+@media(prefers-reduced-motion:reduce){
+  .top-nav,.top-nav *,.hero .hero-film,#studio-gallery .tile img,.gallery-lightbox-preview{transition:none}
+  .dock.visible{animation:none}
+}

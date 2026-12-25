@@ -11,10 +11,12 @@
     <meta property="og:site_name" content="PAVA Photostudio" />
     <meta property="og:locale" content="uk_UA" />
     <meta name="theme-color" content="#101113" />
-    <script src="/theme.js"></script>
     <link rel="icon" type="image/png" href="images/logo.png?v=2" />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/manrope/files/manrope-cyrillic-wght-normal.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="/fonts/cormorant-garamond/files/cormorant-garamond-cyrillic-wght-normal.woff2" crossorigin>
+    <link rel="stylesheet" href="/fonts/manrope/index.css">
+    <link rel="stylesheet" href="/fonts/cormorant-garamond/index.css">
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="styles.css?v=75" />
     <link rel="stylesheet" href="/studio.css" />
     <link rel="stylesheet" href="/edition.css" />
@@ -192,7 +194,7 @@
             <select id="genre" aria-label="Тип зйомки"><option value="">Усі зйомки</option><option value="solo">Індивідуальні</option><option value="pair">Парні</option><option value="family">Сімейні</option><option value="pets">З тваринами</option><option value="group">Групові</option></select>
             <span id="matches" role="status"></span>
           </div>
-          <div id="empty-selection" hidden><span aria-hidden="true">♡</span><h3>Твоя добірка починається з одного кадру</h3><p>Відкрий фото й натисни сердечко. Збережені кадри залишаться тут у цьому браузері.</p><button type="button">Переглянути всі фото</button></div>
+          <div id="empty-selection" hidden><span aria-hidden="true">♡</span><h3>Твоя добірка починається з одного кадру</h3><p>Натисни сердечко на фото. Збережені кадри залишаться тут у цьому браузері.</p><button type="button">Переглянути всі фото</button></div>
           <div class="gallery gallery-large" id="studio-gallery">
             <div class="tile tile-1 photo-tile">
               <picture>
@@ -1003,7 +1005,7 @@
     </nav>
     <script src="app.js?v=4"></script>
     <script src="schedule.js?v=2"></script>
-    <script src="gallery.js?v=11"></script>
+    <script src="gallery.js?v=12"></script>
     <script src="interactions.js?v=7"></script>
     <script src="studio.js?v=4"></script>
     <script src="/edition.js"></script>
