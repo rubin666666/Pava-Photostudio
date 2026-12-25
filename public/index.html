@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="/studio.css" />
     <link rel="stylesheet" href="/edition.css" />
     <link rel="stylesheet" href="/atelier.css" />
+    <link rel="stylesheet" href="/minimal.css">
     <link rel="stylesheet" href="/journal.css" />
     <link rel="manifest" href="/site.webmanifest">
     <link rel="apple-touch-icon" href="/icon/192.png">
@@ -74,15 +75,12 @@
           <span></span>
         </button>
         <div class="nav-links" id="site-menu">
-          <a href="/ideas">Ідеї</a>
-          <a href="#about">Про студію</a>
+          <a href="#about">Про нас</a>
           <a href="#pricing">Прайс</a>
           <a href="#gallery">Галерея</a>
-          <a href="#services">Фони й обладнання</a>
-          <a href="#" data-open-rules>Правила</a>
-          <a href="#reviews">Відгуки</a>
+          <a href="#services">Студія</a>
           <a href="#footer-contacts">Контакти</a>
-          <a href="/en" lang="en" aria-label="EN · English">EN</a>
+          <button type="button" data-panel="more">Ще ⌄</button>
           <a href="#booking" data-open-booking>Забронювати</a>
         </div>
       </div>
@@ -91,7 +89,6 @@
     <header class="hero" id="top">
       <div class="hero-film" aria-hidden="true"></div>
       <div class="grain" aria-hidden="true"></div>
-      <div class="frame-index" aria-hidden="true">01 / 04</div>
       <button class="film-toggle" type="button" aria-label="Призупинити зміну фото">Ⅱ</button>
       <div class="container">
         <div class="hero-brand hero-anim" style="--d:0" aria-label="Pava Photostudio">
@@ -116,33 +113,14 @@
     </header>
 
     <main class="container main-page" id="main">
-      <section class="benefit-strip" aria-label="Переваги фотопростору">
-        <h2 class="sr-heading">Переваги фотопростору</h2>
-        <div class="benefit-strip-inner">
-          <div class="intro-points">
-            <article class="intro-point">
-              <h3>Наодинці із собою</h3>
-              <p>У студії немає чужого погляду — тільки ти, дзеркало й комфортний ритм зйомки.</p>
-            </article>
-            <article class="intro-point">
-              <h3>Камера за дзеркалом</h3>
-              <p>Схована камера та пульт допомагають розслабитись і не думати про фотографа.</p>
-            </article>
-            <article class="intro-point">
-              <h3>Твоя історія</h3>
-              <p>За сеанс можна спробувати різні настрої, фони й образи — без поспіху та тиску.</p>
-            </article>
-          </div>
-        </div>
-      </section>
+
       <section class="intro-card intro-story" id="about">
         <div class="story-copy">
           <p class="intro-kicker">Про студію</p>
           <h2>По той бік дзеркала</h2>
           <p class="intro-lead">Ти бачиш своє відображення, а камера за дзеркалом знімає, коли ти натискаєш кнопку.</p>
-          <p class="section-text">Увімкни улюблену музику, спробуй різні пози й образи. У студії немає фотографа, тож ти вирішуєш, коли зробити кадр і коли взяти паузу.</p>
-          <p class="section-text">Протягом доби ти отримаєш посилання на приватну папку з усіма фото. Кількість кадрів залежить тільки від тебе.</p>
-          <a class="story-link" href="#pricing">Обрати тривалість зйомки <span aria-hidden="true">↓</span></a>
+          <ul class="essentials"><li>Студія тільки для тебе</li><li>Чотири кольори фону</li><li>Усі фото протягом доби</li></ul>
+          <div class="links"><button type="button" data-panel="experience">Як це працює</button><button type="button" data-panel="story">Читати більше</button><button type="button" data-panel="quiz">Підібрати зйомку</button></div>
         </div>
         <picture class="intro-photo">
           <source srcset="images/main/IMG_3964.webp" type="image/webp" />
@@ -150,84 +128,10 @@
         </picture>
       </section>
 
-      <section id="experience" class="info-card">
-        <h2>Як проходить фотосесія</h2>
-        <div class="journey">
-          <article><svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="21" rx="4"/><path d="M10 4v6m12-6v6M4 14h24M11 21l3 3 7-7"/></svg><h3>Обери час</h3><p>Від пів години до двох. Після оплати час закріплюється за тобою.</p></article>
-          <article><svg viewBox="0 0 32 32"><path d="M3 10h7l3-4h6l3 4h7v17H3z"/><circle cx="16" cy="18" r="6"/></svg><h3>Знімай у своєму ритмі</h3><p>Стань перед дзеркалом, увімкни музику й натисни на пульт. Змінюй пози та образи, коли захочеш.</p></article>
-          <article><svg viewBox="0 0 32 32"><path d="M3 7h10l3 4h13v16H3zM16 14v9m-4-4 4 4 4-4"/></svg><h3>Забери всі кадри</h3><p>Протягом доби отримаєш посилання на приватну папку. Фото передаємо без ретуші.</p></article>
-        </div>
-        <div id="tour"></div>
-        <details class="guide"><summary>Що вдягнути й узяти із собою</summary>
-          <p>Візьми чисте змінне взуття й улюблений аксесуар. Для чорного фону спробуй світлий верх, для білого — контрастний силует. Для парної зйомки оберіть два близькі відтінки.</p>
-        </details>
-        <details class="guide"><summary>Три ідеї для перших кадрів</summary>
-          <div class="poses">
-            <figure><img loading="lazy" src="images/gallery/IMG_4103.webp" alt="Портрет стоячи"><figcaption>Перенеси вагу на одну ногу й нахили голову.</figcaption></figure>
-            <figure><img loading="lazy" src="images/gallery/IMG_0243.webp" alt="Портрет у кріслі"><figcaption>Сядь боком і поверни обличчя до світла.</figcaption></figure>
-            <figure><img loading="lazy" src="images/gallery/IMG_5978.webp" alt="Рух тканини"><figcaption>Підкинь край тканини й зроби кілька кадрів у русі.</figcaption></figure>
-          </div>
-        </details>
-      </section>
-      <figure class="spread">
-        <img src="images/gallery/IMG_1184.webp" loading="lazy" alt="Портрет на червоному тлі з виразною тінню">
-        <blockquote>За дзеркалом — камера.<br>Перед ним — тільки ти.</blockquote>
-      </figure>
-      <section class="stats-section">
-        <div class="stats-grid">
-          <div class="stat-row stat-mobile">
-            <div class="stat-item">
-              <span class="stat-num" data-target="500">500</span><span class="stat-suffix">+</span>
-              <p>задоволених клієнтів</p>
-            </div>
-          </div>
-          <div class="stat-row stat-mobile">
-            <div class="stat-item">
-              <span class="stat-num" data-target="3">3</span>
-              <p>роки роботи</p>
-            </div>
-          </div>
-          <div class="stat-row stat-mobile">
-            <div class="stat-item">
-              <span class="stat-num" data-target="100">100</span><span class="stat-suffix">%</span>
-              <p>конфіденційність</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="info-card" id="quiz">
-        <div class="quiz-intro">
-          <p class="intro-kicker">PAVA / 5 ЗАПИТАНЬ</p>
-          <h2>Яка зйомка тобі пасує?</h2>
-          <p class="section-text">Підберемо фон, світло й тривалість. Відповіді залишаються на твоєму пристрої.</p>
-        </div>
-        <div id="quiz-panel"></div>
-      </section>
       <section class="info-card" id="pricing">
-        <h2>Прайс</h2>
+        <div class="section-row"><h2>Прайс</h2><button type="button" data-panel="plans">Порівняти тарифи</button></div>
         <p id="announcement" hidden></p>
-        <details class="guide plan-guide">
-          <summary>Який тариф мені підійде?</summary>
-          <div class="plan-inputs">
-            <label>Учасників<select id="people-count"><option>1</option><option>2</option><option>3</option><option>4</option><option value="5">5 і більше</option></select></label>
-            <label>Образів<select id="look-count"><option>1</option><option>2</option><option>3</option><option value="4">4 і більше</option></select></label>
-            <button type="button" id="match-plan">Підібрати час →</button>
-          </div>
-          <p>Що хочеш встигнути за сеанс?</p>
-          <div class="plan-options">
-            <button type="button">Спробувати формат</button>
-            <button type="button">Змінити кілька образів</button>
-            <button type="button">Попрацювати з різними фонами</button>
-            <button type="button">Зняти серію без поспіху</button>
-          </div>
-          <div class="plan-result" aria-live="polite"></div>
-          <div class="plan-inputs">
-            <label>Порівняти<select id="plan-from"></select></label>
-            <label>З тарифом<select id="plan-to"></select></label>
-          </div>
-          <p id="plan-difference" aria-live="polite"></p>
-        </details>
+
         <div class="price-grid price-grid-4">
           <article class="price-item">
             <div>
@@ -271,11 +175,15 @@
             <div class="discount-item">−10%<span>для військових</span></div>
           </div>
         </div>
+        <div class="links"><button type="button" data-panel="gift">Подарунковий сертифікат</button></div>
       </section>
 
       <section class="gallery-card gallery-full" id="gallery">
         <div class="container gallery-content">
-          <h2>Галерея студії</h2>
+          <div class="section-row"><h2>Галерея студії</h2>
+            <div class="gallery-bar"><button type="button" data-panel="filters">Фільтри</button><button type="button" data-panel="layouts" aria-label="Розкладка галереї">⊞</button></div>
+          </div>
+          <button id="no-matches" class="load-more-btn" hidden type="button">Немає фото · скинути фільтри</button>
           <div class="filters">
             <select id="tone" aria-label="Фотофон"><option value="">Усі фони</option><option value="white">Білий</option><option value="black">Чорний</option><option value="red">Червоний</option><option value="brown">Коричневий</option></select>
             <select id="genre" aria-label="Тип зйомки"><option value="">Усі зйомки</option><option value="solo">Індивідуальні</option><option value="pair">Парні</option><option value="family">Сімейні</option><option value="pets">З тваринами</option><option value="group">Групові</option></select>
@@ -501,7 +409,7 @@
             </div>
           </div>
           <div class="gallery-actions">
-            <button id="load-more-gallery" class="load-more-btn" type="button">Показати всі фото</button>
+            <button id="load-more-gallery" class="load-more-btn" type="button">Показати більше</button>
             <button id="collapse-gallery" class="load-more-btn collapse-btn" type="button">Згорнути</button>
           </div>
         </div>
@@ -509,35 +417,7 @@
 
       <section class="info-card" id="services">
         <h2>Обладнання та фони</h2>
-        <div class="equipment-layout">
-          <article class="equipment-card">
-            <p class="intro-kicker">ОБЛАДНАННЯ</p>
-            <ul class="feature-list">
-              <li>Canon EOS RP</li>
-              <li>Пульт-клікер для дистанційного керування камерою</li>
-              <li>Снут / прожектор</li>
-              <li>Софтбокси — 2 шт</li>
-              <li>Соти для софтбоксів</li>
-              <li>Рефлектори — 2 шт</li>
-              <li>Bluetooth-колонка</li>
-              <li>Штатив для телефону</li>
-            </ul>
-          </article>
-          <article class="equipment-card">
-            <p class="intro-kicker">РЕКВІЗИТ</p>
-            <p class="section-text">У фотопросторі доступна велика кількість реквізиту для творчих зйомок.</p>
-            <ul class="feature-list">
-              <li>Вентилятор для ефекту руху волосся та одягу</li>
-              <li>Дзеркала</li>
-              <li>Декоративні предмети</li>
-              <li>Тканини та текстури</li>
-              <li>Інший реквізит для творчих фотосесій</li>
-            </ul>
-          </article>
-        </div>
-        <div id="props" class="poses"></div>
-        <h3 class="subsection-title">Фотофони</h3>
-        <p class="section-text">Натисни на фон, щоб переглянути зйомки на ньому.</p>
+
         <div class="bg-grid">
           <article class="bg-item">
             <img src="images/gallery/IMG_4106.webp" alt="" loading="lazy" decoding="async" />
@@ -568,51 +448,9 @@
             </div>
           </article>
         </div>
+        <div class="links"><button type="button" data-panel="equipment">Обладнання та реквізит</button><button type="button" data-panel="atelier">Створи свій кадр</button><button type="button" data-panel="compare">Порівняти фони</button></div>
       </section>
-
-      <section class="info-card atelier" id="atelier">
-        <div class="art-preview">
-          <img loading="lazy" alt="" id="art-image">
-          <span id="art-index"></span>
-          <div><button type="button" aria-label="Попередній приклад">←</button><button type="button" aria-label="Наступний приклад">→</button></div>
-        </div>
-        <div>
-          <p class="intro-kicker">PAVA / ВІРТУАЛЬНА СТУДІЯ</p>
-          <h2>Створи свій кадр</h2>
-          <p class="section-text">Обери настрій зйомки. Додамо побажання до запису.</p>
-          <div id="art-options"></div>
-          <p class="art-hint">Світло й чорно-білий ефект змодельовані для перегляду. Готові фото можуть відрізнятися.</p>
-          <button type="button" class="cta-btn" id="art-book">Забронювати цей образ →</button>
-        </div>
-      </section>
-      <section class="info-card" id="compare">
-        <h2>Порівняй фони</h2>
-        <p class="section-text">Обери два фони й посунь межу між кадрами.</p>
-        <div class="compare-controls"></div>
-        <div class="split-frame">
-          <img loading="lazy" alt="Перший фон">
-          <img loading="lazy" alt="Другий фон">
-          <span aria-hidden="true">↔</span>
-          <input type="range" min="0" max="100" value="50" aria-label="Межа між фотографіями">
-        </div>
-      </section>
-      <section class="cta-strip" id="cta-mid">
-        <div>
-          <h2>Подаруй фотосесію</h2>
-          <p class="section-text">Обери електронний сертифікат або листівку з особистим побажанням. Замовлення — у Telegram.</p>
-        </div>
-        <div class="gift-fields">
-          <label>Для кого<input id="gift-name" maxlength="40" placeholder="Ім’я отримувача"></label>
-          <label>Тривалість<select id="gift-time"><option>30 хв</option><option selected>60 хв</option><option>90 хв</option><option>120 хв</option></select></label>
-          <a class="cta-btn" id="gift-order" href="https://t.me/pavaphoto" target="_blank" rel="noopener">Замовити в Telegram ↗</a>
-        </div>
-        <button class="envelope" type="button" aria-expanded="false">
-          <span class="gift-paper"><small>PAVA / PHOTOSTUDIO</small><strong id="gift-who">Для тебе</strong><span id="gift-duration">60 хв</span><small>ЗРАЗОК СЕРТИФІКАТА</small></span>
-          <span class="gift-front"><img loading="lazy" src="images/logo-white.png" alt=""><span>Відкрити конверт</span></span>
-        </button>
-      </section>
-
-            <section class="info-card" id="reviews">
+      <section class="info-card" id="reviews">
         <h2>Відгуки клієнтів</h2>
         <div class="reviews-carousel" data-reviews-carousel>
           <button class="reviews-nav" type="button" data-reviews-prev aria-label="Попередній відгук">‹</button>
@@ -674,46 +512,7 @@
       </section>
 
 
-      <figure class="spread mono">
-        <img src="images/gallery/IMG_0243.webp" loading="lazy" alt="Чорно-білий кадр у кріслі">
-        <blockquote>Можна не позувати.<br>Можна просто бути.</blockquote>
-      </figure>
-      <section class="info-card" id="journal">
-        <h2>Ідеї для зйомки</h2>
-        <div class="ribbon">
-          <a href="/ideas/couple"><img src="/photo/640/IMG_0485.webp" loading="lazy" alt="">Для двох ↗</a>
-          <a href="/ideas/family"><img src="/photo/640/IMG_3514.webp" loading="lazy" alt="">Для родини ↗</a>
-          <a href="/ideas/pets"><img src="/photo/640/IMG_9506.webp" loading="lazy" alt="">З улюбленцем ↗</a>
-          <a href="/ideas/portrait"><img src="/photo/640/IMG_4463.webp" loading="lazy" alt="">Наодинці ↗</a>
-          <a href="/ideas/movement"><img src="/photo/640/IMG_5978.webp" loading="lazy" alt="">У русі ↗</a>
-        </div>
-        <div class="ribbon-tools"><a href="/ideas">Усі статті →</a><button type="button" id="ribbon-pause">Призупинити</button></div>
-      </section>
-      <section class="info-card" id="faq">
-        <h2>Часті запитання</h2>
-        <div class="faq-list">
-          <details>
-            <summary>Чи можна до вас з домашніми улюбленцями?</summary>
-            <p class="section-text">Так, до нас можна з домашніми улюбленцями, але при бронюванні нас потрібно про це попередити.</p>
-          </details>
-          <details>
-            <summary>До вас можна компанією?</summary>
-            <p class="section-text">Так, але якщо у вас компанія більше 4-х осіб — доплата +149 грн за особу та обов'язково нас про це потрібно попередити.</p>
-          </details>
-          <details>
-            <summary>Чи обробляєте ви фото?</summary>
-            <p class="section-text">Ні, ми не обробляємо ваші фото і навіть їх не дивимось. Ми за повну конфіденційність.</p>
-          </details>
-          <details>
-            <summary>Як ви працюєте під час вимкнення світла?</summary>
-            <p class="section-text">Ми працюємо стабільно, бо в нас є EcoFlow, якого нам вистачає приблизно на 3–3,5 години.</p>
-          </details>
-          <details>
-            <summary>У вас є подарунковий сертифікат?</summary>
-            <p class="section-text">Звичайно, це листівка з нашим логом на якій можна написати від кого та для кого сертифікат. Його можна отримати в нас в фотостудії в робочі дні або замовити в електронному варіанті.</p>
-          </details>
-        </div>
-      </section>
+
 
     </main>
 
@@ -774,10 +573,268 @@
 
       <!-- Нижня полоска -->
       <div class="footer-bottom">
+        <div class="links"><button type="button" data-open-rules>Правила</button><button type="button" data-panel="faq">Часті запитання</button><a href="/ideas">Ідеї для зйомки</a></div>
         <p>© 2026 Pava Photostudio. Усі права захищені.</p>
       </div>
 
     </footer>
+    <dialog class="sheet" id="more-window" aria-label="Ще">
+      <header><button type="button" data-dismiss aria-label="Закрити">×</button></header>
+      <div class="sheet-body">
+        <div class="extra-links">
+          <button type="button" data-panel="gift">Подарунковий сертифікат</button>
+          <a href="#" data-open-rules>Правила</a>
+          <button type="button" data-panel="faq">Часті запитання</button>
+          <a href="/ideas">Ідеї для зйомки</a>
+          <button type="button" data-panel="poses">Ідеї позування</button>
+          <a href="#reviews">Відгуки</a>
+          <a href="/en" lang="en">English</a>
+        </div>
+      </div>
+    </dialog>
+    <dialog class="sheet" id="story-window" aria-label="Про студію">
+      <header><button type="button" data-dismiss aria-label="Закрити">×</button></header>
+      <div class="sheet-body">
+        <h2>Про студію</h2>
+          <p class="section-text">Увімкни улюблену музику, спробуй різні пози й образи. У студії немає фотографа, тож ти вирішуєш, коли зробити кадр і коли взяти паузу.</p>
+          <p class="section-text">Протягом доби ти отримаєш посилання на приватну папку з усіма фото. Кількість кадрів залежить тільки від тебе.</p>
+          <div class="intro-points">
+            <article class="intro-point">
+              <h3>Наодинці із собою</h3>
+              <p>У студії немає чужого погляду — тільки ти, дзеркало й комфортний ритм зйомки.</p>
+            </article>
+            <article class="intro-point">
+              <h3>Камера за дзеркалом</h3>
+              <p>Схована камера та пульт допомагають розслабитись і не думати про фотографа.</p>
+            </article>
+            <article class="intro-point">
+              <h3>Твоя історія</h3>
+              <p>За сеанс можна спробувати різні настрої, фони й образи — без поспіху та тиску.</p>
+            </article>
+          </div>
+      <section class="stats-section">
+        <div class="stats-grid">
+          <div class="stat-row stat-mobile">
+            <div class="stat-item">
+              <span class="stat-num" data-target="500">500</span><span class="stat-suffix">+</span>
+              <p>задоволених клієнтів</p>
+            </div>
+          </div>
+          <div class="stat-row stat-mobile">
+            <div class="stat-item">
+              <span class="stat-num" data-target="3">3</span>
+              <p>роки роботи</p>
+            </div>
+          </div>
+          <div class="stat-row stat-mobile">
+            <div class="stat-item">
+              <span class="stat-num" data-target="100">100</span><span class="stat-suffix">%</span>
+              <p>конфіденційність</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      </div>
+    </dialog>
+    <dialog class="sheet" id="experience-window" aria-label="Як проходить фотосесія">
+      <header><button type="button" data-dismiss aria-label="Закрити">×</button></header>
+      <div class="sheet-body">
+      <section id="experience" class="info-card">
+        <h2>Як проходить фотосесія</h2>
+        <div class="journey">
+          <article><svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="21" rx="4"/><path d="M10 4v6m12-6v6M4 14h24M11 21l3 3 7-7"/></svg><h3>Обери час</h3><p>Від пів години до двох. Після оплати час закріплюється за тобою.</p></article>
+          <article><svg viewBox="0 0 32 32"><path d="M3 10h7l3-4h6l3 4h7v17H3z"/><circle cx="16" cy="18" r="6"/></svg><h3>Знімай у своєму ритмі</h3><p>Стань перед дзеркалом, увімкни музику й натисни на пульт. Змінюй пози та образи, коли захочеш.</p></article>
+          <article><svg viewBox="0 0 32 32"><path d="M3 7h10l3 4h13v16H3zM16 14v9m-4-4 4 4 4-4"/></svg><h3>Забери всі кадри</h3><p>Протягом доби отримаєш посилання на приватну папку. Фото передаємо без ретуші.</p></article>
+        </div>
+        <div id="tour"></div>
+        <details class="guide"><summary>Що вдягнути й узяти із собою</summary>
+          <p>Візьми чисте змінне взуття й улюблений аксесуар. Для чорного фону спробуй світлий верх, для білого — контрастний силует. Для парної зйомки оберіть два близькі відтінки.</p>
+        </details>
+        <button type="button" data-panel="poses">Ідеї позування</button>
+      </section>
+      </div>
+    </dialog>
+    <dialog class="sheet" id="poses-window" aria-label="Ідеї позування">
+      <header><button type="button" data-dismiss aria-label="Закрити">×</button></header>
+      <div class="sheet-body">
+        <h2>Ідеї позування</h2>
+          <div class="poses">
+            <figure><img loading="lazy" src="images/gallery/IMG_4103.webp" alt="Портрет стоячи"><figcaption>Перенеси вагу на одну ногу й нахили голову.</figcaption></figure>
+            <figure><img loading="lazy" src="images/gallery/IMG_0243.webp" alt="Портрет у кріслі"><figcaption>Сядь боком і поверни обличчя до світла.</figcaption></figure>
+            <figure><img loading="lazy" src="images/gallery/IMG_5978.webp" alt="Рух тканини"><figcaption>Підкинь край тканини й зроби кілька кадрів у русі.</figcaption></figure>
+          </div>
+      </div>
+    </dialog>
+    <dialog class="sheet" id="quiz-window" aria-label="Підібрати зйомку">
+      <header><button type="button" data-dismiss aria-label="Закрити">×</button></header>
+      <div class="sheet-body">
+      <section class="info-card" id="quiz">
+        <div class="quiz-intro">
+          <p class="intro-kicker">PAVA / 5 ЗАПИТАНЬ</p>
+          <h2>Яка зйомка тобі пасує?</h2>
+          <p class="section-text">Підберемо фон, світло й тривалість. Відповіді залишаються на твоєму пристрої.</p>
+        </div>
+        <div id="quiz-panel"></div>
+      </section>
+      </div>
+    </dialog>
+    <dialog class="sheet" id="plans-window" aria-label="Порівняти тарифи">
+      <header><button type="button" data-dismiss aria-label="Закрити">×</button></header>
+      <div class="sheet-body">
+        <div class="plan-guide"><h2>Який тариф мені підійде?</h2>
+          <div class="plan-inputs">
+            <label>Учасників<select id="people-count"><option>1</option><option>2</option><option>3</option><option>4</option><option value="5">5 і більше</option></select></label>
+            <label>Образів<select id="look-count"><option>1</option><option>2</option><option>3</option><option value="4">4 і більше</option></select></label>
+            <button type="button" id="match-plan">Підібрати час →</button>
+          </div>
+          <p>Що хочеш встигнути за сеанс?</p>
+          <div class="plan-options">
+            <button type="button">Спробувати формат</button>
+            <button type="button">Змінити кілька образів</button>
+            <button type="button">Попрацювати з різними фонами</button>
+            <button type="button">Зняти серію без поспіху</button>
+          </div>
+          <div class="plan-result" aria-live="polite"></div>
+          <div class="plan-inputs">
+            <label>Порівняти<select id="plan-from"></select></label>
+            <label>З тарифом<select id="plan-to"></select></label>
+          </div>
+          <p id="plan-difference" aria-live="polite"></p>
+          <div id="minute-prices"></div>
+        </div>
+      </div>
+    </dialog>
+    <dialog class="sheet" id="gift-window" aria-label="Подарунковий сертифікат">
+      <header><button type="button" data-dismiss aria-label="Закрити">×</button></header>
+      <div class="sheet-body">
+      <section class="cta-strip" id="cta-mid">
+        <div>
+          <h2>Подаруй фотосесію</h2>
+          <p class="section-text">Обери електронний сертифікат або листівку з особистим побажанням. Замовлення — у Telegram.</p>
+        </div>
+        <div class="gift-fields">
+          <label>Для кого<input id="gift-name" maxlength="40" placeholder="Ім’я отримувача"></label>
+          <label>Тривалість<select id="gift-time"><option>30 хв</option><option selected>60 хв</option><option>90 хв</option><option>120 хв</option></select></label>
+          <a class="cta-btn" id="gift-order" href="https://t.me/pavaphoto" target="_blank" rel="noopener">Замовити в Telegram ↗</a>
+        </div>
+        <button class="envelope" type="button" aria-expanded="false">
+          <span class="gift-paper"><small>PAVA / PHOTOSTUDIO</small><strong id="gift-who">Для тебе</strong><span id="gift-duration">60 хв</span><small>ЗРАЗОК СЕРТИФІКАТА</small></span>
+          <span class="gift-front"><img loading="lazy" src="images/logo-white.png" alt=""><span>Відкрити конверт</span></span>
+        </button>
+      </section>
+      </div>
+    </dialog>
+    <dialog class="sheet" id="equipment-window" aria-label="Обладнання та реквізит">
+      <header><button type="button" data-dismiss aria-label="Закрити">×</button></header>
+      <div class="sheet-body">
+        <h2>Обладнання та реквізит</h2>
+        <div class="equipment-layout">
+          <article class="equipment-card">
+            <p class="intro-kicker">ОБЛАДНАННЯ</p>
+            <ul class="feature-list">
+              <li>Canon EOS RP</li>
+              <li>Пульт-клікер для дистанційного керування камерою</li>
+              <li>Снут / прожектор</li>
+              <li>Софтбокси — 2 шт</li>
+              <li>Соти для софтбоксів</li>
+              <li>Рефлектори — 2 шт</li>
+              <li>Bluetooth-колонка</li>
+              <li>Штатив для телефону</li>
+            </ul>
+          </article>
+          <article class="equipment-card">
+            <p class="intro-kicker">РЕКВІЗИТ</p>
+            <p class="section-text">У фотопросторі доступна велика кількість реквізиту для творчих зйомок.</p>
+            <ul class="feature-list">
+              <li>Вентилятор для ефекту руху волосся та одягу</li>
+              <li>Дзеркала</li>
+              <li>Декоративні предмети</li>
+              <li>Тканини та текстури</li>
+              <li>Інший реквізит для творчих фотосесій</li>
+            </ul>
+          </article>
+        </div>
+        <div id="props" class="poses"></div>
+      </div>
+    </dialog>
+    <dialog class="sheet" id="atelier-window" aria-label="Створи свій кадр">
+      <header><button type="button" data-dismiss aria-label="Закрити">×</button></header>
+      <div class="sheet-body">
+      <section class="info-card atelier" id="atelier">
+        <div class="art-preview">
+          <img loading="lazy" alt="" id="art-image">
+          <span id="art-index"></span>
+          <div><button type="button" aria-label="Попередній приклад">←</button><button type="button" aria-label="Наступний приклад">→</button></div>
+        </div>
+        <div>
+          <p class="intro-kicker">PAVA / ВІРТУАЛЬНА СТУДІЯ</p>
+          <h2>Створи свій кадр</h2>
+          <p class="section-text">Обери настрій зйомки. Додамо побажання до запису.</p>
+          <div id="art-options"></div>
+          <p class="art-hint">Світло й чорно-білий ефект змодельовані для перегляду. Готові фото можуть відрізнятися.</p>
+          <button type="button" class="cta-btn" id="art-book">Забронювати цей образ →</button>
+        </div>
+      </section>
+      </div>
+    </dialog>
+    <dialog class="sheet" id="compare-window" aria-label="Порівняти фони">
+      <header><button type="button" data-dismiss aria-label="Закрити">×</button></header>
+      <div class="sheet-body">
+      <section class="info-card" id="compare">
+        <h2>Порівняй фони</h2>
+        <p class="section-text">Обери два фони й посунь межу між кадрами.</p>
+        <div class="compare-controls"></div>
+        <div class="split-frame">
+          <img loading="lazy" alt="Перший фон">
+          <img loading="lazy" alt="Другий фон">
+          <span aria-hidden="true">↔</span>
+          <input type="range" min="0" max="100" value="50" aria-label="Межа між фотографіями">
+        </div>
+      </section>
+      </div>
+    </dialog>
+    <dialog class="sheet" id="faq-window" aria-label="Часті запитання">
+      <header><button type="button" data-dismiss aria-label="Закрити">×</button></header>
+      <div class="sheet-body">
+      <section class="info-card" id="faq">
+        <h2>Часті запитання</h2>
+        <div class="faq-list">
+          <details>
+            <summary>Чи можна до вас з домашніми улюбленцями?</summary>
+            <p class="section-text">Так, до нас можна з домашніми улюбленцями, але при бронюванні нас потрібно про це попередити.</p>
+          </details>
+          <details>
+            <summary>До вас можна компанією?</summary>
+            <p class="section-text">Так, але якщо у вас компанія більше 4-х осіб — доплата +149 грн за особу та обов'язково нас про це потрібно попередити.</p>
+          </details>
+          <details>
+            <summary>Чи обробляєте ви фото?</summary>
+            <p class="section-text">Ні, ми не обробляємо ваші фото і навіть їх не дивимось. Ми за повну конфіденційність.</p>
+          </details>
+          <details>
+            <summary>Як ви працюєте під час вимкнення світла?</summary>
+            <p class="section-text">Ми працюємо стабільно, бо в нас є EcoFlow, якого нам вистачає приблизно на 3–3,5 години.</p>
+          </details>
+          <details>
+            <summary>У вас є подарунковий сертифікат?</summary>
+            <p class="section-text">Звичайно, це листівка з нашим логом на якій можна написати від кого та для кого сертифікат. Його можна отримати в нас в фотостудії в робочі дні або замовити в електронному варіанті.</p>
+          </details>
+        </div>
+      </section>
+      </div>
+    </dialog>
+    <dialog class="sheet" id="filters-window" aria-label="Фільтри">
+      <header><button type="button" data-dismiss aria-label="Закрити">×</button></header>
+      <div class="sheet-body">
+        <h2>Фільтри</h2><div id="filter-controls"></div><button type="button" data-dismiss>До фото</button>
+      </div>
+    </dialog>
+    <dialog class="sheet" id="layouts-window" aria-label="Розкладка галереї">
+      <header><button type="button" data-dismiss aria-label="Закрити">×</button></header>
+      <div class="sheet-body">
+        <h2>Розкладка галереї</h2><div id="layout-controls"></div>
+      </div>
+    </dialog>
 
     <div id="booking-modal" class="booking-modal" aria-hidden="true" inert>
       <div class="booking-modal-dialog" role="dialog" aria-modal="true" aria-label="Бронювання студії">
@@ -937,15 +994,16 @@
     <script src="/feedback.js"></script>
     <nav class="dock" aria-label="Швидкі переходи">
       <a href="#top" aria-label="Нагору">↑</a>
-      <a href="#gallery">Галерея</a><a href="#atelier">Студія</a><a href="#pricing">Прайс</a><a href="#booking" data-open-booking>Запис</a>
+      <a href="#gallery">Галерея</a><a href="#services">Студія</a><a href="#pricing">Прайс</a><a href="#booking" data-open-booking>Запис</a>
     </nav>
     <script src="app.js?v=4"></script>
     <script src="schedule.js?v=2"></script>
-    <script src="gallery.js?v=10"></script>
+    <script src="gallery.js?v=11"></script>
     <script src="interactions.js?v=7"></script>
-    <script src="studio.js?v=3"></script>
+    <script src="studio.js?v=4"></script>
     <script src="/edition.js"></script>
     <script src="/atelier.js"></script>
+    <script src="/minimal.js"></script>
   </body>
 </html>
 

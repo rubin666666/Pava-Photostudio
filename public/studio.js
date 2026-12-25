@@ -31,7 +31,6 @@ if(!paused){
           visible.style.backgroundImage='url('+image.src+')';
           visible.classList.add('show-frame');
         }
-        document.querySelector('.frame-index').textContent='0'+(frame+1)+' / 04';
       }
     }
     setTimeout(advance,8500);
@@ -57,7 +56,7 @@ async function loadStudio(){
       return slide;
     }));
     el('reviews').hidden=!data.reviews.length;
-    document.querySelector('.nav-links a[href="#reviews"]').hidden=!data.reviews.length;
+    document.querySelector('#more-window a[href="#reviews"]').hidden=!data.reviews.length;
   }
   for(const item of data.media){
     const media=document.createElement(item.kind==='tour'?'video':'img');

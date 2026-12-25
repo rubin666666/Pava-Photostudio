@@ -67,7 +67,7 @@
     for(const select of [from,to])select.add(new Option(durations[i]+' хв',i));
     const rate=document.createElement('small');
     rate.className='minute-rate';
-    card.querySelector('.price-line').after(rate);
+    el('minute-prices').append(rate);
     return rate;
   });
   from.selectedIndex=1;
@@ -79,7 +79,7 @@
     rates.forEach((rate,i)=>{
       const best=perMinute[i]===Math.min(...perMinute);
       rate.classList.toggle('best-rate',best);
-      rate.textContent=perMinute[i].toFixed(2).replace('.',',')+' грн/хв'+(best?' · Найнижча ціна за хвилину':'');
+      rate.textContent=durations[i]+' хв · '+perMinute[i].toFixed(2).replace('.',',')+' грн/хв'+(best?' · Найвигідніше':'');
     });
     const a=from.selectedIndex,b=to.selectedIndex;
     const delta=totals[b]-totals[a];

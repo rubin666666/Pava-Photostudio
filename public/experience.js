@@ -112,33 +112,4 @@
   const note=$('#compare .section-text');
   comparison.after(mode);mode.className='lighting-switch';
 
-  const ribbon=$('.ribbon');
-  const pause=$('#ribbon-pause');
-  let playing=!reduced.matches&&!slow,inside=false,direction=1,offset=0,previous=0;
-  function tick(time){
-    if(inside&&playing&&!document.hidden&&!ribbon.matches(':hover,:focus-within')){
-      const limit=ribbon.scrollWidth-ribbon.clientWidth;
-      if(limit>0){
-        offset=Math.min(limit,Math.max(0,offset+direction*Math.min(50,time-previous)*.022));
-        ribbon.scrollLeft=offset;
-        if(offset>=limit||offset<=0)direction*=-1;
-      }
-    }
-    previous=time;
-    if(inside&&playing)requestAnimationFrame(tick);
-  }
-  const update=()=>{pause.textContent=playing?'Призупинити':'Запустити стрічку';};
-  update();
-  pause.onclick=()=>{playing=!playing;offset=ribbon.scrollLeft;update();if(inside&&playing)requestAnimationFrame(tick);};
-  for(const name of ['pointerdown','wheel','focusin'])ribbon.addEventListener(name,()=>{playing=false;update();},{passive:true});
-  new IntersectionObserver(([entry])=>{
-    inside=entry.isIntersecting;
-    if(inside&&playing)requestAnimationFrame(tick);
-  }).observe(ribbon);
-
-  const sections=[...document.querySelectorAll('.main-page>section')];
-  const tint=new IntersectionObserver(entries=>{
-    for(const e of entries)if(e.isIntersecting)document.body.dataset.mood=['gallery','atelier','reviews','quiz'].includes(e.target.id)?'wine':'coal';
-  },{rootMargin:'-28% 0px -28% 0px'});
-  sections.forEach(section=>tint.observe(section));
 })();

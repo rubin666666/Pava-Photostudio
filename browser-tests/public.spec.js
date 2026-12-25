@@ -5,10 +5,12 @@ test('shared gallery, saved layout and recent frame',async({page})=>{
   await page.goto('/#set=IMG_4103.webp,IMG_0243.webp');
   const tiles=page.locator('#studio-gallery .tile:visible');
   await expect(tiles).toHaveCount(2);
-  await page.getByRole('button',{name:'Сітка',exact:true}).click();
+  await page.click('[data-panel=layouts]');
+  await page.getByRole('button',{name:'Журнал',exact:true}).click();
   await tiles.last().click();
   await page.reload();
-  await expect(page.locator('#studio-gallery')).toHaveClass(/grid/);
+  await expect(page.locator('#studio-gallery')).toHaveClass(/journal/);
+  await page.click('[data-panel=filters]');
   await page.getByRole('button',{name:'Останній кадр'}).click();
   await expect(page.locator('#gallery-lightbox-image')).toHaveAttribute('src',/0243/);
 });
@@ -36,13 +38,14 @@ test('rate comparison, photo links, slideshow and responsive widths',async({page
   await expect(page.locator('#gallery-lightbox-count')).toHaveText('2 / 36',{timeout:8500});
   await page.click('.play-slides');
   await page.click('.gallery-lightbox-close');
-  await page.click('.plan-guide summary');
+  await page.click('[data-panel=plans]');
   await page.selectOption('#people-count','2');
   await page.selectOption('#look-count','2');
   await expect(page.locator('.plan-result')).toContainText('90 хв');
   await page.selectOption('#plan-to','3');
   await expect(page.locator('#plan-difference')).toContainText('+700 грн');
   await expect(page.locator('.best-rate')).toContainText('19,16');
+  await page.keyboard.press('Escape');
   for(const width of [320,360,375,390,414,480,640,768,820,900,901,1024,1180,1280,1440,1920,2560]){
     await page.setViewportSize({width,height:850});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'width '+width).toBe(true);
@@ -52,6 +55,7 @@ test('quiz, lighting, empty favorites and design snapshot',async({page})=>{
   await page.goto('/');
   await page.evaluate(()=>document.fonts.ready);
   const quiz=page.locator('#quiz-panel');
+  await page.click('[data-panel=quiz]');
   await expect(quiz).toHaveScreenshot('quiz.png',{animations:'disabled',maxDiffPixelRatio:.015});
   for(let i=0;i<5;i++)await quiz.locator('button').first().click();
   await expect(quiz.locator('h3')).toContainText('60 хв');
@@ -59,9 +63,11 @@ test('quiz, lighting, empty favorites and design snapshot',async({page})=>{
   await quiz.locator('a').first().click();
   await expect(page.locator('.gallery-lightbox')).toHaveClass(/is-open/);
   await page.keyboard.press('Escape');
+  await page.click('[data-panel=compare]');
   await page.locator('.lighting-switch').click();
   const frames=await page.locator('.split-frame img').evaluateAll(images=>images.map(i=>i.src));
   expect(frames[0]).toBe(frames[1]);
+  await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'♡ Обране'}).click();
   await expect(page.locator('#empty-selection')).toBeVisible();
   await page.click('#empty-selection button');

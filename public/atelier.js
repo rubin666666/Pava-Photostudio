@@ -78,13 +78,6 @@
     input.oninput=()=>{refreshGift();openGift(true);};
   }
   refreshGift();
-  const observer=new IntersectionObserver(entries=>{
-    for(const entry of entries)if(entry.isIntersecting){
-      entry.target.classList.add('developed');
-      observer.unobserve(entry.target);
-    }
-  });
-  document.querySelectorAll('.spread').forEach(section=>observer.observe(section));
   const dock=document.querySelector('.dock');
   const hero=document.querySelector('.hero');
   const desktop=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');

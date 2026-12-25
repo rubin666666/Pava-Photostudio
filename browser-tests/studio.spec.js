@@ -5,9 +5,11 @@ test('gallery, calendar, menu, rotation and enlarged text',async({page})=>{
   await page.goto('/');
   await page.evaluate(()=>document.fonts.ready);
   await expect(page.locator('#matches')).toContainText('36');
+  await page.click('[data-panel=filters]');
   await page.getByRole('button',{name:'З тваринами',exact:true}).click();
   await expect(page.locator('#studio-gallery .tile:visible')).toHaveCount(1);
   await page.getByRole('button',{name:'Усі зйомки',exact:true}).click();
+  await page.keyboard.press('Escape');
   await page.locator('#studio-gallery .tile').first().click();
   await page.locator('.gallery-lightbox-prev').click();
   await expect(page.locator('#gallery-lightbox-count')).toHaveText('36 / 36');
@@ -56,13 +58,16 @@ test('favorites survive reload, filmstrip, comparison and plan recommendation',a
   await page.keyboard.press('Escape');
   await expect(photos).toHaveCount(0);
   await favorites.click();
+  await page.click('[data-panel=layouts]');
   await page.getByRole('button',{name:'Фотоплівка'}).click();
   await expect(photos).toHaveCount(36);
+  await page.click('[data-panel=compare]');
   await page.getByLabel('Лівий фон').selectOption('1');
   await expect(page.locator('.split-frame img').first()).toHaveAttribute('alt','Чорний фон');
   await page.locator('.split-frame input').press('ArrowRight');
   await expect(page.locator('.split-frame input')).toHaveValue('51');
-  await page.locator('.plan-guide summary').click();
+  await page.keyboard.press('Escape');
+  await page.click('[data-panel=plans]');
   await page.locator('.plan-options button').nth(2).click();
   await page.locator('.plan-result button').click();
   await expect(page.locator('#booking-package')).toHaveValue('90');
@@ -70,6 +75,7 @@ test('favorites survive reload, filmstrip, comparison and plan recommendation',a
 
 test('studio preferences, gift preview and minimalist gallery',async({page})=>{
   await page.goto('/');
+  await page.click('[data-panel=atelier]');
   await page.locator('#art-options button').filter({hasText:'Червоний'}).click();
   await page.locator('#art-options button').filter({hasText:'Бічне'}).click();
   await page.locator('#art-options button').filter({hasText:'Чорно-білий'}).click();
@@ -78,13 +84,18 @@ test('studio preferences, gift preview and minimalist gallery',async({page})=>{
   await expect(page.locator('[name=notes]')).toHaveValue(/червоний.*бічне.*чорно-білий/);
   await page.keyboard.press('Escape');
   await expect(page.locator('#booking-modal')).not.toHaveClass(/is-open/);
+  await page.click('#pricing [data-panel=gift]');
   await page.fill('#gift-name','Марія');
   await page.selectOption('#gift-time','90 хв');
   await expect(page.locator('.envelope')).toHaveAttribute('aria-expanded','true');
   expect(new URL(await page.getAttribute('#gift-order','href')).searchParams.get('text')).toContain('90 хв. Отримувач: Марія');
+  await page.keyboard.press('Escape');
+  await page.click('[data-panel=layouts]');
   await page.getByRole('button',{name:'Мозаїка'}).click();
+  await page.click('[data-panel=filters]');
   await page.getByRole('button',{name:'Чорно-білі',exact:true}).click();
   await expect(page.locator('#matches')).toContainText('12');
+  await page.keyboard.press('Escape');
   await page.locator('#studio-gallery .tile:visible').first().click();
   await page.click('.clean-view');
   await expect(page.locator('.viewer-tools')).toBeHidden();

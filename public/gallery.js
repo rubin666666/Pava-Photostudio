@@ -42,9 +42,10 @@ function changeLayout(index){
 ['Журнал','Мозаїка','Сітка','Фотоплівка'].forEach((label,i)=>{
   layouts.append(makeButton(label,()=>{changeLayout(i);filterGallery();}));
 });
-let preferredMode=0,lastPhoto;
+let preferredMode=2,lastPhoto;
 try{
-  preferredMode=Math.max(0,modes.indexOf(localStorage.getItem('pava-layout')));
+  const stored=modes.indexOf(localStorage.getItem('pava-layout'));
+  if(stored>=0)preferredMode=stored;
   lastPhoto=localStorage.getItem('pava-last');
 }catch{}
 changeLayout(preferredMode);
@@ -86,8 +87,18 @@ const resume=makeButton('Останній кадр',()=>{
   if(!galleryTiles.includes(tile)){clearExtras();toneFilter.value=genreFilter.value='';filterGallery();}
   openLightbox(tile);
 });
+resume.addEventListener('click',()=>document.querySelector('#filters-window').close(),true);
 filterTools.append(selection,shareSet,resume);
-filters.append(filterTools,layouts);
+filters.append(filterTools);
+document.querySelector('#filter-controls').append(filters);
+document.querySelector('#layout-controls').append(layouts);
+document.querySelector('.gallery-bar').insertBefore(savedFilter,document.querySelector('[data-panel="layouts"]'));
+savedFilter.setAttribute('aria-label','♡ Обране');
+savedFilter.textContent='♡';
+savedFilter.title='Обране';
+layouts.addEventListener('click',e=>{
+  if(e.target.closest('button'))layouts.closest('dialog').close();
+});
 const palette=['white','black','red','brown'];
 const groups=['solo','pair','family','pets','group'];
 const tones='012321010122221201303300000200023300';
@@ -416,6 +427,9 @@ function filterGallery(expanded=false){
   resume.hidden=!allTiles.some(t=>photoId(t)===lastPhoto);
   chips.forEach(({chip,field,option})=>chip.setAttribute('aria-pressed',String(field.value===option.value)));
   savedFilter.setAttribute('aria-pressed',String(onlySaved));
+  savedFilter.textContent=onlySaved?'♥':'♡';
+  const filtered=!!(collection||toneFilter.value||genreFilter.value||monochrome||curated);
+  document.querySelector('[data-panel="filters"]').textContent=filtered?'Фільтри •':'Фільтри';
   monoFilter.setAttribute('aria-pressed',String(monochrome));
   picksFilter.setAttribute('aria-pressed',String(curated));
   galleryTiles=allTiles.filter(t=>(!onlySaved||favorites.has(photoId(t)))&&(!monochrome||bwFiles.has(photoId(t))||t.dataset.mono==='true')&&(!curated||picks.has(photoId(t)))&&(!toneFilter.value||toneFilter.value===t.dataset.tone)&&(!genreFilter.value||genreFilter.value===t.dataset.genre));
@@ -436,6 +450,7 @@ function filterGallery(expanded=false){
     });
   }
   document.querySelector('#matches').textContent=galleryTiles.length?'Кадрів: '+galleryTiles.length:'Немає фото. Спробуй інше поєднання.';
+  document.querySelector('#no-matches').hidden=galleryTiles.length>0||(onlySaved&&!favorites.size);
   if(onlySaved&&!galleryTiles.length)document.querySelector('#matches').textContent='Обраних кадрів за цими фільтрами немає. Натисни ♡ під час перегляду.';
   document.querySelector('#empty-selection').hidden=!(onlySaved&&!galleryTiles.length&&!favorites.size);
   if(!document.querySelector('#empty-selection').hidden)document.querySelector('#matches').textContent='';
@@ -451,7 +466,7 @@ document.querySelectorAll('.bg-item').forEach((el,i)=>{
   button.textContent='Переглянути →';
   button.setAttribute('aria-label','Переглянути → '+el.querySelector('h3').textContent);
   el.lastElementChild.append(button);
-  el.onclick=()=>{clearExtras();toneFilter.value=palette[i];genreFilter.value='';filterGallery();location.hash='gallery';chips[i+1].chip.focus({preventScroll:true});};
+  el.onclick=()=>{clearExtras();toneFilter.value=palette[i];genreFilter.value='';filterGallery();location.hash='gallery';document.querySelector('[data-panel="filters"]').focus({preventScroll:true});};
 });
 document.querySelector('#share-photo').onclick=e=>shareLink(e.currentTarget,location.origin+'/?photo='+encodeURIComponent(photoId(galleryTiles[currentIndex])));
 async function shareLink(btn,url){
