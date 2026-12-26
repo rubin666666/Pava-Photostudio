@@ -92,6 +92,9 @@ app.use(express.urlencoded({ extended: false, limit: '20kb' }));
 const base = /^https?:\/\/[a-z0-9.:-]+$/i.test(PUBLIC_URL) ? PUBLIC_URL : '';
 const homepage = fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8').replaceAll('__BASE__',base);
 require('./config/journal')(app,base);
+app.get('/robots.txt',(_,res)=>{
+  res.type('text/plain').send('User-agent: *\nAllow: /\n'+(base?'Sitemap: '+base+'/sitemap.xml\n':''));
+});
 app.get(['/','/index.html'],(req,res)=>{
   const saving=req.get('Save-Data')==='on'||/2g/.test(req.get('ECT')||'');
   const photo=req.query.photo;
@@ -103,6 +106,9 @@ app.get(['/','/index.html'],(req,res)=>{
     /<source srcset="images\/gallery\/(IMG_[\d-]+\.webp)" type="image\/webp" \/>/g,
     (_,file)=>saving ? `<source srcset="/photo/320/${file}">`
       : `<source sizes="(max-width:900px) 49vw, min(33vw, 385px)" srcset="/photo/320/${file} 320w, /photo/640/${file} 640w, /photo/960/${file} 960w, /images/gallery/${file} 1200w">`
+  ).replace(/<img src="images\/gallery\/(IMG_[\d-]+\.webp)" alt="" loading="lazy"/g,
+    (_,file)=>'<img src="images/gallery/'+file+'" alt="" loading="lazy" sizes="auto, (max-width:760px) 45vw, 290px" srcset="'+
+      (saving?[320]:[320,640,960]).map(w=>'/photo/'+w+'/'+file+' '+w+'w').join(', ')+'"'
   ));
 });
 app.use(express.static(path.join(__dirname, 'public'),{

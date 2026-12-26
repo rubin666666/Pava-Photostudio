@@ -23,9 +23,9 @@
 .essentials{padding:0;list-style:none;color:var(--muted);line-height:1.9}
 .essentials li:before{content:'·';margin-right:.7rem;color:var(--blush)}
 #services .bg-item{border-radius:10px;box-shadow:none;transform:none;background:var(--surface);border:0}
-#pricing .price-grid{grid-template-columns:minmax(0,1fr);gap:0;border-bottom:1px solid var(--border)}
+#pricing .price-grid{display:grid;grid-template-columns:minmax(0,1fr);border-bottom:1px solid var(--border)}
 #pricing .price-item{
-  display:grid;grid-template-columns:9rem minmax(0,1fr) auto 10rem;gap:1.4rem;
+  position:relative;display:grid;grid-template-columns:9rem minmax(0,1fr) auto 10rem;gap:1.4rem;
   align-items:center;padding:1.1rem 0;min-height:0;border:0;border-top:1px solid var(--border);
   border-radius:0;box-shadow:none;transform:none;background:none;text-align:left
 }
@@ -38,6 +38,19 @@
 #pricing .price-item .price-badge{position:absolute;inset:calc(50% + .6rem) auto auto 0;transform:none;padding:0;color:var(--rose);background:none;box-shadow:none;font:650 .72rem/1.25 var(--font-body);text-transform:none;letter-spacing:.01em}
 #pricing .price-popular h3{translate:0 -.55rem}
 #pricing .price-item .price-cta{grid-column:4;margin:0}
+.rate-example{display:none}
+@media(min-width:1100px){
+  #pricing .price-item{grid-template-columns:9rem minmax(0,1fr) 5rem 9rem 10rem}
+  #pricing .price-line{grid-column:4}
+  #pricing .price-item .price-cta{grid-column:5}
+  .rate-example{display:block;grid-area:1/3;justify-self:center;width:4.25rem;height:4.25rem;margin-block:-.7rem;object-fit:cover;object-position:center 24%;border-radius:5px;opacity:0}
+  .price-item:is(:hover,:focus-within) .rate-example[src]{opacity:1}
+}
+@media(prefers-reduced-motion:no-preference){
+  .rate-example{transition:opacity .32s}
+  html:not(.light-effects) #about .intro-photo img{scale:1.08;translate:0 var(--float,0%)}
+  .hero .hero-actions a,.footer .footer-cta,#pricing .price-cta{transition:translate .19s ease-out,background-color .24s,color .24s,border-color .24s}
+}
 @media(max-width:900px){
   #pricing .price-item{grid-template-columns:1fr auto;gap:.65rem}
   #pricing .price-item .section-text{grid-area:2/1/auto/-1}
@@ -94,11 +107,14 @@
 @media(max-width:900px){
   #studio-gallery.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-#services .bg-item img{height:auto;aspect-ratio:4/5}
-#services .bg-item>div{position:relative;padding:.85rem}
-#services .bg-item h3{margin:0;text-align:center;font-size:clamp(1.15rem,2vw,1.6rem)}
+#services .bg-item{position:relative}
+#services .bg-item img{height:auto;aspect-ratio:4/5;object-position:center var(--gallery-focus-y,28%)}
+#services .bg-item>div{position:relative;display:flex;align-items:center;justify-content:space-between;padding:.3rem .3rem .3rem .8rem}
+#services .bg-item h3{margin:0;font-size:clamp(1.08rem,1.65vw,1.5rem);line-height:1.12;overflow-wrap:anywhere}
 #services .bg-item p{display:none}
-#services .bg-item button{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#services .open-tone{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#services .next-tone{position:relative;z-index:1;flex:0 0 44px;height:44px;border-radius:50%;background:transparent;color:var(--text);border:0;padding:0;box-shadow:none}
+#services .next-tone:hover{background:var(--surface-2)}
 #services .bg-item:focus-within{outline:2px solid var(--blush)}
 #reviews :is(.reviews-viewport,.review-card){background:none;border:0;box-shadow:none}
 #reviews .review-card{padding:1rem 0;min-height:0}
@@ -109,7 +125,8 @@
 #reviews .reviews-dot{background-color:var(--border-strong)}
 #reviews .reviews-dot.is-active{background-color:var(--blush)}
 #reviews .reviews-carousel{margin-block:0}
-.footer{background:var(--surface);padding-top:1rem}
+.footer{background:var(--surface);padding-top:1rem;position:relative;isolation:isolate}
+.footer::before{content:'PAVA';position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;z-index:-1;pointer-events:none;color:var(--text);opacity:.038;font:500 min(35vw,24rem)/1 var(--font-heading);letter-spacing:.03em}
 .footer .footer-top,.footer .footer-contacts-bar,.footer .footer-bottom{width:min(1180px,calc(100% - 48px));margin:auto;padding:.65rem 0}
 .footer .footer-bottom,.footer .footer-contacts-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .footer .footer-bottom .links{margin:0;justify-content:center}
@@ -146,9 +163,12 @@
 .gallery-lightbox-dialog>:not(.gallery-lightbox-preview){transition:opacity .35s}
 .gallery-lightbox.idle:not(:has(:focus-visible)) .gallery-lightbox-dialog>:not(.gallery-lightbox-preview,:hover){opacity:0}
 body:has(.sheet[open]){overflow:hidden}
-.sheet{width:min(780px,94vw);max-width:none;max-height:88dvh;padding:0;margin:auto;border:1px solid #ffffff1a;
-  border-radius:22px;background:var(--surface);color:var(--paper);overscroll-behavior:contain;scrollbar-width:thin;color-scheme:dark}
-.sheet::backdrop{background:#070809cc;backdrop-filter:blur(6px)}
+.sheet{width:min(780px,94vw);max-width:none;max-height:88dvh;padding:0;margin:auto}
+body:has(#studio-gallery) :is(.sheet,.studio-dialog,.booking-modal-dialog){
+  border:1px solid var(--border);border-radius:20px;background:var(--surface);color:var(--paper);
+  box-shadow:0 18px 55px #0002;overscroll-behavior:contain;scrollbar-width:thin;color-scheme:inherit
+}
+.sheet::backdrop,body:has(#studio-gallery) .studio-dialog::backdrop,body .booking-modal{background:#11100ed1;backdrop-filter:blur(6px)}
 .sheet>header{position:sticky;top:0;display:flex;justify-content:end;background:inherit;padding:.45rem .8rem;z-index:6}
 .sheet>header button,.booking-modal .booking-modal-close{
   display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font:400 1.65rem/1 var(--font-body);
@@ -205,6 +225,7 @@ body:has(.sheet[open]){overflow:hidden}
   #pricing .discount-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
   #pricing .discount-item{display:block;text-align:center;max-width:100%}
   #pricing .discount-item span{display:block;font-size:.74rem;line-height:1.35}
-  #services .bg-item>div{padding:.7rem .2rem}
+  #services .bg-item>div{padding:.2rem 0 .2rem .55rem;min-height:3.3rem}
+  #services .bg-item h3{font-size:clamp(.94rem,4.3vw,1.15rem);text-wrap:balance}
   .sheet #cta-mid{grid-template-columns:minmax(0,1fr);gap:1rem}
 }

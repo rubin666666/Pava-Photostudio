@@ -34,6 +34,7 @@ before(async () => {
       PUBLIC_URL: baseUrl,
       LIQPAY_PUBLIC_KEY: 'test_public_key',
       LIQPAY_PRIVATE_KEY: privateKey,
+      SMTP_URL: '',
       ADMIN_TOKEN: adminToken,
       NODE_ENV: 'test',
     },
@@ -108,6 +109,14 @@ test('signed LiqPay callback is idempotent and confirms payment', async () => {
   const data = Buffer.from(JSON.stringify(payload)).toString('base64');
   const signature = crypto.createHash('sha1').update(`${privateKey}${data}${privateKey}`).digest('base64');
   const form = new URLSearchParams({ data, signature });
+  const invalid=await request('/api/payments/liqpay/callback',{method:'POST',body:new URLSearchParams({data,signature:'invalid'})});
+  assert.equal(invalid.response.status,400);
+  for(const change of [{amount:1},{currency:'USD'},{status:'failure'}]){
+    const sample=Buffer.from(JSON.stringify({...payload,...change})).toString('base64');
+    const signed=crypto.createHash('sha1').update(privateKey+sample+privateKey).digest('base64');
+    await request('/api/payments/liqpay/callback',{method:'POST',body:new URLSearchParams({data:sample,signature:signed})});
+    assert.equal((await request('/api/booking/orders/'+orderId+'/status')).body.status,'pending_payment');
+  }
   for (let index = 0; index < 2; index += 1) {
     const result = await request('/api/payments/liqpay/callback', {
       method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: form,
@@ -170,6 +179,38 @@ test('public journal, responsive photos and install assets',async()=>{
     assert.equal(metadata.width,Number(path.match(/\d+/)[0]));
   }
   assert.equal((await request('/photo/999/IMG_4103.webp')).response.status,404);
+});
+
+test('all session lengths respect closing time; cancellation releases the slot',async()=>{
+  const date=future(15);
+  for(const [duration,last] of [[30,'20:30'],[60,'20:00'],[90,'19:30'],[120,'19:00']]){
+    const {body}=await request('/api/booking/week?date='+date+'&package='+duration);
+    assert.equal(body[0].slots.at(-1),last);
+  }
+  const slots=async()=> (await request('/api/booking/availability?date='+date+'&package=120')).body.slots;
+  const {body,response}=await request('/api/booking/orders',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({date,time:'19:00',packageId:'120',name:'Test Client',phone:'+380501234567'})});
+  assert.equal(response.status,201);
+  assert.equal((await slots()).includes('19:00'),false);
+  const cancelled=await request('/api/admin/bookings/'+body.order.publicId+'/status',{method:'PATCH',
+    headers:{authorization:'Bearer '+adminToken,'content-type':'application/json'},body:JSON.stringify({status:'cancelled'})});
+  assert.equal(cancelled.response.status,200);
+  assert.ok((await slots()).includes('19:00'));
+});
+
+test('canonical URLs, sitemap discovery and share images',async()=>{
+  assert.ok((await request('/robots.txt')).body.includes('Sitemap: '+baseUrl+'/sitemap.xml'));
+  for(const route of ['/','/?photo=IMG_0485.webp','/ideas','/ideas/couple','/en']){
+    const {body}=await request(route);
+    assert.ok(body.includes('rel="canonical" href="'+baseUrl+route.split('?')[0]+'"'));
+    assert.ok(body.includes('property="og:url" content="'+baseUrl+route+'"'));
+    const url=body.match(/property="og:image" content="([^"]+)"/)[1];
+    assert.equal(new URL(url).origin,baseUrl);
+    const image=await fetch(url);
+    assert.equal(image.headers.get('content-type'),'image/jpeg');
+    const {width,height}=await require('sharp')(Buffer.from(await image.arrayBuffer())).metadata();
+    assert.deepEqual([width,height],[1200,630]);
+  }
 });
 
 test('only authorized changes are logged; public counters accept fixed categories',async()=>{

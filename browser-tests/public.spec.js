@@ -1,6 +1,43 @@
 const {test,expect}=require('@playwright/test');
 const AxeBuilder=require('@axe-core/playwright').default;
 test.use({reducedMotion:'reduce'});
+test('personal filters persist without overriding shared photos; reset and 404 recovery',async({page})=>{
+  await page.goto('/');
+  await page.click('[data-panel=filters]');
+  await page.getByRole('button',{name:'З тваринами',exact:true}).click();
+  await page.reload();
+  const tiles=page.locator('#studio-gallery .tile:visible');
+  await expect(tiles).toHaveCount(1);
+  await page.goto('/#set=IMG_4103.webp,IMG_0243.webp');
+  await expect(tiles).toHaveCount(2);
+  await page.goto('/not-a-page').then(res=>expect(res.status()).toBe(404));
+  await page.click('main a');
+  await expect(tiles).toHaveCount(1);
+  await page.click('[data-panel=filters]');
+  await page.getByRole('button',{name:'Скинути фільтри'}).click();
+  await page.reload();
+  await expect(tiles).toHaveCount(6);
+});
+test('background previews, compact filmstrip and large screens',async({page,isMobile})=>{
+  await page.goto('/');
+  const example=page.locator('.bg-item').first();
+  const before=await example.locator('img').getAttribute('src');
+  await example.locator('.next-tone').click();
+  await expect(example.locator('img')).not.toHaveAttribute('src',before);
+  await example.locator('.open-tone').click();
+  await expect(page.locator('#studio-gallery .tile:visible:not([data-tone=white])')).toHaveCount(0);
+  if(isMobile){
+    await page.click('.strip-toggle');
+    await expect(page.locator('#studio-gallery')).toHaveClass(/filmstrip/);
+    await page.click('.strip-toggle');
+    await expect(page.locator('#studio-gallery')).toHaveClass(/journal/);
+  }else{
+    for(const width of [2560,3840]){
+      await page.setViewportSize({width,height:width*9/16});
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    }
+  }
+});
 test('journal hearts and photo mode share the active selection',async({page})=>{
   await page.goto('/');
   const hearts=page.locator('#studio-gallery.journal .tile-heart:visible');

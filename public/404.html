@@ -5,10 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <title>Сторінку не знайдено — Pava Photostudio</title>
-    <link rel="stylesheet" href="/styles.css?v=74" />
-    <link rel="stylesheet" href="/edition.css" />
-    <style>.not-found{min-height:100svh;display:grid;place-items:center;padding:2rem;text-align:center}.not-found img{width:90px}.not-found h1{font-size:clamp(4rem,18vw,10rem)}.not-found p{color:var(--muted)}.not-found .cta-btn{margin-top:1rem}</style>
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/styles.css?v=75" />
+    <link rel="stylesheet" href="/theme.css" />
+    <style>
+      .not-found{display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:100svh}
+      .not-found img{width:100%;height:100%;max-height:100svh;object-fit:cover;object-position:center 32%}
+      .not-found div{padding:clamp(1.5rem,6vw,8rem)}
+      .not-found h1{font:500 clamp(2.5rem,5vw,5rem)/1 var(--font-heading);color:var(--text);margin:1rem 0 2rem;text-wrap:balance}
+      .not-found p{color:var(--rose);letter-spacing:.18em;font-size:.85rem}
+      .not-found a{display:inline-block;background:var(--text);color:var(--bg);padding:.85rem 1.4rem;border-radius:99px;font-weight:700;text-decoration:none}
+      @media(max-width:700px){.not-found{grid-template-columns:1fr;grid-template-rows:46svh auto}}
+    </style>
   </head>
-  <body><main class="not-found"><div><img src="/images/logo-white.png?v=2" alt="Pava Photostudio" /><h1>404</h1><p>Цієї сторінки немає, але студія — на місці.</p><a class="cta-btn" href="/">Повернутися на головну</a></div></main></body>
+  <body><main class="not-found">
+    <img src="/photo/960/IMG_1184.webp" alt="Портрет на червоному фоні у студії PAVA">
+    <div><p>PAVA · 404</p><h1>Ця сторінка залишилася за кадром</h1><a href="/">На головну →</a></div>
+  </main></body>
 </html>
 

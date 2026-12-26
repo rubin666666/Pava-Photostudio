@@ -7,6 +7,11 @@
 
   function openMenu() {
     nav.classList.add('nav-open');
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+      [...links.children].forEach((link,i)=>link.animate([
+        {opacity:0,translate:'0 10px'},{opacity:1,translate:'none'}
+      ],{duration:240,delay:i*38,easing:'ease-out',fill:'backwards'}));
+    }
     burger.setAttribute('aria-expanded', 'true');
     burger.setAttribute('aria-label', 'Закрити меню');
   }
@@ -76,26 +81,42 @@
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const revealTargets = Array.from(
-  document.querySelectorAll('.main-page > section, .gallery-full, .footer-extended, .gallery .tile')
-);
+const revealTargets = Array.from(document.querySelectorAll('.main-page > section, .gallery .tile, .intro-photo, .bg-item'));
 
 if (!prefersReducedMotion && revealTargets.length) {
-  revealTargets.forEach((element) => element.classList.add('reveal-on-scroll'));
-
   const revealObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
+          const element=entry.target;
+          const photo=element.querySelector('picture img,img');
+          if(!element.matches('section')&&photo){
+            const develop=()=>photo.animate([{opacity:.25,filter:'grayscale(1) brightness(1.18)'},{opacity:1,filter:'none'}],{duration:620,easing:'ease-out'});
+            if(photo.complete)develop();else photo.addEventListener('load',develop,{once:true});
+          }else element.animate([{opacity:.35,translate:'0 10px'},{opacity:1,translate:'none'}],380);
           revealObserver.unobserve(entry.target);
         }
       });
     },
-    { threshold: 0, rootMargin: '60px 0px' }
+    { threshold: 0 }
   );
 
   revealTargets.forEach((element) => revealObserver.observe(element));
+  const brand=document.querySelector('.hero-brand');
+  try{
+    if(!sessionStorage.getItem('pava-intro')&&!navigator.connection?.saveData){
+      brand.classList.add('drawing');
+      const logo=brand.querySelector('img');
+      const finish=()=>brand.classList.remove('loading-brand');
+      if(!logo.complete){
+        brand.classList.add('loading-brand');
+        logo.addEventListener('load',finish,{once:true});
+        logo.addEventListener('error',finish,{once:true});
+        setTimeout(finish,2500);
+      }
+      sessionStorage.setItem('pava-intro','1');
+    }
+  }catch{}
 }
 
 const reviewsCarousel = document.querySelector('[data-reviews-carousel]');

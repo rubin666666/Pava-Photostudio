@@ -34,6 +34,8 @@ function journal(app,base){
       <meta property="og:url" content="${base+url}"><meta property="og:description" content="${description}">
       <meta property="og:type" content="${post?'article':'website'}"><meta property="og:site_name" content="PAVA Photostudio">
       <meta property="og:image" content="${base}/preview.jpg?photo=IMG_${id}.webp">
+      <meta property="og:locale" content="${en?'en_US':'uk_UA'}">
+      <meta property="og:image:alt" content="${en?'Portrait at PAVA Photostudio':'Фотосесія у PAVA · '+title}">
       <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
       <meta name="twitter:card" content="summary_large_image">
       ${en?'<link rel="alternate" hreflang="uk" href="'+base+'/"><link rel="alternate" hreflang="en" href="'+base+'/en">':''}

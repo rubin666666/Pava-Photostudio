@@ -95,7 +95,7 @@
 #atelier .intro-kicker{transition:color .8s;color:color-mix(in srgb,var(--ambient) 30%,white)}
 @media(prefers-reduced-motion:no-preference){
   .hero .hero-film{inset:-8px}
-  .dock.visible,.nav-open #site-menu{animation:appear .32s ease-out}
+  .dock.visible{animation:appear .32s ease-out}
   .dock a{transition:background .3s,color .3s}
 }
 .light-effects .hero *,.light-effects .hero:before,.light-effects .tile,.light-effects .tile img{animation:none!important}
@@ -145,13 +145,6 @@
 }
 @keyframes sheet{from{transform:translateY(100%)}}
 @media(max-width:640px){
-  .price-grid .price-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.8rem;align-items:center;padding:1.2rem;min-height:0}
-  .price-item>div{display:contents}
-  .price-item h3,.price-item .price-line,.price-item .section-text{margin:0;padding:0}
-  .price-item .price-line{grid-area:1/2;font-size:1.65rem}
-  .price-item .section-text,.price-item .price-cta{grid-column:1/-1}
-  .price-item .price-badge{position:absolute;top:-.7rem}
-  .price-grid .price-item.price-popular{padding-top:1.65rem}
   .gallery-lightbox progress{left:30%;width:51%}
   .gift-fields{grid-template-columns:minmax(0,1fr)}
   .gift-paper{font-size:.8rem}

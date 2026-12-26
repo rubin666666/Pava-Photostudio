@@ -10,7 +10,9 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PAVA Photostudio" />
     <meta property="og:locale" content="uk_UA" />
-    <meta name="theme-color" content="#101113" />
+    <meta name="theme-color" content="#151412" />
+    <link rel="preload" href="/images/main/hero-mobile.webp" media="(max-width:760px)" as="image" fetchpriority="high" />
+    <link rel="preload" href="/images/main/IMG_7329.webp" media="(width > 760px)" as="image" fetchpriority="high" />
     <link rel="icon" type="image/png" href="images/logo.png?v=2" />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/manrope/files/manrope-cyrillic-wght-normal.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="/fonts/cormorant-garamond/files/cormorant-garamond-cyrillic-wght-normal.woff2" crossorigin>
@@ -37,7 +39,6 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Портрет у фотостудії PAVA в Дніпрі" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" href="/images/main/IMG_7329.webp" as="image" fetchpriority="high" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -98,7 +99,10 @@
       <button class="film-toggle" type="button" aria-label="Призупинити зміну фото">Ⅱ</button>
       <div class="container">
         <div class="hero-brand hero-anim" style="--d:0" aria-label="Pava Photostudio">
-          <img src="images/pava-logo-hero.png?v=1" alt="Pava Photostudio" class="hero-logo" width="1400" height="1410" />
+          <img src="images/pava-logo-hero.webp" alt="Pava Photostudio" class="hero-logo" width="1400" height="1410" fetchpriority="high" />
+          <svg class="brand-trace" viewBox="0 0 320 322" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+            <path pathLength="1" d="M198 26C187 26 183 39 196 42L222 51Q231 54 231 63L232 72Q216 73 212 65C207 55 194 59 194 70C194 85 212 111 211 130C209 195 115 197 106 139Q140 111 179 121C192 166 144 180 122 150C68 176 31 271 41 280Q56 287 79 282Q80 218 102 186"/>
+          </svg>
         </div>
         <h1 class="hero-title hero-anim" style="--d:1">Фотостудія без фотографа у Дніпрі</h1>
         <p class="subtitle hero-anim" style="--d:2">
@@ -1005,9 +1009,9 @@
     </nav>
     <script src="app.js?v=4"></script>
     <script src="schedule.js?v=2"></script>
-    <script src="gallery.js?v=12"></script>
-    <script src="interactions.js?v=7"></script>
-    <script src="studio.js?v=4"></script>
+    <script src="gallery.js?v=13"></script>
+    <script src="interactions.js?v=8"></script>
+    <script src="studio.js?v=5"></script>
     <script src="/edition.js"></script>
     <script src="/atelier.js"></script>
     <script src="/minimal.js"></script>

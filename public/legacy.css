@@ -611,59 +611,6 @@ h3 {
   min-height: 0;
 }
 
-.price-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(170px, 1fr));
-  gap: 0.8rem;
-}
-
-.price-grid-4 {
-  grid-template-columns: repeat(4, minmax(150px, 1fr));
-}
-
-.price-item {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 0.9rem;
-  background: #181315;
-  box-shadow: var(--shadow-soft);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 180px;
-  transition: border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease;
-}
-
-.price-item:hover {
-  border-color: rgba(111, 20, 34, 0.55);
-  box-shadow: 0 16px 40px rgba(0,0,0,0.55), 0 0 0 1px rgba(111, 20, 34, 0.25), 0 0 20px rgba(111,20,34,0.12);
-  transform: translateY(-5px) scale(1.02);
-}
-
-.price-item.price-popular {
-  border-color: var(--purple);
-  box-shadow: 0 0 0 1px var(--purple), 0 8px 24px rgba(111, 20, 34, 0.22);
-  position: relative;
-  overflow: visible;
-  background: rgba(111, 20, 34, 0.06);
-}
-
-.price-badge {
-  position: absolute;
-  top: -0.78rem;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--purple);
-  color: #fff;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 0.22rem 0.8rem;
-  border-radius: 999px;
-  white-space: nowrap;
-  pointer-events: none;
-}
 
 .stats-section {
   padding: 1.8rem 1.4rem;
@@ -1244,10 +1191,6 @@ h3 {
   cursor: pointer;
 }
 
-.tile:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.32);
-}
 
 .interactive-tilt {
   --tilt-x: 0deg;
@@ -1260,22 +1203,6 @@ h3 {
   transform: perspective(920px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(-2px);
 }
 
-.reveal-on-scroll {
-  opacity: 0;
-  transform: translateY(18px) scale(0.985);
-  transition: opacity 0.48s ease, transform 0.48s ease;
-}
-
-.reveal-on-scroll.is-visible {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-.booking-modal .reveal-on-scroll,
-.booking-modal .reveal-on-scroll.is-visible {
-  opacity: 1;
-  transform: none;
-}
 
 .tile span {
   background: #00000088;
@@ -1920,13 +1847,6 @@ select:disabled {
     gap: 0.5rem;
   }
 
-  .price-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .price-grid-4 {
-    grid-template-columns: repeat(2, 1fr);
-  }
 
   .bg-grid {
     grid-template-columns: 1fr;
@@ -2069,9 +1989,6 @@ select:disabled {
     grid-template-columns: 1fr;
   }
 
-  .price-grid-4 {
-    grid-template-columns: 1fr;
-  }
 
   .bg-grid {
     grid-template-columns: 1fr;
@@ -2236,8 +2153,4 @@ body::after {
   border: 0;
   pointer-events: auto;
 }
-  .reveal-on-scroll {
-    opacity: 1 !important;
-    transform: none !important;
-  }
 }

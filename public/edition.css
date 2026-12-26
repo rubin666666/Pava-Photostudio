@@ -27,8 +27,6 @@
 .plan-options,.plan-result:not(:empty){margin-top:.85rem}
 .chip-row button,.plan-guide button,.studio-dialog button{width:auto;min-height:42px;border:1px solid var(--border-strong);border-radius:99px;background:#ffffff05;color:var(--paper);padding:.52rem 1rem;font:600 .87rem var(--font-body);transition:background .25s,border-color .25s}
 .chip-row button:is(:hover,[aria-pressed=true]),.plan-guide button:is(:hover,[aria-pressed=true]),.plan-result button,.studio-dialog button[value=ok]{background:var(--wine);border-color:#be526a}
-.price-item h3:before{content:'';display:inline-block;width:18px;height:18px;vertical-align:middle;margin-right:.45rem;border:1px solid var(--blush);border-radius:50%;background:linear-gradient(var(--blush),var(--blush)) 50% 28%/1px 6px,linear-gradient(40deg,transparent 41%,var(--blush) 43% 57%,transparent 60%) 71% 70%/5px 5px;background-repeat:no-repeat}
-.price-item .price-line{font-size:clamp(2.2rem,3.1vw,3.15rem);line-height:1.15}
 .price-item.recommended{outline:2px solid var(--blush);outline-offset:4px}
 .filters{flex-direction:column;align-items:flex-start;gap:.7rem;margin-bottom:1.7rem}
 .chip-row button[data-color]:not([data-color=""]):before{content:'';display:inline-block;width:.82rem;height:.82rem;vertical-align:-1px;margin-right:.45rem;border-radius:50%;background:var(--swatch);box-shadow:0 0 0 1px #fff5}
@@ -101,7 +99,7 @@
   .nav-open #site-menu{margin-top:0}
   #to-top{left:1rem;right:auto;bottom:calc(.9rem + env(safe-area-inset-bottom))}
   body:has(.nav-open){overflow:hidden}
-  .top-nav.nav-open{height:100dvh;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(90deg,#101112fa,#111214db),url(/images/gallery/IMG_4463.webp) center 30%/cover}
+  .top-nav.nav-open{height:100dvh;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(90deg,#101112ed,#11121466),url(/photo/960/IMG_4463.webp) center 24%/cover}
   .nav-open .nav-inner{align-content:start}
   .nav-open .nav-links{max-height:none;overflow:visible;padding:1rem 0 2rem;background:none;border:0;gap:0}
   .nav-open .nav-links a{padding:.55rem .75rem;font:600 clamp(1.4rem,3.6svh,2.1rem)/1.15 var(--font-heading);text-align:left;white-space:normal}

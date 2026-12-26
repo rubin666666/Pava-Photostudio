@@ -3,6 +3,19 @@
   const nav=document.querySelector('.top-nav');
   const topButton=el('to-top');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const studioPhoto=document.querySelector('.intro-photo');
+  const reduced=()=>motion.matches||document.documentElement.classList.contains('light-effects');
+  const pointer=matchMedia('(hover:hover) and (pointer:fine)');
+  for(const button of document.querySelectorAll('.hero-actions a,.footer-cta,.price-cta')){
+    button.addEventListener('pointermove',event=>{
+      if(reduced()||!pointer.matches)return;
+      const box=button.getBoundingClientRect();
+      const dx=(event.clientX-box.left)/box.width-.5;
+      const dy=(event.clientY-box.top)/box.height-.5;
+      button.style.translate=dx*8+'px '+dy*5+'px';
+    });
+    button.addEventListener('pointerleave',()=>button.style.removeProperty('translate'));
+  }
   let pending=false;
   let previousY=0;
   let resizedAt=0;
@@ -19,6 +32,11 @@
       previousY=y;
     }
     const fraction=Math.min(1,y/hero.offsetHeight);
+    const rect=studioPhoto.getBoundingClientRect();
+    if(rect.top<innerHeight&&rect.bottom>0){
+      const progress=(innerHeight-rect.top)/(innerHeight+rect.height);
+      studioPhoto.style.setProperty('--float',reduced()?'0%':(progress-.5)*7+'%');
+    }
     nav.style.setProperty('--progress',Math.min(1,y/Math.max(1,document.documentElement.scrollHeight-innerHeight)));
     nav.classList.toggle('compact',y>70);
     topButton.hidden=y<innerHeight;
@@ -38,7 +56,7 @@
   };
   const frame=document.querySelector('.split-frame');
   const control=document.querySelector('.compare-controls');
-  const photos=[...document.querySelectorAll('.bg-item img')];
+  const photos=Array.from(document.querySelectorAll('.bg-item img'),img=>img.src);
   const labels=[...document.querySelectorAll('.bg-item h3')];
   const pickers=[0,1].map(i=>{
     const select=document.createElement('select');
@@ -52,7 +70,7 @@
     pickers.forEach((picker,i)=>{
       const image=frame.children[i],n=picker.selectedIndex;
       image.alt=labels[n].textContent;
-      image.src=photos[n].src;
+      image.src=photos[n];
       [...picker.options].forEach(option=>option.disabled=option.value===pickers[1-i].value);
     });
   }
@@ -61,6 +79,19 @@
   frame.querySelector('input').oninput=e=>frame.style.setProperty('--split',e.target.value+'%');
 
   const plans=document.querySelectorAll('.price-item');
+  const examples={'30':'4103','60':'4463','90':'5978','120':'1305'};
+  for(const plan of plans){
+    const picture=new Image();
+    picture.alt='';
+    picture.className='rate-example';
+    picture.decoding='async';
+    const show=()=>{
+      if(!picture.src&&matchMedia('(min-width:1100px)').matches)picture.src='/photo/320/IMG_'+examples[plan.querySelector('a').dataset.packageId]+'.webp';
+    };
+    plan.append(picture);
+    plan.addEventListener('pointerenter',show);
+    plan.addEventListener('focusin',show);
+  }
   const from=el('plan-from'),to=el('plan-to');
   const durations=Array.from(plans,card=>Number(card.querySelector('a').dataset.packageId));
   const rates=Array.from(plans,(card,i)=>{

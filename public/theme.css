@@ -2,7 +2,7 @@
 :root[data-theme=dark]{--bg:#151412;--surface:#1d1c1a;--surface-2:#272522;--surface-3:#302e2a;--text:#faf6ed;--muted:#c4bfb6;--control:#272522;--control-hover:#38352f;--control-border:#615c54}
 :root[data-theme=light]{
   color-scheme:light;
-  --bg:#f5f1e9;--surface:#fffdf8;--surface-2:#ebe5d9;--surface-3:#f6f2ea;
+  --bg:#f6f2ea;--surface:#fffcf6;--surface-2:#eee6d8;--surface-3:#f7f3eb;
   --text:#25241f;--muted:#615e55;--rose:#775c34;--purple-accent:#735733;
   --border:#29261824;--border-strong:#29261850;--purple-soft:#382d190d;
   --control:#fffcf6;--control-hover:#eae1d3;--control-border:#a9a091;
@@ -13,6 +13,48 @@
 }
 .theme-switch:hover{background:var(--surface-2);color:var(--text)}
 .theme-switch svg{width:21px;height:21px}
+.line-icon{display:block;margin:auto;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+:is(.tile-heart,.save-photo)[aria-pressed=true] .line-icon{fill:currentColor}
+.gallery-lightbox .gallery-lightbox-close,#reviews .reviews-nav,#to-top{padding:0}
+.gallery-bar .strip-toggle{display:none}
+@media(max-width:760px){
+  .hero::before{background-image:url('/images/main/hero-mobile.webp')}
+}
+@media(max-width:900px){
+  .top-nav.nav-open .nav-inner{padding-top:max(.6rem,env(safe-area-inset-top))}
+  .top-nav.nav-open #site-menu [data-panel]{width:100%;justify-content:flex-start}
+  .top-nav.nav-open #site-menu a:not([data-open-booking]){color:var(--text)}
+  .gallery-bar .strip-toggle{display:inline-flex}
+  .gallery-bar{gap:clamp(3px,1.3vw,7px)}
+  .gallery-bar [data-panel=filters]{padding-inline:.65rem}
+  #studio-gallery.filmstrip{overscroll-behavior-inline:contain;scrollbar-width:thin;background:none;padding-block:.3rem}
+}
+@media(hover:hover) and (pointer:fine){
+  #studio-gallery:not(.filmstrip) .open-frame,#services .open-tone{
+    cursor:url('/images/pava-cursor.svg') 18 18,zoom-in
+  }
+}
+.brand-trace{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .hero .drawing{opacity:1;animation:none}
+  .drawing .brand-trace{display:block;position:absolute;inset:0;width:100%;color:#fff;stroke-dasharray:1;animation:trace 1.35s ease both}
+  .drawing.loading-brand .brand-trace{animation:sketch 1s ease-in-out infinite alternate}
+  .drawing.loading-brand .hero-logo{animation:none;opacity:0}
+  .drawing .hero-logo{animation:ink 1.35s ease both}
+}
+@keyframes sketch{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes trace{from{stroke-dashoffset:1}70%{stroke-dashoffset:0;opacity:1}to{stroke-dashoffset:0;opacity:0;visibility:hidden}}
+@keyframes ink{0%,60%{opacity:0}to{opacity:1}}
+.light-effects .hero .hero-anim{opacity:1}
+.light-effects .brand-trace{display:none}
+[data-theme=light] #services .bg-item{box-shadow:0 6px 20px #5138180e}
+[data-theme=light] .main-page .intro-lead{color:#484235}
+@media(min-width:2100px){
+  .hero{min-height:min(100svh,1300px)}
+  .hero .container,.top-nav .nav-inner,.main-page>section:not(.gallery-full),.gallery-content,
+  .footer :is(.footer-top,.footer-contacts-bar,.footer-bottom){width:min(72vw,1520px);max-width:none}
+  .hero .hero-brand{width:min(44svh,520px)}
+}
 [data-theme=dark] .moon,[data-theme=light] .sun{display:none}
 .nav-inner .theme-switch{margin-left:auto}
 @media(max-width:900px){.nav-inner .theme-switch{margin-right:.6rem}}
@@ -45,7 +87,7 @@
 .footer .footer-tagline{color:var(--text)}
 
 [data-theme=light] .top-nav:not(.nav-open){background:#f5f1e9f2;box-shadow:0 1px 0 var(--border)}
-[data-theme=light] .top-nav.nav-open{background:var(--bg)}
+[data-theme=light] .top-nav.nav-open{background:linear-gradient(90deg,#f6f2eaf7,#f6f2ea88),url(/photo/960/IMG_4103.webp) center 24%/cover}
 [data-theme=light] :is(.nav-logo,.footer-logo,.journal-nav img){background:#202124;border-radius:50%;padding:4px}
 [data-theme=light] #site-menu a:not([data-open-booking]){color:var(--text)}
 [data-theme=light] .nav-burger{background:var(--surface);border-color:var(--border-strong);box-shadow:none}
@@ -95,10 +137,12 @@ body:has(dialog[open],.nav-open,.booking-modal.is-open) .dock.visible,.no-scroll
   ::view-transition-old(root){animation:fade-print .36s ease both}
   ::view-transition-new(root){animation:develop .42s ease-out both}
 }
+@view-transition{navigation:auto}
 @keyframes exposure{from{scale:1}to{scale:1.055}}
 @keyframes fade-print{to{opacity:0}}
 @keyframes develop{from{opacity:0;filter:brightness(1.12) saturate(.35)}to{opacity:1;filter:none}}
 @media(prefers-reduced-motion:reduce){
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
   .top-nav,.top-nav *,.hero .hero-film,#studio-gallery .tile img,.gallery-lightbox-preview{transition:none}
   .dock.visible{animation:none}
 }

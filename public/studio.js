@@ -7,7 +7,7 @@ pauseFilm.hidden=!!paused;
 pauseFilm.onclick=()=>{
   paused=!paused;
   film.parentElement.classList.toggle('paused',paused);
-  pauseFilm.textContent=paused?'▷':'Ⅱ';
+  setIcon(pauseFilm,paused?'play':'pause');
   pauseFilm.setAttribute('aria-label',paused?'Продовжити зміну фото':'Призупинити зміну фото');
 };
 if(!paused){

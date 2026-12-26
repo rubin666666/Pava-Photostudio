@@ -51,7 +51,7 @@
   const reset=makeButton('Скинути фільтри',()=>{
     clearExtras();
     toneFilter.value=genreFilter.value='';
-    filterGallery();
+    applyFilters();
   });
   document.querySelector('#filter-controls').append(reset);
   document.querySelector('#no-matches').onclick=()=>reset.click();

@@ -15,7 +15,7 @@
       : (light ? 'Увімкнути темну тему' : 'Увімкнути світлу тему');
     button.title = label;
     button.setAttribute('aria-label', label);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f5f1e9' : '#151412');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f6f2ea' : '#151412');
   }
   let light = false;
   try { light = localStorage.getItem(key) === 'light'; } catch {}
