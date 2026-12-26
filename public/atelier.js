@@ -1,14 +1,14 @@
 (() => {
   const backgrounds=[
-    ['Білий','4103','4106','4037'],
-    ['Чорний','4463','8592','1488'],
-    ['Червоний','1184','5978','0485'],
-    ['Коричневий','1298','1305','3514']
+    [(pavaEnglish?'White':'Білий'),'4103','4106','4037'],
+    [(pavaEnglish?'Black':'Чорний'),'4463','8592','1488'],
+    [(pavaEnglish?'Red':'Червоний'),'1184','5978','0485'],
+    [(pavaEnglish?'Brown':'Коричневий'),'1298','1305','3514']
   ];
   const choices=[
-    ['Фон',...backgrounds.map(row=>row[0])],
-    ['Світло','М’яке','Контрастне','Бічне'],
-    ['Колір','Кольоровий','Чорно-білий']
+    [(pavaEnglish?'Backdrop':'Фон'),...backgrounds.map(row=>row[0])],
+    [(pavaEnglish?'Lighting':'Світло'),(pavaEnglish?'Soft':'М’яке'),(pavaEnglish?'High contrast':'Контрастне'),(pavaEnglish?'Side':'Бічне')],
+    [(pavaEnglish?'Colour':'Колір'),(pavaEnglish?'Colour':'Кольоровий'),(pavaEnglish?'Black and white':'Чорно-білий')]
   ];
   const selected=[0,0,0];
   const image=el('art-image');
@@ -52,10 +52,10 @@
   render();
   el('art-book').onclick=()=>{
     const notes=form.elements.notes;
-    const line='Образ PAVA — '+describe()+' · '+image.src.split('/').pop();
-    const other=notes.value.split('\n').filter(s=>!s.startsWith('Образ PAVA — ')).join('\n');
+    const line=(pavaEnglish?'PAVA look — ':'Образ PAVA — ')+describe()+' · '+image.src.split('/').pop();
+    const other=notes.value.split('\n').filter(s=>!s.startsWith((pavaEnglish?'PAVA look — ':'Образ PAVA — '))).join('\n');
     const value=[other,line].filter(Boolean).join('\n');
-    if(value.length>notes.maxLength)return notifyUser('Скороти коментар у бронюванні, щоб додати образ.',true);
+    if(value.length>notes.maxLength)return notifyUser((pavaEnglish?'Shorten your booking notes to add this look.':'Скороти коментар у бронюванні, щоб додати образ.'),true);
     notes.value=value;
     document.querySelector('.hero-actions a').click();
   };
@@ -63,14 +63,14 @@
   const envelope=document.querySelector('.envelope');
   function openGift(open){
     envelope.setAttribute('aria-expanded',String(open));
-    envelope.querySelector('.gift-front span').textContent=open?'Закрити конверт':'Відкрити конверт';
+    envelope.querySelector('.gift-front span').textContent=open?(pavaEnglish?'Close envelope':'Закрити конверт'):(pavaEnglish?'Open envelope':'Відкрити конверт');
   }
   function refreshGift(){
     const who=el('gift-name').value.trim();
     const duration=el('gift-time').value;
-    el('gift-who').textContent=who||'Для тебе';
+    el('gift-who').textContent=who||(pavaEnglish?'For you':'Для тебе');
     el('gift-duration').textContent=duration;
-    const text='Хочу замовити сертифікат PAVA на '+duration+(who?'. Отримувач: '+who:'');
+    const text=(pavaEnglish?'I’d like to order a PAVA gift certificate for ':'Хочу замовити сертифікат PAVA на ')+duration+(who?(pavaEnglish?'. Recipient: ':'. Отримувач: ')+who:'');
     el('gift-order').href='https://t.me/pavaphoto?text='+encodeURIComponent(text);
   }
   envelope.onclick=()=>openGift(envelope.getAttribute('aria-expanded')!=='true');

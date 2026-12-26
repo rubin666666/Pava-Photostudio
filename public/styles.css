@@ -94,8 +94,8 @@ textarea {
   position: fixed;
   width: 100%;
   background: rgba(16, 17, 19, 0.88);
-  border-bottom: 1px solid rgba(255, 230, 224, 0.1);
-  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.22);
+  border-bottom: 0;
+  box-shadow: none;
   backdrop-filter: blur(20px) saturate(130%);
 }
 

@@ -16,7 +16,7 @@ function studioDialog(message, link=''){
   return new Promise(resolve=>{
     const dialog=document.createElement('dialog');
     dialog.className='studio-dialog';
-    dialog.innerHTML='<form method="dialog"><h2 id="dialog-title"></h2><button value="cancel">Назад</button> <button value="ok">Підтвердити</button></form>';
+    dialog.innerHTML='<form method="dialog"><h2 id="dialog-title"></h2><button value="cancel">'+(document.documentElement.lang==='en'?'Back':'Назад')+'</button> <button value="ok">'+(document.documentElement.lang==='en'?'Confirm':'Підтвердити')+'</button></form>';
     dialog.setAttribute('aria-labelledby','dialog-title');
     const title=dialog.querySelector('h2');
     title.textContent=message;

@@ -5,7 +5,6 @@
 .nav-inner,.nav-logo{transition:min-height .35s,width .35s,height .35s}
 .compact:not(.nav-open) .nav-inner{min-height:64px}
 .compact .nav-logo{height:42px;width:42px}
-.read-progress{position:absolute;inset:auto 0 0;height:2px;background:var(--blush);transform-origin:left;transform:scaleX(var(--progress,0))}
 .nav-links a:not(:last-child){position:relative;background:none}
 .nav-links a:not(:last-child):after{content:'';position:absolute;bottom:3px;left:12%;right:12%;height:2px;background:var(--blush);scale:0 1;transition:scale .28s}
 .nav-links a[aria-current]:after,.nav-links a:hover:after{scale:1}

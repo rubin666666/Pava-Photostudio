@@ -1,3 +1,16 @@
+const pavaEnglish=document.documentElement.lang==='en';
+function bookingMessage(message){
+  return ({
+    'Перевірте тариф, імʼя, телефон, дату та час.':'Check your session, name, phone number, date and time.',
+    'Перевірте адресу електронної пошти.':'Check your email address.',
+    'Цей час не входить у графік роботи студії.':'That time is outside studio hours.',
+    'Перевірте код знижки або оновіть тариф.':'Check your discount code or refresh the price.',
+    'Цей час недоступний.':'This time is not available.',
+    'Час щойно зайняли.':'Someone just booked this slot. Choose another time.',
+    'Код уже використано.':'This code has already been used.',
+    'Забагато спроб. Спробуйте трохи пізніше.':'Too many attempts. Please try again later.'
+  })[message];
+}
 const form = document.getElementById('booking-form');
 const statusEl = document.getElementById('form-status');
 const packageSelect = document.getElementById('booking-package');
@@ -70,12 +83,12 @@ function localIsoDate() {
 function updatePackageSummary() {
   const selected = packages.find((item) => item.id === packageSelect?.value);
   if (!selected) {
-    if (summaryTitle) summaryTitle.textContent = 'Оберіть тариф';
+    if (summaryTitle) summaryTitle.textContent = (pavaEnglish?'Choose a session':'Оберіть тариф');
     if (summaryPrice) summaryPrice.textContent = '—';
     return;
   }
   if (summaryTitle) summaryTitle.textContent = selected.label;
-  if (summaryPrice) summaryPrice.textContent = `${selected.priceUah.toLocaleString('uk-UA')} грн`;
+  if (summaryPrice) summaryPrice.textContent = `${selected.priceUah.toLocaleString(pavaEnglish?'en-GB':'uk-UA')} ${pavaEnglish?'UAH':'грн'}`;
 }
 
 async function loadBookingConfig() {
@@ -84,16 +97,16 @@ async function loadBookingConfig() {
     const response = await fetch('api/booking/config');
     if (!response.ok) throw new Error('config');
     const config = await response.json();
-    packages = config.packages;
+    packages = config.packages.map(item=>pavaEnglish?{...item,label:item.durationMinutes+' min'}:item);
     dateInput.min=config.today;
     packages.forEach(item=>{
       const card=document.querySelector('[data-package-id="'+item.id+'"]')?.closest('.price-item');
-      if(card)card.querySelector('.price-line').textContent=item.priceUah.toLocaleString('uk-UA')+' грн';
+      if(card)card.querySelector('.price-line').textContent=item.priceUah.toLocaleString(pavaEnglish?'en-GB':'uk-UA')+(pavaEnglish?' UAH':' грн');
     });
     packages.forEach((item) => {
       const option = document.createElement('option');
       option.value = item.id;
-      option.textContent = `${item.label} — ${item.priceUah.toLocaleString('uk-UA')} грн`;
+      option.textContent = `${item.label} — ${item.priceUah.toLocaleString(pavaEnglish?'en-GB':'uk-UA')} ${pavaEnglish?'UAH':'грн'}`;
       packageSelect.appendChild(option);
     });
     if (pendingPackageId && packages.some((item) => item.id === pendingPackageId)) {
@@ -104,7 +117,7 @@ async function loadBookingConfig() {
     if (dateInput?.value) loadAvailability();
     if (setupNote) setupNote.hidden = config.paymentConfigured;
   } catch (_) {
-    statusEl.textContent = 'Не вдалося завантажити тарифи. Оновіть сторінку.';
+    statusEl.textContent = (pavaEnglish?'Unable to load prices. Refresh the page.':'Не вдалося завантажити тарифи. Оновіть сторінку.');
   }
 }
 
@@ -150,7 +163,7 @@ if (form && statusEl) {
     event.preventDefault();
     if(!timeSelect.value||!form.reportValidity())return;
     submitButton.disabled = true;
-    statusEl.textContent = 'Резервуємо слот…';
+    statusEl.textContent = (pavaEnglish?'Holding your slot…':'Резервуємо слот…');
     const values = Object.fromEntries(new FormData(form).entries());
     try {
       const response = await fetch('api/booking/orders', {
@@ -159,7 +172,7 @@ if (form && statusEl) {
         body: JSON.stringify(values),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Не вдалося створити бронювання.');
+      if (!response.ok) throw new Error((pavaEnglish?bookingMessage(result.error):result.error) || (pavaEnglish?'Could not create booking.':'Не вдалося створити бронювання.'));
       showReservation(result);
     } catch (error) {
       statusEl.textContent = error.message;

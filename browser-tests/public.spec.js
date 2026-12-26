@@ -1,6 +1,31 @@
 const {test,expect}=require('@playwright/test');
 const AxeBuilder=require('@axe-core/playwright').default;
 test.use({reducedMotion:'reduce'});
+test('English keeps the studio, gallery, prices and booking flow',async({page})=>{
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('/');
+  await page.click('.language-switch');
+  await expect(page.locator('html')).toHaveAttribute('lang','en');
+  await expect(page.locator('.hero-title')).toHaveText('Self-portrait studio in Dnipro');
+  await expect(page.locator('#studio-gallery .tile:visible')).toHaveCount(6);
+  await page.click('[data-panel=filters]');
+  await page.getByRole('button',{name:'Pets',exact:true}).click();
+  await page.keyboard.press('Escape');
+  await page.click('.price-popular a');
+  await expect(page.locator('#booking-package')).toHaveValue('60');
+  await expect(page.locator('.times button').first()).toBeVisible();
+  await expect(page.locator('#booking-modal')).not.toContainText(/[а-яіїє]/i);
+  await page.keyboard.press('Escape');
+  await page.goto('/en/ideas/couple');
+  await expect(page.locator('h1')).toContainText('Couples');
+  await page.click('a[href="/en#gallery"]');
+  await expect(page.locator('#studio-gallery .tile:visible')).toHaveCount(1);
+  await page.locator('#gallery').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
+  await page.click('.language-switch');
+  await expect(page).toHaveURL(/\/#gallery$/);
+  expect(errors).toEqual([]);
+});
 test('personal filters persist without overriding shared photos; reset and 404 recovery',async({page})=>{
   await page.goto('/');
   await page.click('[data-panel=filters]');

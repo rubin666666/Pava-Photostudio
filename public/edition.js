@@ -37,7 +37,6 @@
       const progress=(innerHeight-rect.top)/(innerHeight+rect.height);
       studioPhoto.style.setProperty('--float',reduced()?'0%':(progress-.5)*7+'%');
     }
-    nav.style.setProperty('--progress',Math.min(1,y/Math.max(1,document.documentElement.scrollHeight-innerHeight)));
     nav.classList.toggle('compact',y>70);
     topButton.hidden=y<innerHeight;
     hero.style.setProperty('--shift',motion.matches?'0px':fraction*48+'px');
@@ -60,7 +59,7 @@
   const labels=[...document.querySelectorAll('.bg-item h3')];
   const pickers=[0,1].map(i=>{
     const select=document.createElement('select');
-    select.setAttribute('aria-label',i?'Правий фон':'Лівий фон');
+    select.setAttribute('aria-label',i?(pavaEnglish?'Right backdrop':'Правий фон'):(pavaEnglish?'Left backdrop':'Лівий фон'));
     labels.forEach((label,n)=>select.add(new Option(label.textContent,n)));
     select.value=String(i*2);
     control.append(select);
@@ -95,7 +94,7 @@
   const from=el('plan-from'),to=el('plan-to');
   const durations=Array.from(plans,card=>Number(card.querySelector('a').dataset.packageId));
   const rates=Array.from(plans,(card,i)=>{
-    for(const select of [from,to])select.add(new Option(durations[i]+' хв',i));
+    for(const select of [from,to])select.add(new Option(durations[i]+(pavaEnglish?' min':' хв'),i));
     const rate=document.createElement('small');
     rate.className='minute-rate';
     el('minute-prices').append(rate);
@@ -110,14 +109,14 @@
     rates.forEach((rate,i)=>{
       const best=perMinute[i]===Math.min(...perMinute);
       rate.classList.toggle('best-rate',best);
-      rate.textContent=durations[i]+' хв · '+perMinute[i].toFixed(2).replace('.',',')+' грн/хв'+(best?' · Найвигідніше':'');
+      rate.textContent=durations[i]+(pavaEnglish?' min · ':' хв · ')+perMinute[i].toFixed(2).replace('.',pavaEnglish?'.':',')+(pavaEnglish?' UAH/min':' грн/хв')+(best?(pavaEnglish?' · Best value':' · Найвигідніше'):'');
     });
     const a=from.selectedIndex,b=to.selectedIndex;
     const delta=totals[b]-totals[a];
     const unit=Math.round(100*(1-perMinute[b]/perMinute[a]));
-    el('plan-difference').textContent=a===b?'Обери різні тарифи для порівняння.':
-      durations[b]+' хв замість '+durations[a]+' хв: '+(delta>0?'+':'')+delta+' грн за сеанс. '+
-      (unit?'Хвилина на '+Math.abs(unit)+'% '+(unit>0?'дешевша.':'дорожча.'):'Ціна хвилини однакова.');
+    el('plan-difference').textContent=a===b?(pavaEnglish?'Choose different sessions to compare.':'Обери різні тарифи для порівняння.'):
+      durations[b]+(pavaEnglish?' min instead of ':' хв замість ')+durations[a]+(pavaEnglish?' min: ':' хв: ')+(delta>0?'+':'')+delta+(pavaEnglish?' UAH per session. ':' грн за сеанс. ')+
+      (unit?(pavaEnglish?'Per minute: ':'Хвилина на ')+Math.abs(unit)+'% '+(unit>0?(pavaEnglish?'less.':'дешевша.'):(pavaEnglish?'more.':'дорожча.')):(pavaEnglish?'Same price per minute.':'Ціна хвилини однакова.'));
   }
   from.onchange=to.onchange=comparePlans;
   comparePlans();
@@ -132,9 +131,9 @@
       const card=plans[i];
       plans.forEach(p=>p.classList.toggle('recommended',p===card));
       const result=document.querySelector('.plan-result');
-      const select=makeButton('Забронювати →',()=>card.querySelector('a').click());
-      const extra=byCount&&Number(el('people-count').value)>4?' + доплата за учасників понад чотири.':'';
-      result.replaceChildren('Рекомендуємо '+card.querySelector('h3').textContent+' · '+card.querySelector('.price-line').textContent+extra+' ',select);
+      const select=makeButton((pavaEnglish?'Book now →':'Забронювати →'),()=>card.querySelector('a').click());
+      const extra=byCount&&Number(el('people-count').value)>4?(pavaEnglish?' + extra charge for each guest beyond four.':' + доплата за учасників понад чотири.'):'';
+      result.replaceChildren((pavaEnglish?'We recommend ':'Рекомендуємо ')+card.querySelector('h3').textContent+' · '+card.querySelector('.price-line').textContent+extra+' ',select);
       document.querySelectorAll('.plan-options button').forEach((b,j)=>b.setAttribute('aria-pressed',String(!byCount&&j===i)));
   }
   function matchPlan(){
@@ -168,8 +167,8 @@
   });
   const meter=document.createElement('ol');
   meter.className='stages';
-  meter.setAttribute('aria-label','Етапи бронювання');
-  ['Час','Контакти','Оплата'].forEach(label=>{
+  meter.setAttribute('aria-label',(pavaEnglish?'Booking steps':'Етапи бронювання'));
+  [(pavaEnglish?'Time':'Час'),(pavaEnglish?'Contact':'Контакти'),(pavaEnglish?'Payment':'Оплата')].forEach(label=>{
     const li=document.createElement('li');
     li.textContent=label;meter.append(li);
   });

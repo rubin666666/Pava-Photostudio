@@ -168,7 +168,7 @@ test('public journal, responsive photos and install assets',async()=>{
     assert.ok(sitemap.includes(baseUrl+route+'</loc>'));
     const {body,response}=await request(route);
     assert.equal(response.status,200);
-    assert.match(body,/<h1>/);
+    assert.match(body,/<h1\b/);
   }
   const {body}=await request('/',{headers:{'Save-Data':'on'}});
   assert.match(body,/srcset="\/photo\/320\/IMG_4103.webp"/);

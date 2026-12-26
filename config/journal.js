@@ -15,18 +15,39 @@ const posts=[
     'Підготуйте простір','Приберіть зайві речі з кадру, візьміть легку сорочку чи хустку. Перевірте в дзеркалі, чи видно кінчики пальців, коли ви розводите руки. Почніть із повільного руху на місці.',
     'Спіймайте паузу','Підніміть край тканини. Зробіть кадр, коли вона тільки починає опускатися, а потім повторіть рух із поворотом плечей. На червоному фоні світла тканина чітко окреслює траєкторію.']
 ];
-const paths=['/','/en','/ideas',...posts.map(p=>'/ideas/'+p[0])];
+const english={
+  couple:['Couples photography in Dnipro','Try three different portraits without moving your feet.',
+    'Start with a gesture','Look in the mirror while your partner looks at you. Swap roles, then face each other. Take turns with the remote and notice how the rhythm changes your expressions.',
+    'Try silhouettes','Choose two neutral outfits against red. Stand sideways to the mirror with a little space between your faces. Take a few shots as you move closer.'],
+  family:['Family portraits in Dnipro','How to take natural portraits when the kids don’t want to pose.',
+    'Let the kids lead','Ask your child to invent a movement and have the grown-ups copy it. Take turns leading. Keep the moments in between, too: a laugh after a missed attempt can make the best photo.',
+    'Plan your outfits together','Lay out everyone’s clothes at home. Check for distracting logos. Try pale clothes against a warm backdrop. Children under 14 must be accompanied by a parent.'],
+  pets:['Pet portraits in Dnipro','Give your pet time to get comfortable in the studio.',
+    'Tell us in advance','Let us know who is coming. Bring a familiar toy and a towel for paws. Give your pet a few minutes to explore rather than asking them to sit still.',
+    'Get on their level','Sit together and hold a toy near the mirror. First take a portrait together, then look at each other. White works well for pets with dark fur.'],
+  portrait:['Your first self-portrait session in Dnipro','Where to look, what to do with your hands and how to begin.',
+    'Find support','Sit on the edge of a chair. Rest one hand on your knee and hold the remote in the other. Press as you exhale. Shift just your shoulders and compare the reflection.',
+    'Change your gaze','Take three portraits: looking into the mirror, looking slightly away and with your eyes closed. Adjust your collar or hair and take a shot halfway through the movement.'],
+  movement:['Movement photography in Dnipro','Capture motion with a piece of light fabric and one turn.',
+    'Make space','Clear the frame and pick up a scarf or light shirt. Check in the mirror that your fingertips are visible when you stretch out your arms. Start slowly.',
+    'Catch the pause','Lift the fabric and take a shot just as it begins to fall. Repeat with a turn of the shoulders. Light fabric against red makes the movement easy to see.']
+};
+const articles=['/ideas',...posts.map(p=>'/ideas/'+p[0])];
+const paths=['/','/en',...articles,...articles.map(url=>'/en'+url)];
 const photo=(id,alt)=>'<img src="/photo/640/IMG_'+id+'.webp" alt="'+alt+'" loading="lazy">';
 function journal(app,base){
-  app.get(paths.slice(1),async(req,res)=>{
+  app.get(paths.slice(2),(req,res)=>{
     const url=req.path.replace(/\/$/,'');
-    const post=posts.find(p=>url==='/ideas/'+p[0]);
-    const en=url==='/en';
-    const title=en?'Self-portrait studio in Dnipro':post?.[2]||'Ідеї для фотосесії у Дніпрі';
-    const description=en?'A private photo studio in Dnipro. Just you, a mirror and a remote shutter.':post?.[3]||'Практичні поради від PAVA: образи, пози, світло та фони для фотосесії без фотографа.';
+    const en=url.startsWith('/en/');
+    const route=en?url.slice(3):url;
+    const home=en?'/en':'/';
+    const list=en?posts.map(([slug,id])=>[slug,id,...english[slug]]):posts;
+    const post=list.find(p=>route==='/ideas/'+p[0]);
+    const title=post?.[2]||(en?'Photo session ideas in Dnipro':'Ідеї для фотосесії у Дніпрі');
+    const description=post?.[3]||(en?'Tips from PAVA on poses, outfits, lighting and backdrops.':'Практичні поради від PAVA: образи, пози, світло та фони для фотосесії без фотографа.');
     const id=post?.[1]||'4103';
-    const cards=posts.filter(p=>p!==post).map(([slug,image,heading,lead])=>`<a class="story-card" href="/ideas/${slug}">${photo(image,'')}<h3>${heading}</h3><p>${lead}</p>Читати →</a>`).join('');
-    const prices=en?(await app.locals.catalog()).packages:[];
+    const ideas=en?'/en/ideas':'/ideas';
+    const cards=list.filter(p=>p!==post).map(([slug,image,heading,lead])=>`<a class="story-card" href="${ideas}/${slug}">${photo(image,'')}<h3>${heading}</h3><p>${lead}</p>${en?'Read':'Читати'} →</a>`).join('');
     res.type('html').send(`<!doctype html><html lang="${en?'en':'uk'}"><head>
       <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
       <title>${title} | PAVA</title><meta name="description" content="${description}">
@@ -38,28 +59,22 @@ function journal(app,base){
       <meta property="og:image:alt" content="${en?'Portrait at PAVA Photostudio':'Фотосесія у PAVA · '+title}">
       <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
       <meta name="twitter:card" content="summary_large_image">
-      ${en?'<link rel="alternate" hreflang="uk" href="'+base+'/"><link rel="alternate" hreflang="en" href="'+base+'/en">':''}
+      <link rel="alternate" hreflang="uk" href="${base+route}"><link rel="alternate" hreflang="en" href="${base}/en${route}">
       <meta name="theme-color" content="#101113"><script src="/theme.js"></script>
       <link rel="manifest" href="/site.webmanifest"><link rel="stylesheet" href="/styles.css?v=75">
       <link rel="stylesheet" href="/journal.css"><link rel="stylesheet" href="/theme.css"><script src="/experience.js" defer></script>
     </head><body class="journal-page">
-      <nav class="journal-nav"><a href="/"><img src="/images/logo-white.png" alt="PAVA"></a>
-        ${en?'<a href="/">Українська</a>':'<a href="/ideas">Ідеї</a><a href="/#quiz">Підібрати зйомку</a>'}
-        <a href="/#gallery">${en?'Gallery (UA)':'Галерея'} ↗</a></nav>
+      <nav class="journal-nav"><a href="${home}"><img src="/images/logo-white.png" alt="PAVA"></a>
+        <a href="${en?route:'/en'+route}" lang="${en?'uk':'en'}">${en?'UA':'EN'}</a>
+        <a href="${ideas}">${en?'Ideas':'Ідеї'}</a><a href="${home}#quiz">${en?'Find a session':'Підібрати зйомку'}</a>
+        <a href="${home}#gallery">${en?'Gallery':'Галерея'} ↗</a></nav>
       <main><article>
-        <div class="story-lead"><div><p class="intro-kicker">PAVA / ${en?'DNIPRO':'ЖУРНАЛ'}</p>
+        <div class="story-lead"><div><p class="intro-kicker">PAVA / ${en?'JOURNAL':'ЖУРНАЛ'}</p>
         <h1>${title}</h1><p>${description}</p>
-        <a class="pill" href="${en?'#prices':'/#atelier'}">${en?'Explore session lengths':'Спробувати різні фони'} ↓</a></div>${photo(id,title)}</div>
-        ${post?'<div class="prose"><h2>'+post[4]+'</h2><p>'+post[5]+'</p><h2>'+post[6]+'</h2><p>'+post[7]+'</p><a href="/#pricing">Тарифи студії →</a></div>':''}
+        <a class="pill" href="${home}#atelier">${en?'Try different backdrops':'Спробувати різні фони'} ↓</a></div>${photo(id,title)}</div>
+        ${post?`<div class="prose"><h2>${post[4]}</h2><p>${post[5]}</p><h2>${post[6]}</h2><p>${post[7]}</p><a href="${home}#pricing">${en?'Studio prices':'Тарифи студії'} →</a></div>`:''}
       </article>
-      ${en?`<h2>How it works</h2><p>The camera sits behind a mirror. Look at your reflection, play your own music and use the remote to take as many photos as you like. You get a private link to all your unretouched images within 24 hours.</p>
-      <h2 id="prices">Session prices</h2><div class="story-grid">${prices.map(p=>'<div class="story-card"><h3>'+p.durationMinutes+' minutes</h3>'+p.priceUah+' UAH</div>').join('')}</div>
-      <h2>Four backdrops</h2><div class="story-grid">${['White','Black','Red','Brown'].map((name,i)=>'<div class="story-card">'+photo(['4106','4463','5978','1298'][i],name+' backdrop')+name+'</div>').join('')}</div>
-      <h2>Before your visit</h2><p>Bring clean, dry shoes and tape the soles for the paper backdrop. Tell the studio in advance if you plan to bring a pet. Children under 14 must be accompanied by a parent. For groups of more than four, each additional person costs 149 UAH. Children under three are free.</p>
-      <p>Full prepayment is required. You can reschedule at least 10 hours in advance. For cancellations less than 24 hours before the session, 50% of the prepayment is refunded.</p>
-      <h2>Find PAVA</h2><p>16 Queen Elizabeth II Street, Dnipro · Open daily 09:00–21:00, Kyiv time</p>
-      <a class="pill" href="tel:+380688961808">+38 (068) 896-18-08</a> <a class="pill" href="https://t.me/pavaphoto">Telegram</a> <a class="pill" href="/#pricing">Main site and booking (Ukrainian) →</a>`:
-      '<h2>'+(post?'Ще ідеї':'З чого почати')+'</h2><div class="story-grid">'+cards+'</div>'}
+      <h2>${post?(en?'More ideas':'Ще ідеї'):(en?'Where to start':'З чого почати')}</h2><div class="story-grid">${cards}</div>
       </main></body></html>`);
   });
   app.get('/sitemap.xml',(_,res)=>{

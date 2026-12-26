@@ -44,11 +44,11 @@
   function openLinkedSheet(){
     const target=document.getElementById(location.hash.slice(1));
     present(target?.closest('dialog.sheet'));
-    if(location.hash==='#journal')location.replace('/ideas');
+    if(location.hash==='#journal')location.replace(pavaEnglish?'/en/ideas':'/ideas');
   }
   window.addEventListener('hashchange',openLinkedSheet);
   openLinkedSheet();
-  const reset=makeButton('Скинути фільтри',()=>{
+  const reset=makeButton((pavaEnglish?'Reset filters':'Скинути фільтри'),()=>{
     clearExtras();
     toneFilter.value=genreFilter.value='';
     applyFilters();

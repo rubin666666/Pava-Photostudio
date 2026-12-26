@@ -12,7 +12,8 @@
   }
   window.addEventListener('error',e=>signal(e.target instanceof HTMLImageElement?'image-error':'script-error'),true);
   window.addEventListener('unhandledrejection',()=>signal('script-error'));
-  if(!home){signal(document.documentElement.lang==='en'?'english':'ideas');return;}
+  if(!home){signal('ideas');return;}
+  if(pavaEnglish)signal('english');
   if(slow)document.querySelectorAll('#studio-gallery source').forEach(source=>{
     const id=source.nextElementSibling.getAttribute('src').split('/').pop();
     source.srcset='/photo/320/'+id;
@@ -22,11 +23,11 @@
     if(event.target.closest('#footer-contacts a'))signal('contact');
   });
   const questions=[
-    ['Для кого зйомка?','Для мене','Для двох','Для родини','З улюбленцем'],
-    ['Який настрій ближчий?','Спокій','Драма','Рух'],
-    ['Які відтінки подобаються?','Світлі','Темні','Червоні','Теплі'],
-    ['Скільки образів плануєш?','Один','Два','Три й більше'],
-    ['Уже доводилось зніматися?','Це вперше','Маю досвід']
+    [(pavaEnglish?'Who is the session for?':'Для кого зйомка?'),(pavaEnglish?'Just me':'Для мене'),(pavaEnglish?'Two of us':'Для двох'),(pavaEnglish?'Family':'Для родини'),(pavaEnglish?'With a pet':'З улюбленцем')],
+    [(pavaEnglish?'What mood do you want?':'Який настрій ближчий?'),(pavaEnglish?'Calm':'Спокій'),(pavaEnglish?'Drama':'Драма'),(pavaEnglish?'Movement':'Рух')],
+    [(pavaEnglish?'Which tones do you like?':'Які відтінки подобаються?'),(pavaEnglish?'Light':'Світлі'),(pavaEnglish?'Dark':'Темні'),(pavaEnglish?'Red':'Червоні'),(pavaEnglish?'Warm':'Теплі')],
+    [(pavaEnglish?'How many looks?':'Скільки образів плануєш?'),(pavaEnglish?'One':'Один'),(pavaEnglish?'Two':'Два'),(pavaEnglish?'Three or more':'Три й більше')],
+    [(pavaEnglish?'Have you done this before?':'Уже доводилось зніматися?'),(pavaEnglish?'First time':'Це вперше'),(pavaEnglish?'Yes':'Маю досвід')]
   ];
   const panel=$('#quiz-panel');
   const answers=[];
@@ -45,11 +46,11 @@
     }else{
       const [who,mood,tone,looks,experience]=answers;
       const duration=Math.min(120,30+looks*30+(who>0?30:0)+(experience===0?30:0));
-      const light=['м’яке','контрастне','бічне'][mood];
-      const names=['білий','чорний','червоний','коричневий'];
-      title.textContent=duration+' хв · '+names[tone]+' фон · '+light+' світло';
+      const light=[(pavaEnglish?'soft':'м’яке'),(pavaEnglish?'high contrast':'контрастне'),(pavaEnglish?'side':'бічне')][mood];
+      const names=[(pavaEnglish?'white':'білий'),(pavaEnglish?'black':'чорний'),(pavaEnglish?'red':'червоний'),(pavaEnglish?'brown':'коричневий')];
+      title.textContent=duration+(pavaEnglish?' min · ':' хв · ')+names[tone]+(pavaEnglish?' backdrop · ':' фон · ')+light+(pavaEnglish?' lighting':' світло');
       const p=document.createElement('p');
-      p.textContent=['Почни з портрета біля дзеркала.','Станьте плечем до плеча й поверніться одне до одного.','Почніть зі спільної гри, поки діти ще не втомилися.','Візьми знайому іграшку й попередь студію про тварину.'][who]+' '+['Дай собі час звикнути до камери.','Залиши кілька хвилин на імпровізацію.'][experience];
+      p.textContent=[(pavaEnglish?'Start with a portrait by the mirror.':'Почни з портрета біля дзеркала.'),(pavaEnglish?'Stand shoulder to shoulder and turn towards each other.':'Станьте плечем до плеча й поверніться одне до одного.'),(pavaEnglish?'Start with a game before the kids get tired.':'Почніть зі спільної гри, поки діти ще не втомилися.'),(pavaEnglish?'Bring a familiar toy and let us know about your pet.':'Візьми знайому іграшку й попередь студію про тварину.')][who]+' '+[(pavaEnglish?'Take your time getting comfortable with the camera.':'Дай собі час звикнути до камери.'),(pavaEnglish?'Leave a few minutes to improvise.':'Залиши кілька хвилин на імпровізацію.')][experience];
       panel.append(p);
       const sample=document.createElement('div');sample.className='samples';
       const ids=[['4103','0565','3514','9506'][who],['4037','4463','1184','1298'][tone],['0243','1488','5978'][mood]];
@@ -61,26 +62,26 @@
         img.alt=$('#studio-gallery img[src$="IMG_'+id+'.webp"]').alt;
         a.append(img);sample.append(a);
       }
-      panel.append(sample,button('Спробувати ще раз',()=>{answers.length=0;draw(true);}));
+      panel.append(sample,button((pavaEnglish?'Try again':'Спробувати ще раз'),()=>{answers.length=0;draw(true);}));
       signal('quiz');
     }
-    if(index)panel.append(button('← Назад',()=>{answers.pop();draw(true);}));
+    if(index)panel.append(button((pavaEnglish?'← Back':'← Назад'),()=>{answers.pop();draw(true);}));
     if(focus)title.focus();
   }
   draw(false);
 
   const frame=$('.split-frame');
   const comparison=$('.compare-controls');
-  const mode=button('Порівняти світло',()=>{
+  const mode=button((pavaEnglish?'Compare lighting':'Порівняти світло'),()=>{
     const enabled=frame.classList.toggle('lighting');
     const [first,second]=frame.querySelectorAll('img');
     if(enabled){
       second.src=first.src;
-      second.alt=first.alt+' · імітація контрастного світла';
+      second.alt=first.alt+(pavaEnglish?' · simulated high contrast':' · імітація контрастного світла');
     }else comparison.querySelector('select').dispatchEvent(new Event('change'));
     comparison.querySelectorAll('select').forEach(select=>select.disabled=enabled);
-    mode.textContent=enabled?'Порівняти фони':'Порівняти світло';
-    note.textContent=enabled?'Ліворуч — оригінал, праворуч — імітація контрастного світла.':'Обери два фони й посунь межу між кадрами.';
+    mode.textContent=enabled?(pavaEnglish?'Compare backdrops':'Порівняти фони'):(pavaEnglish?'Compare lighting':'Порівняти світло');
+    note.textContent=enabled?(pavaEnglish?'Original on the left, simulated high contrast on the right.':'Ліворуч — оригінал, праворуч — імітація контрастного світла.'):(pavaEnglish?'Choose two backdrops and drag the divider between the photos.':'Обери два фони й посунь межу між кадрами.');
   });
   const note=$('#compare .section-text');
   comparison.after(mode);mode.className='lighting-switch';

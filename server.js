@@ -91,17 +91,22 @@ app.use(express.json({ limit: '20kb' }));
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
 const base = /^https?:\/\/[a-z0-9.:-]+$/i.test(PUBLIC_URL) ? PUBLIC_URL : '';
 const homepage = fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8').replaceAll('__BASE__',base);
+const englishHomepage=require('./config/english')(homepage,base);
 require('./config/journal')(app,base);
 app.get('/robots.txt',(_,res)=>{
   res.type('text/plain').send('User-agent: *\nAllow: /\n'+(base?'Sitemap: '+base+'/sitemap.xml\n':''));
 });
-app.get(['/','/index.html'],(req,res)=>{
+app.get(['/','/index.html','/en'],(req,res)=>{
+  if(req.path==='/en/')return res.redirect(301,'/en'+req.url.slice(4));
+  const english=req.path==='/en';
+  const template=english?englishHomepage:homepage;
+  const canonical=base+(english?'/en':'/');
   const saving=req.get('Save-Data')==='on'||/2g/.test(req.get('ECT')||'');
   const photo=req.query.photo;
   const page=typeof photo==='string' && /^(IMG_[0-9-]+|[a-f0-9-]{36})\.webp$/.test(photo)
-    ? homepage.replace('og:url" content="'+base+'/"','og:url" content="'+base+'/?photo='+photo+'"')
+    ? template.replace('og:url" content="'+canonical+'"','og:url" content="'+canonical+'?photo='+photo+'"')
       .replace('/preview.jpg"', '/preview.jpg?photo='+photo+'"')
-    : homepage;
+    : template;
   res.vary('Save-Data').vary('ECT').type('html').send(page.replace(
     /<source srcset="images\/gallery\/(IMG_[\d-]+\.webp)" type="image\/webp" \/>/g,
     (_,file)=>saving ? `<source srcset="/photo/320/${file}">`

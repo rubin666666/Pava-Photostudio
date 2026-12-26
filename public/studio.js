@@ -8,12 +8,18 @@ pauseFilm.onclick=()=>{
   paused=!paused;
   film.parentElement.classList.toggle('paused',paused);
   setIcon(pauseFilm,paused?'play':'pause');
-  pauseFilm.setAttribute('aria-label',paused?'Продовжити зміну фото':'Призупинити зміну фото');
+  pauseFilm.setAttribute('aria-label',paused?(pavaEnglish?'Resume background photos':'Продовжити зміну фото'):(pavaEnglish?'Pause background photos':'Призупинити зміну фото'));
 };
 if(!paused){
   const frames=['','4463','1184','1305'];
   const alternate=film.cloneNode(false);
   film.after(alternate);
+  const mobile=matchMedia('(max-width:760px)');
+  const source=name=>(mobile.matches?'/photo/960/':'/images/main/')+name;
+  mobile.addEventListener('change',()=>{
+    const image=document.querySelector('.hero-film.show-frame img');
+    if(image)image.src=source(image.src.split('/').pop());
+  });
   let visible=film;
   let frame=0;
   async function advance(){
@@ -22,16 +28,16 @@ if(!paused){
       const image=new Image();
       if(frame){
         image.fetchPriority='low';
-        image.src=(innerWidth<760?'/photo/960/':'images/gallery/')+'IMG_'+frames[frame]+'.webp';
+        image.alt='';
+        const name='IMG_'+frames[frame]+'.webp';
+        image.src=source(name);
         try{await image.decode();}catch{setTimeout(advance,1000);return;}
       }
       if(!paused&&!document.hidden&&scrollY<innerHeight){
         visible.classList.remove('show-frame');
         if(frame){
           visible=visible===film?alternate:film;
-          const ratio=image.naturalWidth/image.naturalHeight;
-          visible.style.setProperty('--frame-width','min('+(120*ratio)+'cqh,'+(1650*ratio)+'px)');
-          visible.style.backgroundImage='url('+image.src+')';
+          visible.replaceChildren(image);
           visible.classList.add('show-frame');
         }
       }
@@ -97,4 +103,4 @@ async function loadStudio(){
     sharedPhoto();
   }
 }
-loadStudio().catch(()=>console.warn('Використано базовий вміст студії')).finally(initReviews);
+loadStudio().catch(()=>console.warn((pavaEnglish?'Using default studio content':'Використано базовий вміст студії'))).finally(initReviews);

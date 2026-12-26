@@ -96,11 +96,10 @@
 :is(#pricing .price-popular .price-cta,#site-menu a[data-open-booking],.footer .footer-cta,#art-book,#gift-order):hover{background:var(--purple-hover)}
 #reviews{background:none}
 @media(min-width:901px){
-  .hero .hero-film{container-type:size;background-size:auto min(120%,1650px);background-position:82% 27%}
-  .hero .hero-film:after{
-    content:'';position:absolute;inset:0;
-    background:linear-gradient(90deg,#090809,transparent 17% 83%,#090809) no-repeat 82% 27%;
-    background-size:var(--frame-width) 100%
+  .hero .hero-film img{
+    position:absolute;left:82%;top:27%;translate:-82% -27%;
+    height:min(120%,1650px);width:auto;max-width:none;
+    mask-image:linear-gradient(90deg,transparent 1%,black 19% 81%,transparent 99%)
   }
   #studio-gallery.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }

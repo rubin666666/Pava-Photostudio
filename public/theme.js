@@ -15,7 +15,7 @@
       : (light ? 'Увімкнути темну тему' : 'Увімкнути світлу тему');
     button.title = label;
     button.setAttribute('aria-label', label);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f6f2ea' : '#151412');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#eee6da' : '#151412');
   }
   let light = false;
   try { light = localStorage.getItem(key) === 'light'; } catch {}
@@ -34,5 +34,19 @@
   document.addEventListener('DOMContentLoaded',()=>{
     const brand = document.querySelector('.nav-brand,.journal-nav a');
     brand?.after(button);
+    const language=document.querySelector('.language-switch');
+    if(language)language.addEventListener('click',()=>{
+      const sections=document.querySelectorAll('.hero,main > section[id],.footer');
+      let best=0;
+      language.hash='';
+      for(const section of sections){
+        const rect=section.getBoundingClientRect();
+        const visible=Math.min(innerHeight,rect.bottom)-Math.max(64,rect.top);
+        if(visible>best){
+          best=visible;
+          language.hash=section.matches('.footer')?'footer-contacts':section.matches('.hero')?'':section.id;
+        }
+      }
+    });
   });
 })();
