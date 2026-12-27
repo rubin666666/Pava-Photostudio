@@ -87,7 +87,7 @@
 .minute-rate{grid-column:1/-1;color:var(--muted);font-size:.84rem;line-height:1.4;min-height:2.8em;margin-bottom:.65rem}
 .best-rate{color:var(--blush);font-weight:650}
 .gallery-lightbox .play-slides{position:absolute;top:-2.25rem;left:96px;z-index:4;border-radius:50%;width:42px;height:42px;background:#121315cc;padding:0;color:white;border:1px solid var(--border-strong)}
-.gallery-lightbox .play-slides[aria-pressed=true]{background:var(--wine)}
+.gallery-lightbox .play-slides[aria-pressed=true]{background:var(--text);color:var(--bg)}
 .gallery-lightbox.clean .play-slides{top:1rem;left:calc(1rem + 48px);z-index:5}
 .gallery-lightbox progress{left:150px;width:calc(100% - 208px)}
 .gallery-lightbox:fullscreen{background:#090708}

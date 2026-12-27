@@ -4,12 +4,12 @@
 .main-page,.main-page>section,.main-page #gallery,.footer{background:none;box-shadow:none}
 .main-page{
   --section-space:clamp(32px,3.5vw,54px);
-  background:linear-gradient(to bottom,var(--bg),transparent 9%,transparent 90%,var(--surface)),
+  background:var(--paper-grain,none),linear-gradient(to bottom,var(--bg),transparent 9%,transparent 90%,var(--surface)),
     radial-gradient(ellipse 80% 23% at 0 19%,var(--surface),transparent),
     radial-gradient(ellipse 90% 25% at 100% 71%,var(--surface),transparent)
 }
 .main-page>section,.main-page #gallery{padding-block:var(--section-space);margin-block:0;scroll-margin-top:0}
-.main-page #gallery{background:linear-gradient(to bottom,transparent,var(--surface) 25% 75%,transparent)}
+.main-page #gallery{background:linear-gradient(to bottom,transparent,var(--surface) 35% 65%,transparent)}
 .main-page h2:not(.sr-heading){margin:0 0 1.65rem;padding:0;font-size:var(--title-size);font-weight:450;letter-spacing:-.015em;line-height:1.08;text-wrap:balance}
 .main-page .section-row h2:not(.sr-heading){margin:0}
 .section-row,.links,.gallery-bar{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.2rem}
@@ -174,14 +174,25 @@
   .footer .footer-bottom .links{gap:0 .75rem}
   .footer .footer-bottom .links>*{font-size:.78rem}
 }
+:root{
+  --modal-radius:var(--radius-lg);
+  --modal-shadow:var(--shadow-soft);
+  --modal-padding:clamp(18px,3vw,38px);
+  --sheet-radius:var(--modal-radius) var(--modal-radius) 0 0;
+}
+/* Frame the photo only; the viewer's controls extend outside the dialog. */
+.gallery-lightbox:not(.clean,.photo-only,:fullscreen) .gallery-lightbox-image{
+  border-radius:var(--modal-radius);box-shadow:var(--modal-shadow)
+}
 .gallery-lightbox-dialog>:not(.gallery-lightbox-preview){transition:opacity .35s}
 .gallery-lightbox.idle:not(:has(:focus-visible)) .gallery-lightbox-dialog>:not(.gallery-lightbox-preview,:hover){opacity:0}
 body:has(.sheet[open]){overflow:hidden}
 .sheet{width:min(780px,94vw);max-width:none;max-height:88dvh;padding:0;margin:auto}
 body:has(#studio-gallery) :is(.sheet,.studio-dialog,.booking-modal-dialog){
-  border:1px solid var(--border);border-radius:20px;background:var(--surface);color:var(--paper);
-  box-shadow:0 18px 55px #0002;overscroll-behavior:contain;scrollbar-width:thin;color-scheme:inherit
+  border:1px solid var(--border);border-radius:var(--modal-radius);background:var(--paper-grain,none) var(--surface);color:var(--paper);
+  box-shadow:var(--modal-shadow);overscroll-behavior:contain;scrollbar-width:thin;color-scheme:inherit
 }
+.booking-modal .booking-modal-dialog,.studio-dialog{padding:var(--modal-padding)}
 .sheet::backdrop,body:has(#studio-gallery) .studio-dialog::backdrop,body .booking-modal{background:#11100ed1;backdrop-filter:blur(6px)}
 .sheet>header{position:sticky;top:0;display:flex;justify-content:end;background:inherit;padding:.45rem .8rem;z-index:6}
 .sheet>header button,.booking-modal .booking-modal-close{
@@ -194,7 +205,7 @@ body:has(#studio-gallery) :is(.sheet,.studio-dialog,.booking-modal-dialog){
 .sheet .chip-row button[aria-pressed=true],.sheet .plan-options button[aria-pressed=true]{background:var(--paper);color:var(--bg);border-color:var(--paper)}
 .sheet .chip-row button:not([aria-pressed=true]):hover,.sheet .plan-options button:not([aria-pressed=true]):hover{background:var(--control-hover);border-color:var(--blush)}
 .sheet .intro-kicker,.sheet .guide[open] summary{color:var(--blush)}
-.sheet-body{padding:0 clamp(18px,3vw,38px) 2rem}
+.sheet-body{padding:0 var(--modal-padding) var(--modal-padding)}
 .sheet .sheet-body>section{width:100%;min-height:0;padding:0;margin:0;background:none;border:0}
 .sheet h2,.sheet #quiz h2,.booking-modal-dialog h2{font:600 clamp(2rem,3vw,2.8rem)/1.06 var(--font-heading);margin:0 0 1.3rem;text-wrap:balance;letter-spacing:-.02em;color:var(--paper)}
 .sheet .sheet-body>section .intro-kicker{margin:0 0 .65rem}
@@ -217,7 +228,7 @@ body:has(#studio-gallery) :is(.sheet,.studio-dialog,.booking-modal-dialog){
 #filter-controls .filters{display:grid;grid-template-columns:1fr;margin:0 0 .75rem;gap:1rem}
 #filter-controls .chip-row,.sheet .layouts{justify-content:start}
 #filter-controls>button{color:var(--muted)}
-.sheet-body>[data-dismiss]{background:var(--wine);border-radius:99px;padding:0 1.5rem;margin-top:.8rem}
+.sheet-body>[data-dismiss]{background:var(--text);color:var(--bg);border-radius:99px;padding:0 1.5rem;margin-top:.8rem}
 @media(prefers-reduced-motion:no-preference){.sheet[open]{animation:sheet-in .25s ease-out}}
 @keyframes sheet-in{from{opacity:.4;translate:0 24px}}
 @media(max-width:900px){
@@ -228,10 +239,16 @@ body:has(#studio-gallery) :is(.sheet,.studio-dialog,.booking-modal-dialog){
   .sheet .art-preview{height:min(42svh,92vw)}
   .sheet .art-preview img{height:100%}
 }
+@media(max-width:900px){
+  #booking-modal .booking-modal-dialog{
+    border-radius:var(--sheet-radius);padding-bottom:calc(var(--modal-padding) + env(safe-area-inset-bottom))
+  }
+}
 @media(max-width:700px){
   #rules-modal{align-items:flex-end;padding:0}
-  #rules-modal .rules-modal-dialog{margin:0;max-height:92dvh;border-radius:22px 22px 0 0;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom))}
-  .sheet[open]{width:100%!important;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:92dvh;padding-bottom:env(safe-area-inset-bottom)}
+  #rules-modal .rules-modal-dialog{margin:0;max-height:92dvh;border-radius:var(--sheet-radius);padding-bottom:calc(var(--modal-padding) + env(safe-area-inset-bottom))}
+  /* Keep geometry stable during the exit transition after [open] is removed. */
+  body:has(#studio-gallery) dialog.sheet{width:100%;margin:auto 0 0;border-radius:var(--sheet-radius);max-height:92dvh;padding-bottom:env(safe-area-inset-bottom)}
   .sheet>header:before{content:'';position:absolute;top:10px;left:45%;width:10%;height:4px;border-radius:99px;background:#ffffff40}
   .section-row{gap:.75rem}
   .links{gap:.15rem 1rem}

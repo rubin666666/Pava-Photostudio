@@ -35,7 +35,7 @@
   .footer-socials a:hover svg{rotate:-10deg;scale:1.15}
 }
 #to-top{position:fixed;right:1.5rem;bottom:1.5rem;z-index:9;background:#232427eb;width:46px;height:46px;padding:0;border:1px solid var(--border-strong);border-radius:50%;color:white;font-size:1.35rem}
-#to-top:hover{background:var(--wine)}
+#to-top:hover{background:var(--control-hover);border-color:var(--rose)}
 .no-scroll #to-top{display:none}
 #pricing .plan-guide{margin-bottom:2.25rem}
 .guide,.faq-list details{overflow:hidden}
@@ -43,7 +43,8 @@
 .plan-options,.chip-row,.compare-controls{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}
 .plan-options,.plan-result:not(:empty){margin-top:.85rem}
 .chip-row button,.plan-guide button,.studio-dialog button{width:auto;min-height:42px;border:1px solid var(--border-strong);border-radius:99px;background:#ffffff05;color:var(--paper);padding:.52rem 1rem;font:600 .87rem var(--font-body);transition:background .25s,border-color .25s}
-.chip-row button:is(:hover,[aria-pressed=true]),.plan-guide button:is(:hover,[aria-pressed=true]),.plan-result button,.studio-dialog button[value=ok]{background:var(--wine);border-color:#be526a}
+.chip-row button:is(:hover,[aria-pressed=true]),.plan-guide button:is(:hover,[aria-pressed=true]){background:var(--control-hover);border-color:var(--rose);color:var(--text)}
+.plan-result button,.studio-dialog button[value=ok]{background:var(--wine);border-color:var(--wine)}
 .price-item.recommended{outline:2px solid var(--blush);outline-offset:4px}
 .filters{flex-direction:column;align-items:flex-start;gap:.7rem;margin-bottom:1.7rem}
 .chip-row button[data-color]:not([data-color=""]):before{content:'';display:inline-block;width:.82rem;height:.82rem;vertical-align:-1px;margin-right:.45rem;border-radius:50%;background:var(--swatch);box-shadow:0 0 0 1px #fff5}
@@ -58,9 +59,9 @@
 #studio-gallery .tile-heart[aria-pressed=true]{background:#fff9ed;color:#762138}
 .gallery-bar button:disabled{opacity:.5;cursor:default}
 .gallery-large .tile:hover img{transform:scale(1.045)}
-.gallery-large .tile:not(.loaded){background:linear-gradient(105deg,#202124 30%,#303135 48%,#251a20 66%) 0/250% 100%;animation:glint 1.6s infinite}
+.gallery-large .tile:not(.loaded){background:linear-gradient(105deg,var(--surface-2) 30%,var(--surface-3) 48%,var(--surface-2) 66%) 0/250% 100%;animation:glint 1.6s infinite}
 @keyframes glint{to{background-position:140% 0}}
-#studio-gallery.filmstrip{display:flex;gap:.65rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-color:var(--wine) #21191b;padding:1rem 0;background:radial-gradient(circle,#c0b4b066 2px,transparent 3px) top left/18px 12px repeat-x,radial-gradient(circle,#c0b4b066 2px,transparent 3px) bottom left/18px 12px repeat-x}
+#studio-gallery.filmstrip{display:flex;gap:.65rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-color:var(--control-border) var(--surface);padding:1rem 0;background:radial-gradient(circle,#c0b4b066 2px,transparent 3px) top left/18px 12px repeat-x,radial-gradient(circle,#c0b4b066 2px,transparent 3px) bottom left/18px 12px repeat-x}
 .filmstrip .tile{flex:0 0 min(76vw,375px);scroll-snap-align:start}
 .gallery-lightbox{overflow:hidden;isolation:isolate}
 .gallery-lightbox.is-open:after{content:'';position:absolute;inset:-6%;background:var(--current-photo) center/cover;filter:blur(36px) brightness(.29);z-index:-1;opacity:.75}
@@ -79,7 +80,7 @@
 .split-frame span:before{content:'';position:absolute;background:white;width:2px;height:1300px;z-index:-1}
 .stages{list-style:none;display:flex;gap:.45rem;padding:0;margin:1rem 0}
 .stages li{flex:1;border-top:3px solid var(--border-strong);padding-top:.45rem;font-size:.8rem;color:var(--muted)}
-.stages li.reached{color:var(--paper);border-color:#be4960}
+.stages li.reached{color:var(--paper);border-color:var(--rose)}
 .stages li[aria-current=step]{color:var(--blush)}
 .stages+.intro-kicker{display:none}
 .booking-modal-grid .booking-summary{align-self:start;background:linear-gradient(150deg,#521827,#21151a 65%);mask:radial-gradient(circle at left 53%,transparent 10px,black 11px) left/51% 100%,radial-gradient(circle at right 53%,transparent 10px,black 11px) right/51% 100%;mask-repeat:no-repeat}

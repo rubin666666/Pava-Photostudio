@@ -82,9 +82,31 @@ test('journal hearts and photo mode share the active selection',async({page})=>{
   await expect(page.locator('#empty-selection')).toBeVisible();
   await expect(mode).toBeDisabled();
 });
+test('automatic theme follows the device until a manual choice',async({page})=>{
+  await page.emulateMedia({colorScheme:'light'});
+  await page.goto('/');
+  const root=page.locator('html');
+  await page.click('.theme-switch');
+  await page.click('#theme-options [data-mode=auto]');
+  await expect(root).toHaveAttribute('data-theme','light');
+  await page.goto('/en/ideas/couple');
+  await expect(root).toHaveAttribute('data-theme-mode','auto');
+  await page.emulateMedia({colorScheme:'dark'});
+  await expect(root).toHaveAttribute('data-theme','dark');
+  await page.click('.theme-switch');
+  await expect(page.getByRole('button',{name:'Automatic',exact:true})).toHaveAttribute('aria-pressed','true');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.theme-switch')).toBeFocused();
+  await page.click('.theme-switch');
+  await page.click('#theme-options [data-mode=dark]');
+  await expect(root).toHaveAttribute('data-theme-mode','dark');
+  await page.emulateMedia({colorScheme:'light'});
+  await expect(root).toHaveAttribute('data-theme','dark');
+});
 test('public theme persists between pages and switches back',async({page})=>{
   await page.goto('/');
   await page.click('.theme-switch');
+  await page.click('#theme-options [data-mode=light]');
   for (const path of ['/','/ideas','/en']){
     await page.goto(path);
     await expect(page.locator('html')).toHaveAttribute('data-theme','light');
@@ -93,6 +115,7 @@ test('public theme persists between pages and switches back',async({page})=>{
     expect(violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
   }
   await page.click('.theme-switch');
+  await page.click('#theme-options [data-mode=dark]');
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
 });
@@ -194,6 +217,7 @@ test('public fallback works offline',async({page,context,browserName})=>{
 test('light hero, high-resolution photo and four-backdrop comparison',async({page})=>{
   await page.goto('/');
   await page.click('.theme-switch');
+  await page.click('#theme-options [data-mode=light]');
   await page.reload();
   await expect(page.locator('.hero-logo')).toHaveAttribute('src','/images/pava-logo.svg');
   await expect.poll(()=>page.locator('.hero').evaluate(hero=>getComputedStyle(hero,'::before').backgroundImage)).toContain('hero-light-');

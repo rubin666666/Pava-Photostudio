@@ -72,7 +72,6 @@
   #gift-window .section-text{margin-bottom:0}
   #gift-window .gift-fields{gap:.65rem}
   #gift-window label{margin:0}
-  #gift-window .sheet-body{padding-bottom:1.25rem}
 }
 @media(min-width:355px) and (max-width:640px){
   #gift-window .gift-fields{grid-template-columns:minmax(0,1.25fr) minmax(7.25rem,1fr)}
@@ -151,8 +150,8 @@
   place-items:center;
   width:28px;
   height:28px;
-  background:var(--wine);
-  color:#fff;
+  background:var(--text);
+  color:var(--bg);
   border-radius:50%;
 }
 
@@ -208,17 +207,16 @@
 .calendar .week button:disabled strong{text-decoration:line-through}
 .calendar button:not(:disabled):not([aria-pressed=true]):hover{border-color:var(--blush);background:var(--control-hover)}
 .calendar .week button[aria-pressed=true],.calendar .times button[aria-pressed=true]{
-  border-color:var(--wine);
-  color:white;
-  background:var(--wine);
-  box-shadow:inset 0 1px #ffffff1f;
+  border-color:var(--text);
+  color:var(--bg);
+  background:var(--text);
+  box-shadow:none;
 }
 .calendar .nearest{font-size:.875rem;font-weight:600;color:var(--muted)}
 .calendar .times{margin:.6rem 0 0;gap:.4rem;grid-template-columns:repeat(auto-fill,minmax(4.6rem,1fr))}
 .calendar .times button{border-radius:99px}
 .calendar .day-periods{display:none}
 @media(max-width:700px){
-  #booking-modal .booking-modal-dialog{padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom))}
   #booking-modal h2{padding-inline-end:50px;font-size:clamp(1.65rem,7.6vw,2.2rem);margin-bottom:.45rem;overflow-wrap:anywhere}
   #booking-modal .section-text{font-size:.92rem;line-height:1.5;margin-block:.45rem .75rem}
   #booking-modal .stages{margin:.65rem 0}
@@ -247,7 +245,7 @@
     box-shadow:none;
     overflow-wrap:anywhere;
   }
-  .calendar .day-periods button[aria-pressed=true]{background:var(--wine);color:white}
+  .calendar .day-periods button[aria-pressed=true]{background:var(--text);color:var(--bg)}
   .calendar .times{display:flex;justify-content:center;gap:.35rem}
   .calendar .times button{flex:0 0 clamp(3.6rem,calc(25% - .27rem),4.9rem)}
   .calendar .times button:not(.in-period){display:none}
@@ -296,16 +294,6 @@ body .notice.error:not(:empty)::before{content:'!' / '';background:var(--wine);c
 /* Let close() release focus and scroll immediately. A discrete transition
    keeps only the visual exit in the top layer on supporting browsers. */
 #booking-modal.is-open .booking-modal-dialog{animation:none}
-/* Keep the bottom-sheet geometry after the browser removes [open]. */
-@media(max-width:700px){
-  dialog.sheet:not([open]){
-    width:100%!important;
-    margin:auto 0 0;
-    border-radius:22px 22px 0 0;
-    max-height:92dvh;
-    padding-bottom:env(safe-area-inset-bottom);
-  }
-}
 @media(prefers-reduced-motion:no-preference){
   body .notice:not(:empty){animation:toast-in .24s ease-out}
   .booking-modal .booking-modal-dialog{transition:translate .24s cubic-bezier(.2,.75,.3,1)}

@@ -6,7 +6,23 @@
   --text:#302b27;--muted:#62594f;--rose:#765332;--purple-accent:#735733;
   --border:#29261824;--border-strong:#29261850;--purple-soft:#382d190d;
   --control:#faf6ef;--control-hover:#e6daca;--control-border:#aa9986;
+  --paper-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='156' height='156'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.075'/%3E%3C/svg%3E");
 }
+.theme-picker{position:relative;flex:none;z-index:5}
+#theme-options{
+  position:absolute;top:calc(100% + 8px);right:0;width:max-content;min-width:min(10rem,88vw);
+  max-width:calc(100vw - 16px);padding:5px;border:1px solid var(--control-border);
+  border-radius:16px;box-shadow:var(--modal-shadow,0 12px 36px #0003);
+  background:var(--control);color:var(--text)
+}
+#theme-options button{
+  display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;
+  padding:.6rem .8rem;border:0;background:none;color:inherit;box-shadow:none;text-align:left;
+  font:600 .88rem/1.3 var(--font-body);gap:1rem;border-radius:11px
+}
+#theme-options button:is(:hover,:focus-visible){background:var(--control-hover);outline-offset:-2px}
+#theme-options button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+#theme-options button[aria-pressed=true]:after{content:'✓' / ''}
 .theme-switch{
   display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid var(--border);
   border-radius:50%;background:none;color:var(--text);box-shadow:none
@@ -59,16 +75,18 @@
   .footer :is(.footer-top,.footer-contacts-bar,.footer-bottom){width:min(72vw,1520px);max-width:none}
   .hero .hero-brand{width:min(44svh,520px)}
 }
-[data-theme=dark] .moon,[data-theme=light] .sun{display:none}
+[data-theme-mode=dark] .theme-switch :is(.sun,.system),
+[data-theme-mode=light] .theme-switch :is(.moon,.system),
+[data-theme-mode=auto] .theme-switch :is(.sun,.moon){display:none}
 .nav-inner .language-switch{display:grid;place-items:center;min-width:44px;height:44px;color:var(--text);font:700 .84rem var(--font-body);text-decoration:none}
 @media(min-width:901px){
   .top-nav .nav-inner{justify-content:center;gap:clamp(.25rem,1vw,1rem)}
-  .top-nav .nav-links,.nav-inner .theme-switch,.top-nav .nav-brand{margin:0}
-  .nav-inner .theme-switch{order:2}
+  .top-nav .nav-links,.nav-inner .theme-picker,.top-nav .nav-brand{margin:0}
+  .nav-inner .theme-picker{order:2}
   .nav-inner .language-switch{order:1}
 }
-@media(max-width:900px){.nav-inner .theme-switch{margin-left:auto}.nav-inner .language-switch{margin-inline:.3rem}}
-@media(max-width:550px){.journal-nav{gap:.5rem}.journal-nav .theme-switch{order:3}}
+@media(max-width:900px){.nav-inner .theme-picker{margin-left:auto}.nav-inner .language-switch{margin-inline:.3rem}}
+@media(max-width:550px){.journal-nav{gap:.5rem}.journal-nav .theme-picker{order:3}}
 
 /* Photograph surfaces retain a dark surround in either theme. */
 .hero,.gallery-lightbox{--bg:#101113;--text:#f6f4ef;--paper:#f6f4ef;--rose:#d7c4a8;--blush:#d7c4a8;--surface-2:#212225;--border-strong:#ffffff38;color:var(--text)}
@@ -122,7 +140,7 @@
 [data-theme=light] .nav-burger{background:var(--surface);border-color:var(--border-strong);box-shadow:none}
 [data-theme=light] .nav-burger span{background:var(--text)}
 [data-theme=light] .dock.visible{background:#f8f4ecf5;box-shadow:0 4px 18px #35241622}
-[data-theme=light] .footer{background:linear-gradient(var(--surface),var(--surface-2))}
+[data-theme=light] .footer{background:var(--paper-grain),linear-gradient(var(--surface),var(--surface-2))}
 [data-theme=light] .footer::before{color:#744927;opacity:.055}
 [data-theme=light] .dock a.current{background:var(--surface-2)}
 [data-theme=light] :is(.main-page,.sheet,.booking-modal,.journal-page) :is(h1,h2,h3,h4,summary,.section-text,.intro-lead,.feature-list,.faq-list p,.price-line,.rules-modal-content,.booking-summary-list){color:var(--text)}
@@ -131,12 +149,12 @@
 [data-theme=light] .gallery-bar button[aria-pressed=true]{background:var(--text);color:var(--bg)}
 [data-theme=light] :is(.sheet,.sheet select,.sheet input,.booking-modal input,.booking-modal select,.booking-modal textarea){background:var(--surface);color:var(--text);color-scheme:light}
 [data-theme=light] .sheet :is(.equipment-card,.journey article,.intro-point,.guide,.faq-list details){background:var(--surface-3);border-color:var(--border)}
-[data-theme=light] :is(#match-plan,.plan-result button,.sheet-body>[data-dismiss],.calendar button[aria-pressed=true],#reservation button,.booking-form>button[type=button]:first-of-type,.studio-dialog button[value=ok],#quiz-panel button:hover,.lighting-switch:hover,.journal-page .pill:hover){color:white}
-[data-theme=light] .sheet .plan-options button[aria-pressed=true]{color:white}
+[data-theme=light] :is(#match-plan,.plan-result button,#reservation button,.booking-form>button[type=button]:first-of-type,.studio-dialog button[value=ok]){color:white}
+[data-theme=light] .journal-page{background-image:var(--paper-grain)}
 [data-theme=light] #atelier .intro-kicker{color:var(--rose)}
 [data-theme=light] .split-frame span{color:white}
 [data-theme=light] :is(.booking-summary,.visit,.notice:not(.error),.studio-dialog){background:var(--surface-2);color:var(--text)}
-[data-theme=light] :is(.booking-modal,.sheet) a:not(.cta-btn){color:var(--wine)}
+[data-theme=light] :is(.booking-modal,.sheet) a:not(.cta-btn){color:var(--rose)}
 [data-theme=light] .journal-page a.story-card{color:var(--text)}
 
 [data-theme] .top-nav:not(.compact,.nav-open){

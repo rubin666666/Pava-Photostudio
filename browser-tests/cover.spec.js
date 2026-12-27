@@ -64,6 +64,7 @@ for(const path of ['/','/en']){
     await expect(hero).toHaveClass(/paused/);
 
     await click(page.locator('.theme-switch'));
+    await click(page.locator('#theme-options [data-mode=light]'));
     await expect(hero).toHaveAttribute('data-frame','cover');
     await expect(steps.first()).toHaveAttribute('aria-current','true');
     await expect(hero.locator('.hero-film img')).toHaveCount(0);

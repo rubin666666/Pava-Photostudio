@@ -6,7 +6,14 @@
   <meta name="robots" content="noindex">
   <title>PAVA · Немає мережі</title>
   <script>
-    try { document.documentElement.dataset.theme=localStorage.getItem('pava-public-theme'); } catch {}
+    const scheme=matchMedia('(prefers-color-scheme: light)');
+    function updateTheme(){
+      let mode;
+      try { mode=localStorage.getItem('pava-public-theme'); } catch {}
+      document.documentElement.dataset.theme=mode==='light'||(mode==='auto'&&scheme.matches)?'light':'dark';
+    }
+    updateTheme();
+    scheme.addEventListener('change',updateTheme);
   </script>
   <style>
     body{margin:0;background:#111214;color:#f7f5f0;font:1rem/1.6 system-ui;display:grid;min-height:100svh;place-items:center;text-align:center}

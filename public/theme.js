@@ -2,6 +2,12 @@
   const root = document.documentElement;
   const key = 'pava-public-theme';
   const english = root.lang === 'en';
+  const system = matchMedia('(prefers-color-scheme: light)');
+  const modes = ['dark','light','auto'];
+  const names = english ? ['Dark','Light','Automatic'] : ['Темна','Світла','Автоматично'];
+  const title = english ? 'Theme' : 'Тема';
+  let mode = 'dark';
+  try { mode = localStorage.getItem(key) || mode; } catch {}
   const connection = navigator.connection;
   const saveData = document.currentScript?.hasAttribute('data-saving')
     || connection?.saveData || /2g/.test(connection?.effectiveType || '') || navigator.deviceMemory <= 2;
@@ -9,44 +15,94 @@
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'theme-switch';
+  button.setAttribute('aria-expanded','false');
+  button.setAttribute('aria-controls','theme-options');
   button.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
     <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></g>
     <path class="moon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>
+    <path class="system" d="M3 4h18v13H3zM12 17v3M8 20h8"/>
   </svg>`;
-  function apply(light) {
-    root.dataset.theme = light ? 'light' : 'dark';
-    const label = english ? (light ? 'Use dark theme' : 'Use light theme')
-      : (light ? 'Увімкнути темну тему' : 'Увімкнути світлу тему');
+  const panel = document.createElement('div');
+  panel.id = 'theme-options';
+  panel.setAttribute('role','group');
+  panel.setAttribute('aria-label',title);
+  panel.hidden = true;
+  for (const [i,value] of modes.entries()) {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.textContent = names[i];
+    option.dataset.mode = value;
+    option.onclick = () => {
+      close(true);
+      if (mode === value) return;
+      const change = () => {
+        apply(value);
+        try { localStorage.setItem(key,mode); } catch {}
+      };
+      if (document.startViewTransition && !saveData && matchMedia('(prefers-reduced-motion:no-preference)').matches)
+        document.startViewTransition(change);
+      else change();
+    };
+    panel.append(option);
+  }
+  function apply(value) {
+    mode = modes.includes(value) ? value : 'dark';
+    const theme = mode === 'auto' ? (system.matches ? 'light' : 'dark') : mode;
+    if (root.dataset.theme !== theme) root.dataset.theme = theme;
+    root.dataset.themeMode = mode;
+    const label = title + ': ' + names[modes.indexOf(mode)];
     button.title = label;
     button.setAttribute('aria-label', label);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f1ebe1' : '#111214');
+    for (const option of panel.children) option.setAttribute('aria-pressed',String(option.dataset.mode===mode));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme==='light' ? '#f1ebe1' : '#111214');
   }
-  let light = false;
-  try { light = localStorage.getItem(key) === 'light'; } catch {}
-  apply(light);
+  apply(mode);
+  system.addEventListener('change',()=>{ if (mode==='auto') apply(mode); });
+  window.addEventListener('storage',e=>{ if (e.key===key || e.key===null) apply(e.newValue); });
   if (document.currentScript?.hasAttribute('data-hero')) {
     const photo = document.createElement('link');
     const size = saveData || matchMedia('(max-width:760px)').matches ? 'mobile' : 'wide';
     photo.rel = 'preload';
     photo.as = 'image';
     photo.fetchPriority = 'high';
-    photo.href = `/images/main/hero-${light ? 'light-' : ''}${size}.webp`;
+    photo.href = `/images/main/hero-${root.dataset.theme==='light' ? 'light-' : ''}${size}.webp`;
     document.head.append(photo);
   }
-  button.onclick = () => {
-    const next=root.dataset.theme !== 'light';
-    const change=()=>{
-      apply(next);
-      try { localStorage.setItem(key,root.dataset.theme); } catch {}
-    };
-    if(document.startViewTransition && !root.classList.contains('light-effects') && matchMedia('(prefers-reduced-motion:no-preference)').matches){
-      document.startViewTransition(change);
-    }else change();
+  function close(restore=false) {
+    panel.hidden=true;
+    button.setAttribute('aria-expanded','false');
+    if (restore) button.focus({preventScroll:true});
+  }
+  button.onclick=()=>{
+    if (!panel.hidden) return close(true);
+    panel.hidden=false;
+    const rect=button.getBoundingClientRect();
+    panel.style.right=Math.min(0,rect.right-panel.offsetWidth-8)+'px';
+    button.setAttribute('aria-expanded','true');
+    panel.children[modes.indexOf(mode)].focus({preventScroll:true});
   };
-  window.addEventListener('storage',e => { if (e.key === key) apply(e.newValue === 'light'); });
+  const picker=document.createElement('div');
+  picker.className='theme-picker';
+  picker.append(button,panel);
+  picker.onkeydown=e=>{
+    if (panel.hidden) return;
+    if (e.key==='Escape') { e.stopPropagation();close(true);return; }
+    if (e.key!=='ArrowDown' && e.key!=='ArrowUp') return;
+    e.preventDefault();
+    e.stopPropagation();
+    const i=modes.indexOf(e.target.dataset.mode || mode);
+    panel.children[(i+(e.key==='ArrowDown'?1:-1)+modes.length)%modes.length].focus();
+  };
+  const dismiss=e=>{
+    if (!panel.hidden && !panel.contains(e.target) && !button.contains(e.target)) close();
+  };
+  document.addEventListener('pointerdown',dismiss);
+  document.addEventListener('focusin',dismiss);
+  window.addEventListener('resize',()=>close());
+  window.addEventListener('scroll',()=>{ if (!panel.hidden) close(); },{passive:true});
   document.addEventListener('DOMContentLoaded',()=>{
     const brand = document.querySelector('.nav-brand,.journal-nav a');
-    brand?.after(button);
+    brand?.after(picker);
     const language=document.querySelector('.language-switch');
     if(language)language.addEventListener('click',()=>{
       const sections=document.querySelectorAll('.hero,main > section[id],.footer');

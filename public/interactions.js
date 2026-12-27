@@ -98,7 +98,12 @@ const canAnimate = () => !lightEffects && !motionPreference.matches;
   }
 }
 
-const revealTargets = document.querySelectorAll('.main-page h2:not(.sr-heading), .gallery .tile, .intro-photo span, .bg-item');
+const revealPhotos = '.gallery .tile, .intro-photo span, .bg-item';
+const revealTargets = document.querySelectorAll(`
+  ${revealPhotos}, .main-page .story-copy, .main-page .section-row,
+  .main-page h2:not(.sr-heading, .section-row h2, .story-copy h2),
+  #pricing .price-item, #reviews .reviews-carousel, .footer-top
+`);
 
 if (canAnimate() && revealTargets.length) {
   const revealObserver = new IntersectionObserver(
@@ -107,15 +112,19 @@ if (canAnimate() && revealTargets.length) {
         if (entry.isIntersecting) {
           const element=entry.target;
           revealObserver.unobserve(element);
-          if (!canAnimate()) return;
-          const photo=element.querySelector('img');
+          if (!canAnimate() || entry.boundingClientRect.top < 0) return;
+          const photo=element.matches(revealPhotos) && element.querySelector('img');
           if(photo){
             const develop=()=>canAnimate() && photo.animate([{opacity:.25,filter:'grayscale(1) brightness(1.18)'},{opacity:1,filter:'none'}],{duration:620,easing:'ease-out'});
             if(photo.complete)develop();else photo.addEventListener('load',develop,{once:true});
-          }else element.animate(
-            [{opacity:.25,translate:'0 12px'},{opacity:1,translate:'none'}],
-            {duration:560,easing:'cubic-bezier(.22,1,.36,1)'}
-          );
+          }else{
+            // The heading leads; content follows without hiding focusable controls.
+            const detail=element.matches('.price-item, .reviews-carousel');
+            element.animate(
+              [{opacity:detail ? .56 : .36,translate:detail?'0 14px':'0 9px'},{opacity:1,translate:'none'}],
+              {duration:detail?520:430,easing:'cubic-bezier(.22,1,.36,1)'}
+            );
+          }
         }
       });
     },
@@ -125,7 +134,7 @@ if (canAnimate() && revealTargets.length) {
   revealTargets.forEach((element) => revealObserver.observe(element));
   const brand=document.querySelector('.hero-brand');
   try{
-    if(!sessionStorage.getItem('pava-intro')){
+    if(brand && !sessionStorage.getItem('pava-intro')){
       brand.classList.add('drawing');
       const logo=brand.querySelector('img');
       const finish=()=>brand.classList.remove('loading-brand');
