@@ -94,6 +94,25 @@
 
 /* Keep the existing zoom, pan and fullscreen geometry on the actual image. */
 .gallery-lightbox .viewer-frame{display:contents}
+#studio-gallery.contact-sheet{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(115px,22%),1fr));
+  gap:clamp(4px,.6vw,9px);--photo-radius:5px
+}
+#studio-gallery.contact-sheet .tile{aspect-ratio:4/5;min-height:0;grid-row:auto;grid-column:auto}
+#studio-gallery.contact-sheet .tile-heart{width:32px;height:32px;min-height:0;right:3px;bottom:3px}
+#studio-gallery.contact-sheet .tile-heart svg{width:16px;height:16px}
+#gallery [data-panel=collection][hidden],#collection-window button[hidden]{display:none}
+#collection-window p{font-size:.9rem;color:var(--muted);margin:.75rem 0}
+.album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(125px,30%),1fr));gap:.65rem}
+.album-grid>div{position:relative;display:grid;grid-template-columns:1fr 1fr;border-radius:10px;background:var(--control)}
+.album-grid img{grid-column:1/-1;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center var(--gallery-focus-y);border-radius:10px;touch-action:none;user-select:none;cursor:grab;-webkit-touch-callout:none}
+.album-grid .moving{z-index:2;pointer-events:none;opacity:.85;box-shadow:var(--modal-shadow)}
+.album-grid .drop{outline:2px solid var(--rose);outline-offset:2px}
+.album-grid button{padding:0;height:44px;color:var(--text);border:none;background:none;font-size:1.3rem}
+.album-grid button:disabled{opacity:.25}
+.album-actions{position:sticky;bottom:0;display:flex;gap:.5rem;flex-wrap:wrap;padding:.8rem 0;background:var(--surface)}
+.album-actions button{min-height:44px;padding:.6rem 1rem;background:var(--text);color:var(--bg);border:1px solid var(--text);border-radius:99px}
+.album-actions button+button{background:none;color:var(--text)}
 .gallery-lightbox-preview{cursor:pointer;user-select:none}
 .gallery-lightbox :is(.gallery-lightbox-next,.gallery-lightbox-prev,.play-slides)[hidden]{display:none}
 .gallery-lightbox-dialog>button{

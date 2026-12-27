@@ -16,7 +16,7 @@
   function swipeDown(sheet,dismiss) {
     let start;
     sheet.addEventListener('touchstart',e=>{
-      start = sheet.scrollTop <= 0 && e.touches.length === 1 && !e.target.closest('input,select,textarea') ? e.touches[0] : null;
+      start = sheet.scrollTop <= 0 && e.touches.length === 1 && !e.target.closest('input,select,textarea,.album-grid img') ? e.touches[0] : null;
     },{passive:true});
     sheet.addEventListener('touchend',e=>{
       const t=e.changedTouches[0];
@@ -65,4 +65,69 @@
   }
   new MutationObserver(wake).observe(viewer,{attributes:true,attributeFilter:['aria-hidden']});
   for(const name of ['pointermove','pointerdown','keydown','focusin'])viewer.addEventListener(name,wake);
+
+  // Keep one history entry per overlay, including nested rules and confirmations.
+  const nav=document.querySelector('.top-nav');
+  const booking=document.querySelector('#booking-modal');
+  const rules=document.querySelector('#rules-modal');
+  const layers=[nav,viewer,booking,rules].filter(Boolean);
+  const dismiss=new Map([
+    [nav,()=>nav.querySelector('.nav-burger').click()],
+    [viewer,()=>viewer.querySelector('.gallery-lightbox-close').click()],
+    [booking,()=>document.querySelector('#close-booking-modal').click()],
+    [rules,()=>document.querySelector('#close-rules-modal').click()]
+  ]);
+  const visible=()=>[
+    ...layers.filter(el=>el.matches('.nav-open,.is-open')),
+    ...document.querySelectorAll('dialog[open]')
+  ];
+  let stack=[], pending=false, task;
+  let initial=true;
+  function syncLayers(){
+    if(pending)return;
+    const next=visible();
+    // A real fragment navigation already provided a Back entry.
+    if(next.length<stack.length && history.state?.pavaLayer){
+      pending=true;
+      history.back();
+      return;
+    }
+    while(next.length>stack.length){
+      const layer=next[stack.length];
+      const hash=location.hash;
+      const linked=stack.length===0 && hash && (
+        (layer===booking && hash==='#booking') ||
+        (layer===viewer && hash.startsWith('#photo=')) ||
+        layer.contains(document.getElementById(hash.slice(1)))
+      );
+      const url=location.href;
+      if(linked && initial && !history.state?.pavaLayer){
+        history.replaceState(null,'',location.pathname+location.search+(layer===viewer?'#gallery':''));
+      }
+      if((!linked || initial) && history.state?.pavaLayer!==stack.length+1){
+        history.pushState({pavaLayer:stack.length+1},'',url);
+      }
+      stack.push(layer);
+    }
+    stack=next;
+    initial=false;
+  }
+  function scheduleSync(){
+    clearTimeout(task);
+    // Allow a sheet-to-sheet handoff or a menu anchor to finish first.
+    task=setTimeout(syncLayers,0);
+  }
+  const observer=new MutationObserver(scheduleSync);
+  for(const el of layers)observer.observe(el,{attributes:true,attributeFilter:['class']});
+  observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+  window.addEventListener('popstate',()=>{
+    const layer=stack.pop();
+    if(layer && !pending && visible().includes(layer)){
+      if(layer.tagName==='DIALOG')layer.close();
+      else dismiss.get(layer)();
+    }
+    pending=false;
+    scheduleSync();
+  });
+  syncLayers();
 })();
