@@ -187,5 +187,39 @@ test('public fallback works offline',async({page,context,browserName})=>{
   try{
     await page.goto('/ideas/movement');
     await expect(page.locator('h1')).toHaveText('Немає з’єднання');
+    await page.goto('/en/ideas/movement');
+    await expect(page.locator('h1')).toHaveText('You’re offline');
   }finally{await context.setOffline(false);}
+});
+test('light hero, high-resolution photo and four-backdrop comparison',async({page})=>{
+  await page.goto('/');
+  await page.click('.theme-switch');
+  await page.reload();
+  await expect(page.locator('.hero-logo')).toHaveAttribute('src','/images/pava-logo.svg');
+  await expect.poll(()=>page.locator('.hero').evaluate(hero=>getComputedStyle(hero,'::before').backgroundImage)).toContain('hero-light-');
+  await page.locator('#studio-gallery .open-frame:visible').first().click();
+  const image=page.locator('#gallery-lightbox-image');
+  await expect.poll(()=>image.evaluate(i=>i.complete&&i.naturalWidth)).toBeGreaterThan(1200);
+  await image.click();
+  await expect(page.locator('.gallery-lightbox-close')).toBeHidden();
+  await image.click();
+  await page.click('.gallery-lightbox-close');
+  await page.click('[data-panel=compare]');
+  await page.click('.backdrop-toggle');
+  const backdrops=page.locator('#backdrop-grid button');
+  await expect(backdrops).toHaveCount(4);
+  await backdrops.nth(3).click();
+  await backdrops.nth(1).click();
+  await expect(page.locator('.split-frame img').first()).toHaveAttribute('alt','Коричневий фон');
+  await expect(page.locator('.split-frame img').last()).toHaveAttribute('alt','Чорний фон');
+});
+test('data saving limits the opener and large photos',async({page})=>{
+  await page.setExtraHTTPHeaders({'Save-Data':'on'});
+  const requests=[];
+  page.on('request',r=>requests.push(r.url()));
+  await page.goto('/');
+  await expect(page.locator('.film-toggle')).toBeHidden();
+  await page.locator('#studio-gallery .open-frame:visible').first().click();
+  await expect(page.locator('#gallery-lightbox-image')).toHaveAttribute('src',/\/photo\/640\//);
+  expect(requests.filter(url=>/\/images\/viewer\/|\/thumb\/|hero-wide/.test(url))).toEqual([]);
 });

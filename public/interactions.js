@@ -1,3 +1,7 @@
+const lightEffects = document.documentElement.classList.contains('light-effects');
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const canAnimate = () => !lightEffects && !motionPreference.matches;
+
 /* ── Burger menu ───────────────────────────────────────────── */
 (function () {
   const nav    = document.querySelector('.top-nav');
@@ -6,19 +10,22 @@
   if (!nav || !burger || !links) return;
 
   function openMenu() {
+    nav.classList.remove('receding');
     nav.classList.add('nav-open');
-    if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
-      [...links.children].forEach((link,i)=>link.animate([
-        {opacity:0,translate:'0 10px'},{opacity:1,translate:'none'}
-      ],{duration:240,delay:i*38,easing:'ease-out',fill:'backwards'}));
+    if (canAnimate()) {
+      [...links.children].forEach((link,i) => link.animate([
+        {opacity:0,translate:'-12px 0'}, {opacity:1,translate:'none'}
+      ], {duration:280,delay:i*30,easing:'ease-out',fill:'backwards'}));
     }
     burger.setAttribute('aria-expanded', 'true');
     burger.setAttribute('aria-label', (pavaEnglish?'Close menu':'Закрити меню'));
   }
   function closeMenu() {
+    if (!nav.classList.contains('nav-open')) return;
     nav.classList.remove('nav-open');
     burger.setAttribute('aria-expanded', 'false');
     burger.setAttribute('aria-label', (pavaEnglish?'Open menu':'Відкрити меню'));
+    if (links.contains(document.activeElement)) burger.focus({preventScroll:true});
   }
 
   burger.addEventListener('click', () => {
@@ -33,11 +40,27 @@
     if (nav.classList.contains('nav-open') && !nav.contains(e.target)) closeMenu();
   });
 
-  // Close on Escape
+  // The full-screen menu obscures the page. Keep keyboard navigation on visible controls.
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && nav.classList.contains('nav-open')) {
+    if (!nav.classList.contains('nav-open')) return;
+    if (e.key === 'Escape') {
       closeMenu();
-      burger.focus();
+      burger.focus({preventScroll:true});
+    } else if (e.key === 'Tab') {
+      const controls = nav.querySelectorAll('a,button');
+      const first = controls[0], last = controls[controls.length-1];
+      if (e.target === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    } else if (['ArrowUp','ArrowDown','Home','End'].includes(e.key)) {
+      const items = [...links.children];
+      const i = items.indexOf(e.target);
+      const n = items.length;
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? n-1 :
+        e.key === 'ArrowDown' ? (i+1)%n : (Math.max(i,0)+n-1)%n;
+      e.preventDefault();
+      items[next].focus();
     }
   });
   nav.addEventListener('focusout', (event) => {
@@ -51,7 +74,6 @@
   const trackedLinks = navLinks
     .map((link) => ({ link, section: link.hash ? document.getElementById(link.hash.slice(1)) : null }))
     .filter((item) => item.section);
-  const hero = document.querySelector('.hero');
 
   if (trackedLinks.length) {
     let scrollFrame = 0;
@@ -61,13 +83,10 @@
       const current = atPageBottom
         ? trackedLinks.find((item) => item.section.id === 'footer-contacts')
         : [...trackedLinks].reverse().find((item) => item.section.getBoundingClientRect().top <= 220);
-      const atHome = !current && hero?.getBoundingClientRect().bottom > 120;
-
-      navLinks.forEach((link) => {
-        link.removeAttribute('aria-current');
-        if (current?.link === link) link.setAttribute('aria-current', 'location');
-        else if (atHome && link.getAttribute('href') === './') link.setAttribute('aria-current', 'page');
-      });
+      const previous = navLinks.find(link => link.hasAttribute('aria-current'));
+      if (previous === current?.link) return;
+      previous?.removeAttribute('aria-current');
+      current?.link.setAttribute('aria-current', 'location');
     };
     const scheduleNavigationUpdate = () => {
       if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateActiveNavigation);
@@ -79,22 +98,24 @@
   }
 }
 
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const revealTargets = document.querySelectorAll('.main-page h2:not(.sr-heading), .gallery .tile, .intro-photo span, .bg-item');
 
-const revealTargets = Array.from(document.querySelectorAll('.main-page > section, .gallery .tile, .intro-photo, .bg-item'));
-
-if (!prefersReducedMotion && revealTargets.length) {
+if (canAnimate() && revealTargets.length) {
   const revealObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           const element=entry.target;
-          const photo=element.querySelector('picture img,img');
-          if(!element.matches('section')&&photo){
-            const develop=()=>photo.animate([{opacity:.25,filter:'grayscale(1) brightness(1.18)'},{opacity:1,filter:'none'}],{duration:620,easing:'ease-out'});
+          revealObserver.unobserve(element);
+          if (!canAnimate()) return;
+          const photo=element.querySelector('img');
+          if(photo){
+            const develop=()=>canAnimate() && photo.animate([{opacity:.25,filter:'grayscale(1) brightness(1.18)'},{opacity:1,filter:'none'}],{duration:620,easing:'ease-out'});
             if(photo.complete)develop();else photo.addEventListener('load',develop,{once:true});
-          }else element.animate([{opacity:.35,translate:'0 10px'},{opacity:1,translate:'none'}],380);
-          revealObserver.unobserve(entry.target);
+          }else element.animate(
+            [{opacity:.25,translate:'0 12px'},{opacity:1,translate:'none'}],
+            {duration:560,easing:'cubic-bezier(.22,1,.36,1)'}
+          );
         }
       });
     },
@@ -104,7 +125,7 @@ if (!prefersReducedMotion && revealTargets.length) {
   revealTargets.forEach((element) => revealObserver.observe(element));
   const brand=document.querySelector('.hero-brand');
   try{
-    if(!sessionStorage.getItem('pava-intro')&&!navigator.connection?.saveData){
+    if(!sessionStorage.getItem('pava-intro')){
       brand.classList.add('drawing');
       const logo=brand.querySelector('img');
       const finish=()=>brand.classList.remove('loading-brand');
@@ -119,107 +140,96 @@ if (!prefersReducedMotion && revealTargets.length) {
   }catch{}
 }
 
-const reviewsCarousel = document.querySelector('[data-reviews-carousel]');
-
 function initReviews() {
-  if (!reviewsCarousel) return;
-  const reviewsTrack = reviewsCarousel.querySelector('[data-reviews-track]');
-  const prevButton = reviewsCarousel.querySelector('[data-reviews-prev]');
-  const nextButton = reviewsCarousel.querySelector('[data-reviews-next]');
-  const dotsHost = document.querySelector('[data-reviews-dots]');
-  const slides = reviewsTrack ? Array.from(reviewsTrack.querySelectorAll('.review-card')) : [];
-  for (const button of [prevButton,nextButton]) button.hidden=slides.length<2;
-  let start;
-  reviewsTrack.addEventListener('touchstart',e=>{start=e.touches[0];},{passive:true});
-  reviewsTrack.addEventListener('touchend',e=>{
-    if(!start)return;
-    const dx=e.changedTouches[0].clientX-start.clientX;
-    if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-start.clientY))
-      (dx<0?nextButton:prevButton).click();
+  const section = document.querySelector('#reviews');
+  const track = section.querySelector('[data-reviews-track]');
+  const prev = section.querySelector('[data-reviews-prev]');
+  const next = section.querySelector('[data-reviews-next]');
+  const indicators = section.querySelector('[data-reviews-dots]');
+  const slides = [...track.children];
+  prev.hidden = next.hidden = indicators.hidden = slides.length < 2;
+  if (slides.length < 2) return;
+  next.after(indicators);
+
+  let index = 0, timer, inView = false, touch;
+  const dots = slides.map((slide, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'reviews-dot';
+    dot.setAttribute('aria-label', (pavaEnglish ? 'Review ' : 'Відгук ') + (i+1));
+    dot.addEventListener('click', () => show(i));
+    indicators.append(dot);
+    slide.setAttribute('aria-hidden', String(i !== 0));
+    return dot;
   });
 
-  if (reviewsTrack && slides.length > 1 && dotsHost) {
-    let currentIndex = 0;
-    let autoplayId = null;
-
-    const dots = slides.map((_, index) => {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.className = 'reviews-dot';
-      dot.setAttribute('aria-label', `${pavaEnglish?"Review":"Відгук"} ${index + 1}`);
-      dot.addEventListener('click', () => {
-        currentIndex = index;
-        renderSlide();
-        restartAutoplay();
-      });
-      dotsHost.appendChild(dot);
-      return dot;
+  function show(i) {
+    const previous = index;
+    index = (i + slides.length) % slides.length;
+    dots.forEach((dot, j) => {
+      dot.classList.toggle('is-active', j === index);
+      dot.setAttribute('aria-current', String(j === index));
+      slides[j].setAttribute('aria-hidden', String(j !== index));
     });
-
-    const renderSlide = () => {
-      reviewsTrack.style.transform = `translateX(-${currentIndex * 100}%)`;
-      dots.forEach((dot, index) => {
-        dot.classList.toggle('is-active', index === currentIndex);
-        dot.setAttribute('aria-current', String(index === currentIndex));
-        slides[index].setAttribute('aria-hidden', String(index !== currentIndex));
-      });
-    };
-
-    const nextSlide = () => {
-      currentIndex = (currentIndex + 1) % slides.length;
-      renderSlide();
-    };
-
-    const previousSlide = () => {
-      currentIndex = (currentIndex - 1 + slides.length) % slides.length;
-      renderSlide();
-    };
-
-    const stopAutoplay = () => {
-      if (!autoplayId) return;
-      clearInterval(autoplayId);
-      autoplayId = null;
-    };
-
-    const startAutoplay = () => {
-      if (prefersReducedMotion || autoplayId || reviewsCarousel.matches(':hover, :focus-within') || dotsHost.matches(':focus-within')) return;
-      autoplayId = window.setInterval(nextSlide, 4200);
-    };
-
-    const restartAutoplay = () => {
-      stopAutoplay();
-      startAutoplay();
-    };
-
-    if (prevButton) {
-      prevButton.addEventListener('click', () => {
-        previousSlide();
-        restartAutoplay();
-      });
+    if (previous !== index && canAnimate()) {
+      slides[index].animate([
+        {opacity:0, translate:(i < previous ? '-10px' : '10px') + ' 0'},
+        {opacity:1, translate:'none'}
+      ], {duration:420,easing:'ease-out'});
     }
-
-    if (nextButton) {
-      nextButton.addEventListener('click', () => {
-        nextSlide();
-        restartAutoplay();
-      });
-    }
-
-    reviewsCarousel.addEventListener('mouseenter', stopAutoplay);
-    reviewsCarousel.addEventListener('mouseleave', startAutoplay);
-    reviewsCarousel.addEventListener('focusin', stopAutoplay);
-    reviewsCarousel.addEventListener('focusout', () => requestAnimationFrame(startAutoplay));
-    dotsHost.addEventListener('focusin', stopAutoplay);
-    dotsHost.addEventListener('focusout', () => requestAnimationFrame(startAutoplay));
-
-    renderSlide();
-    startAutoplay();
+    schedule();
   }
+
+  // Let people finish reading. Only cycle visible reviews, never during interaction.
+  function schedule() {
+    clearTimeout(timer);
+    const autoplay = inView && canAnimate() && !document.hidden && !touch &&
+      !section.matches(':focus-within') && !(matchMedia('(hover:hover)').matches && section.matches(':hover'));
+    track.setAttribute('aria-live', autoplay ? 'off' : 'polite');
+    if (autoplay) {
+      const duration = Math.max(7500, slides[index].textContent.trim().length * 55);
+      timer = setTimeout(() => show(index+1), duration);
+    }
+  }
+
+  prev.addEventListener('click', () => show(index-1));
+  next.addEventListener('click', () => show(index+1));
+  section.addEventListener('keydown', event => {
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    if (event.key === 'Home') show(0);
+    else if (event.key === 'End') show(slides.length-1);
+    else show(index + (event.key === 'ArrowRight' ? 1 : -1));
+    if (indicators.contains(event.target)) dots[index].focus({preventScroll:true});
+  });
+  track.addEventListener('touchstart', event => {
+    touch = event.touches.length === 1 ? event.touches[0] : null;
+    schedule();
+  }, {passive:true});
+  track.addEventListener('touchend', event => {
+    if (!touch) return;
+    const dx = event.changedTouches[0].clientX - touch.clientX;
+    const dy = event.changedTouches[0].clientY - touch.clientY;
+    touch = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) show(index + (dx < 0 ? 1 : -1));
+    else schedule();
+  });
+  track.addEventListener('touchcancel', () => { touch = null; schedule(); });
+  for (const type of ['mouseenter','mouseleave','focusin','focusout']) {
+    section.addEventListener(type, () => requestAnimationFrame(schedule));
+  }
+  document.addEventListener('visibilitychange', schedule);
+  motionPreference.addEventListener('change', schedule);
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    schedule();
+  }).observe(track);
+  show(0);
 }
 // Animated stat counters
 {
   const statNums = Array.from(document.querySelectorAll('.stat-num[data-target]'));
-  if (statNums.length && !prefersReducedMotion) {
+  if (statNums.length && canAnimate()) {
     const counterObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
@@ -242,21 +252,6 @@ function initReviews() {
 }
 
 // =====================================================
-// STICKY BOOK BUTTON
-// =====================================================
-{
-  const stickyBtn = document.getElementById('sticky-book');
-  const heroEl = document.querySelector('.hero');
-  if (stickyBtn && heroEl) {
-    const obs = new IntersectionObserver(
-      ([entry]) => stickyBtn.classList.toggle('visible', !entry.isIntersecting),
-      { threshold: 0 }
-    );
-    obs.observe(heroEl);
-  }
-}
-
-// =====================================================
 // HIDE HERO-SCROLL WHEN PAST HERO
 // =====================================================
 {
@@ -270,55 +265,7 @@ function initReviews() {
     scrollBtn.addEventListener('click', (e) => {
       e.preventDefault();
       const target = document.querySelector('#about');
-      if (target) target.scrollIntoView({ behavior: prefersReducedMotion ? 'instant' : 'smooth' });
+      if (target) target.scrollIntoView({ behavior: canAnimate() ? 'smooth' : 'instant' });
     });
-  }
-}
-
-// =====================================================
-// TYPED / ROTATING TEXT
-// =====================================================
-{
-  const typedEl = document.getElementById('typed-word');
-  const typedMobileEl = document.getElementById('typed-word-mobile');
-  const typedElements = [typedEl, typedMobileEl].filter(Boolean);
-  const setTypedText = (text) => {
-    typedElements.forEach((element) => {
-      element.textContent = text;
-    });
-  };
-
-  if (typedElements.length) {
-    setTypedText((pavaEnglish?'freedom':'свобода'));
-  }
-
-  if (typedElements.length && !prefersReducedMotion) {
-    const words = pavaEnglish ? ['freedom','magic','emotion','story'] : ['\u0441\u0432\u043e\u0431\u043e\u0434\u0430', '\u043c\u0430\u0433\u0456\u044f', '\u0435\u043c\u043e\u0446\u0456\u044f', '\u0456\u0441\u0442\u043e\u0440\u0456\u044f'];
-    let wordIndex = 0;
-    let charIndex = words[wordIndex].length;
-    let isDeleting = false;
-
-    const tick = () => {
-      const current = words[wordIndex];
-      let delay = isDeleting ? 55 : 95;
-
-      if (!isDeleting && charIndex < current.length) {
-        setTypedText(current.slice(0, charIndex + 1));
-        charIndex++;
-      } else if (!isDeleting) {
-        delay = 1800;
-        isDeleting = true;
-      } else if (charIndex > 0) {
-        setTypedText(current.slice(0, charIndex - 1));
-        charIndex--;
-      } else {
-        isDeleting = false;
-        wordIndex = (wordIndex + 1) % words.length;
-        delay = 320;
-      }
-      setTimeout(tick, delay);
-    };
-
-    setTimeout(tick, 1800);
   }
 }

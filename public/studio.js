@@ -1,51 +1,131 @@
-const film=document.querySelector('.hero-film');
-const pauseFilm=document.querySelector('.film-toggle');
-const lightEffects=navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'')||navigator.deviceMemory<=2;
-document.documentElement.classList.toggle('light-effects',lightEffects);
-let paused=prefersReducedMotion||lightEffects;
-pauseFilm.hidden=!!paused;
-pauseFilm.onclick=()=>{
-  paused=!paused;
-  film.parentElement.classList.toggle('paused',paused);
-  setIcon(pauseFilm,paused?'play':'pause');
-  pauseFilm.setAttribute('aria-label',paused?(pavaEnglish?'Resume background photos':'Продовжити зміну фото'):(pavaEnglish?'Pause background photos':'Призупинити зміну фото'));
-};
-if(!paused){
-  const frames=['','4463','1184','1305'];
-  const alternate=film.cloneNode(false);
+(() => {
+  const hero = document.querySelector('.hero');
+  const film = hero.querySelector('.hero-film');
+  const pause = hero.querySelector('.film-toggle');
+  const word = hero.querySelector('#typed-word');
+  const words = pavaEnglish ? ['freedom','magic','emotion','story'] : ['свобода','магія','емоція','історія'];
+  const sequences = {
+    dark: ['', '4463', '1184', '1305'],
+    light: ['', '4037', '4029', '0884']
+  };
+  const mobile = matchMedia('(max-width:760px)');
+  const alternate = film.cloneNode(false);
   film.after(alternate);
-  const mobile=matchMedia('(max-width:760px)');
-  const source=name=>(mobile.matches?'/photo/960/':'/images/main/')+name;
-  mobile.addEventListener('change',()=>{
-    const image=document.querySelector('.hero-film.show-frame img');
-    if(image)image.src=source(image.src.split('/').pop());
-  });
-  let visible=film;
-  let frame=0;
-  async function advance(){
-    if(!paused&&!document.hidden&&scrollY<innerHeight){
-      frame=(frame+1)%frames.length;
-      const image=new Image();
-      if(frame){
-        image.fetchPriority='low';
-        image.alt='';
-        const name='IMG_'+frames[frame]+'.webp';
-        image.src=source(name);
-        try{await image.decode();}catch{setTimeout(advance,1000);return;}
+  const glow = document.createElement('span');
+  glow.className = 'film-glow';
+  hero.querySelector('.grain').append(glow);
+
+  let visible = null, frame = 0, wordIndex = 0;
+  let photoTimer, wordTimer, revision = 0;
+  let inView = false, paused = false;
+
+  function rotateWord() {
+    wordIndex = (wordIndex + 1) % words.length;
+    word.textContent = words[wordIndex];
+    word.animate([
+      {opacity:0, translate:'0 .22em'},
+      {opacity:1, translate:'none', offset:.14},
+      {opacity:1, translate:'none', offset:.92},
+      {opacity:0, translate:'0 -.13em'}
+    ], {duration:3500,easing:'linear'});
+  }
+
+  // Fade a complete new print over the previous one. Fading both away together
+  // would briefly expose the cover portrait in the middle of every transition.
+  function crossfade(image, id) {
+    const previous = visible;
+    visible = image ? (previous === film ? alternate : film) : null;
+    if (previous) previous.style.zIndex = '0';
+    if (visible) {
+      visible.dataset.portrait = id;
+      visible.replaceChildren(image);
+      visible.style.zIndex = '1';
+      visible.classList.add('show-frame');
+    }
+    const timing = {duration:1800,easing:'ease-in-out'};
+    const fade = (visible || previous).animate({opacity: visible ? [0,1] : [1,0]}, timing);
+    fade.onfinish = () => {
+      if (previous && previous !== visible) {
+        previous.classList.remove('show-frame');
+        previous.replaceChildren();
       }
-      if(!paused&&!document.hidden&&scrollY<innerHeight){
-        visible.classList.remove('show-frame');
-        if(frame){
-          visible=visible===film?alternate:film;
-          visible.replaceChildren(image);
-          visible.classList.add('show-frame');
-        }
+    };
+    glow.animate({opacity:[0,1,0]}, timing);
+  }
+
+  async function advance() {
+    const current = revision;
+    const frames = sequences[document.documentElement.dataset.theme] || sequences.dark;
+    frame = (frame + 1) % frames.length;
+    const id = frames[frame];
+    let image = null;
+    if (id) {
+      image = new Image();
+      image.fetchPriority = 'low';
+      image.alt = '';
+      image.src = (mobile.matches ? '/photo/960/' : '/images/main/') + 'IMG_' + id + '.webp';
+      try { await image.decode(); }
+      catch {
+        if (current === revision) photoTimer = setTimeout(advance, 2000);
+        return;
       }
     }
-    setTimeout(advance,8500);
+    if (current !== revision) return;
+    if (image || visible) crossfade(image, id);
+    photoTimer = setTimeout(advance, 8500);
   }
-  setTimeout(advance,8500);
-}
+
+  function syncMotion() {
+    revision++;
+    clearTimeout(photoTimer);
+    clearInterval(wordTimer);
+    word.getAnimations().forEach(animation => animation.cancel());
+    const active = canAnimate() && !paused && inView && !document.hidden;
+    hero.classList.toggle('paused', !active);
+    pause.hidden = !canAnimate();
+    if (active) {
+      photoTimer = setTimeout(advance, 8500);
+      wordTimer = setInterval(rotateWord, 3500);
+    }
+  }
+
+  function restart() {
+    frame = 0;
+    visible = null;
+    for (const layer of [film,alternate]) {
+      layer.getAnimations().forEach(animation => animation.cancel());
+      layer.classList.remove('show-frame');
+      layer.replaceChildren();
+    }
+    glow.getAnimations().forEach(animation => animation.cancel());
+    syncMotion();
+  }
+
+  word.textContent = words[0];
+  pause.hidden = !canAnimate();
+  pause.onclick = () => {
+    paused = !paused;
+    for (const el of [film, alternate, glow]) {
+      for (const animation of el.getAnimations()) {
+        if (paused) animation.pause();
+        else animation.play();
+      }
+    }
+    setIcon(pause, paused ? 'play' : 'pause');
+    pause.setAttribute('aria-label', paused
+      ? (pavaEnglish ? 'Resume photos and text' : 'Відновити зміну фото й тексту')
+      : (pavaEnglish ? 'Pause photos and text' : 'Призупинити зміну фото й тексту'));
+    syncMotion();
+  };
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    syncMotion();
+  }).observe(hero);
+  document.addEventListener('visibilitychange',syncMotion);
+  new MutationObserver(restart).observe(document.documentElement,{attributeFilter:['data-theme']});
+  motionPreference.addEventListener('change',restart);
+  mobile.addEventListener('change',restart);
+})();
 if(window.self===window.top)fetch('/api/view',{method:'POST'}).catch(()=>{});
 async function loadStudio(){
   const response=await fetch('/api/studio',{signal:AbortSignal.timeout(8000)});
@@ -71,7 +151,7 @@ async function loadStudio(){
     const media=document.createElement(item.kind==='tour'?'video':'img');
     if(item.kind==='gallery'){
       media.sizes=galleryHost.querySelector('source[sizes]')?.sizes||'auto, 100vw';
-      media.srcset=(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'')?[320]:[320,640,960])
+      media.srcset=(lightEffects?[320]:[320,640,960])
         .map(w=>'/photo/'+w+'/'+item.file+' '+w+'w').join(',');
     }
     media.src='/media/'+item.file;

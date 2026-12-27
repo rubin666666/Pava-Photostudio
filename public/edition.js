@@ -39,8 +39,8 @@
     }
     nav.classList.toggle('compact',y>70);
     topButton.hidden=y<innerHeight;
-    hero.style.setProperty('--shift',motion.matches?'0px':fraction*48+'px');
-    hero.style.setProperty('--dim',motion.matches?0:fraction*.68);
+    hero.style.setProperty('--shift',reduced()?'0px':fraction*48+'px');
+    hero.style.setProperty('--dim',reduced()?0:fraction*.68);
   }
   function schedule(){
     if(!pending)requestAnimationFrame(paint);
@@ -55,7 +55,9 @@
   };
   const frame=document.querySelector('.split-frame');
   const control=document.querySelector('.compare-controls');
-  const photos=Array.from(document.querySelectorAll('.bg-item img'),img=>img.src);
+  const compareSize=lightEffects?320:matchMedia('(max-width:600px)').matches?640:960;
+  const photos=Array.from(document.querySelectorAll('.bg-item img'),img=>
+    '/photo/'+compareSize+'/'+img.src.split('/').pop());
   const labels=[...document.querySelectorAll('.bg-item h3')];
   const pickers=[0,1].map(i=>{
     const select=document.createElement('select');
@@ -75,7 +77,15 @@
   }
   pickers.forEach(p=>p.onchange=setFrames);
   setFrames();
-  frame.querySelector('input').oninput=e=>frame.style.setProperty('--split',e.target.value+'%');
+  const divider=frame.querySelector('input');
+  divider.oninput=()=>{
+    const left=Number(divider.value);
+    frame.style.setProperty('--split',left+'%');
+    divider.setAttribute('aria-valuetext',pavaEnglish
+      ? 'Left '+left+'%, right '+(100-left)+'%'
+      : 'Ліворуч '+left+'%, праворуч '+(100-left)+'%');
+  };
+  divider.oninput();
 
   const plans=document.querySelectorAll('.price-item');
   const examples={'30':'4103','60':'4463','90':'5978','120':'1305'};

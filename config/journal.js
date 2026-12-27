@@ -60,8 +60,12 @@ function journal(app,base){
       <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
       <meta name="twitter:card" content="summary_large_image">
       <link rel="alternate" hreflang="uk" href="${base+route}"><link rel="alternate" hreflang="en" href="${base}/en${route}">
-      <meta name="theme-color" content="#101113"><script src="/theme.js"></script>
-      <link rel="manifest" href="/site.webmanifest"><link rel="stylesheet" href="/styles.css?v=75">
+      <link rel="alternate" hreflang="x-default" href="${base+route}">
+      <meta name="theme-color" content="#111214"><script src="/theme.js"></script>
+      <link rel="manifest" href="/site.webmanifest">
+      <link rel="stylesheet" href="/fonts/manrope/index.css">
+      <link rel="stylesheet" href="/fonts/cormorant-garamond/index.css">
+      <link rel="stylesheet" href="/legacy.css?v=5"><link rel="stylesheet" href="/styles.css?v=76">
       <link rel="stylesheet" href="/journal.css"><link rel="stylesheet" href="/theme.css"><script src="/experience.js" defer></script>
     </head><body class="journal-page">
       <nav class="journal-nav"><a href="${home}"><img src="/images/logo-white.png" alt="PAVA"></a>
@@ -79,7 +83,8 @@ function journal(app,base){
   });
   app.get('/sitemap.xml',(_,res)=>{
     if(!base)return res.sendStatus(404);
-    res.type('xml').send('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(p=>'<url><loc>'+base+p+'</loc></url>').join('')+'</urlset>');
+    const pages=[...paths,'/rules','/en/rules'];
+    res.type('xml').send('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+pages.map(p=>'<url><loc>'+base+p+'</loc></url>').join('')+'</urlset>');
   });
 }
 module.exports=journal;

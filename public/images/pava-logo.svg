@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 644" fill="#fff" role="img" aria-label="PAVA Photostudio">
+  <style>
+    @media (prefers-color-scheme: light) {
+      svg { fill: #302b27; }
+      g[stroke] { stroke: #302b27; }
+      circle { fill-opacity: .42; }
+    }
+  </style>
+  <circle cx="409" cy="126" r="114.5" fill="#781b28" fill-opacity=".8"/>
+  <g fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M397 52c-20 0-27 22-6 29 23 8 48 15 59 21 19 10 3 39 21 55m-7-10c-28 0-39-3-45-16-8-18-36-16-38 9-3 33 40 93 40 137 0 58-47 101-107 101-55 0-98-36-102-95 42-39 101-54 149-41 14 78-64 120-118 59-93 37-170 180-165 249 1 20 43 21 75 12"/>
+    <path d="M321 378v37m7-38c14 3 22 17 31 37"/>
+  </g>
+  <path d="M208 370c-3 29-39 55-46 157 19 1 36 0 51-3v-113c39-2 77-5 77 37 0 32-24 39-58 39v42c0 11-37 14-71 14v19h-17c0-81 24-153 64-192Zm24 57v43c23 1 39-1 39-22 0-20-17-22-39-21Z"/>
+  <path id="a" fill-rule="evenodd" d="M268 530l46-118h19l47 118h-20l-10-27h-51l-11 27Zm37-44h38l-19-50Z"/>
+  <path d="M350 412h19l38 89 31-89h19l-42 118h-15Z"/>
+  <use href="#a" x="172"/>
+  <g transform="translate(175 585)" fill-rule="evenodd">
+    <path d="M0 0h12c14 0 14 19 0 19H6v10H0Zm6 5v9h6c6 0 6-9 0-9Z"/>
+    <path d="M35 0h6v11.5h13V0h6v29h-6V17H41v12h-6Z"/>
+    <path id="o" d="M88.5-.5c19 0 19 30 0 30s-19-30 0-30Zm0 5c-11 0-11 20 0 20s11-20 0-20Z"/>
+    <path id="t" d="M113 0h24v5h-9v24h-6V5h-9Z"/>
+    <use href="#o" x="73"/>
+    <path d="M189 20h6c1 7 14 6 12 0-1-4-18-2-18-12 0-11 22-12 23 0h-6c0-6-13-5-11 0 1 4 18 2 18 12 0 13-24 13-24 0Z"/>
+    <use href="#t" x="110"/>
+    <path d="M260 0h6v18c0 9 13 9 13 0V0h6v18c0 16-25 16-25 0Zm40 0h11c18 0 18 29 0 29h-11Zm6 5v19h5c10 0 10-19 0-19Zm34-5h6v29h-6Z"/>
+    <use href="#o" x="286"/>
+  </g>
+</svg>

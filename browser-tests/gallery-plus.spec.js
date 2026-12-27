@@ -1,0 +1,62 @@
+const {test,expect}=require('@playwright/test');
+
+test.use({reducedMotion:'reduce'});
+
+test('active filters can be removed one by one without reopening the panel',async({page})=>{
+  await page.goto('/#gallery');
+  const filters=page.locator('[data-panel=filters]');
+  const active=page.locator('.gallery-active-filters');
+  const tiles=page.locator('#studio-gallery .tile:visible');
+  await filters.click();
+  await page.locator('#filter-controls [data-color=red]').click();
+  await page.getByRole('button',{name:'Парні',exact:true}).click();
+  await page.keyboard.press('Escape');
+  await expect(active.locator('button')).toHaveCount(2);
+  await page.reload();
+  await active.getByRole('button',{name:'Зняти фільтр: Червоний'}).press('Enter');
+  const pairs=active.getByRole('button',{name:'Зняти фільтр: Парні'});
+  await expect(pairs).toBeFocused();
+  await expect(tiles.first()).toBeVisible();
+  await expect(page.locator('#studio-gallery .tile:visible:not([data-genre=pair])')).toHaveCount(0);
+  await pairs.press('Enter');
+  await expect(filters).toBeFocused();
+  await expect(active).toBeHidden();
+  await expect(tiles).toHaveCount(6);
+});
+
+test('compare saved frames side by side, pin either side and leave filtering untouched',async({page})=>{
+  await page.goto('/en#gallery');
+  const hearts=page.locator('#studio-gallery .tile-heart:visible');
+  const launch=page.locator('[data-panel=compare-saved]');
+  const dialog=page.getByRole('dialog',{name:'Compare favourites'});
+  await hearts.first().click();
+  await expect(launch).toBeHidden();
+  await hearts.nth(1).click();
+  await launch.press('Enter');
+  const photos=dialog.locator('img');
+  await expect(photos).toHaveCount(2);
+  await expect(dialog.locator('figcaption')).toHaveCount(0);
+  await expect.poll(()=>photos.evaluateAll(images=>images.every(img=>img.naturalWidth&&img.alt))).toBe(true);
+  const [left,right]=await photos.evaluateAll(images=>images.map(img=>img.getBoundingClientRect()));
+  expect(left.right).toBeLessThanOrEqual(right.left);
+  expect(left.top).toBe(right.top);
+  await page.keyboard.press('Escape');
+  await expect(launch).toBeFocused();
+  await hearts.nth(2).click();
+  await page.getByRole('button',{name:'♡ Favourites'}).click();
+  await page.reload();
+  await launch.click();
+  const src=()=>photos.evaluateAll(images=>images.map(img=>img.src));
+  const [first,second]=await src();
+  await dialog.getByRole('button',{name:'Left: Next photo'}).press('Enter');
+  const [third,pinned]=await src();
+  expect(pinned).toBe(second);
+  expect([first,second]).not.toContain(third);
+  await dialog.getByRole('button',{name:'Right: Previous photo'}).click();
+  expect(await src()).toEqual([third,first]);
+  await dialog.getByRole('button',{name:'Close',exact:true}).click();
+  await expect(hearts).toHaveCount(3);
+  await hearts.first().click();
+  await hearts.first().click();
+  await expect(launch).toBeHidden();
+});

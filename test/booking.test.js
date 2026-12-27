@@ -181,6 +181,39 @@ test('public journal, responsive photos and install assets',async()=>{
   assert.equal((await request('/photo/999/IMG_4103.webp')).response.status,404);
 });
 
+test('both languages use the same rules on the homepage and standalone page',async()=>{
+  const plain=html=>html.split('class="rules-modal-content">')[1].split('</ul>').slice(0,4)
+    .join(' ').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+  for (const prefix of ['','/en']) {
+    const home=(await request(prefix||'/')).body;
+    const rules=(await request(prefix+'/rules')).body;
+    assert.equal(plain(home),plain(rules));
+    assert.match(plain(rules),/149/);
+    assert.equal((rules.match(/<h2>/g)||[]).length,5);
+    assert.ok(rules.includes('href="'+prefix+'/#booking"')||rules.includes('href="'+prefix+'#booking"'));
+    const missing=await request(prefix+'/not-found');
+    assert.equal(missing.response.status,404);
+    const offline=(await request(prefix+'/offline.html')).body;
+    for(const html of [rules,missing.body,offline]){
+      assert.ok(html.includes('lang="'+(prefix?'en':'uk')+'"'));
+      if(prefix)assert.doesNotMatch(html.replace(/<[^>]*>/g,''),/[а-яіїє]/i);
+    }
+  }
+});
+
+test('gallery viewer files cover the entire collection and slow connections use the small opener',async()=>{
+  const page=(await request('/',{headers:{ECT:'2g'}})).body;
+  assert.match(page,/data-hero data-saving/);
+  const photos=new Set([...page.matchAll(/<source srcset="\/photo\/320\/(IMG_[\d-]+)\.webp">/g)].map(m=>m[1]));
+  assert.equal(photos.size,36);
+  for(const id of photos){
+    for(const ext of ['avif','webp']){
+      const {width,height}=await require('sharp')(path.join(__dirname,'../public/images/viewer',id+'.'+ext)).metadata();
+      assert.ok(width>0&&height>0,id);
+    }
+  }
+});
+
 test('all session lengths respect closing time; cancellation releases the slot',async()=>{
   const date=future(15);
   for(const [duration,last] of [[30,'20:30'],[60,'20:00'],[90,'19:30'],[120,'19:00']]){
@@ -196,6 +229,32 @@ test('all session lengths respect closing time; cancellation releases the slot',
     headers:{authorization:'Bearer '+adminToken,'content-type':'application/json'},body:JSON.stringify({status:'cancelled'})});
   assert.equal(cancelled.response.status,200);
   assert.ok((await slots()).includes('19:00'));
+});
+
+test('every indexed page has a title, localized metadata and symmetric language links',async()=>{
+  const sitemap=(await request('/sitemap.xml')).body;
+  const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+  assert.ok(urls.includes(baseUrl+'/en/rules'));
+  const titles=new Set();
+  for(const url of urls){
+    const path=new URL(url).pathname;
+    const en=path==='/en'||path.startsWith('/en/');
+    const ukPath=en?path.slice(3)||'/':path;
+    const {body,response}=await request(path);
+    assert.equal(response.status,200,path);
+    const head=body.split('</head>')[0];
+    const title=head.match(/<title>([^<]+)<\/title>/)?.[1];
+    assert.ok(title&&!titles.has(title),path+' title');
+    titles.add(title);
+    assert.ok(head.includes('rel="canonical" href="'+url+'"'),path);
+    assert.ok(head.includes('property="og:url" content="'+url+'"'),path);
+    assert.match(head,/name="description" content="[^"]+"/,path);
+    if(en)assert.doesNotMatch(head.match(/name="description" content="([^"]+)"/)[1],/[а-яіїє]/i,path);
+    for(const [lang,route] of Object.entries({uk:ukPath,en:'/en'+(ukPath==='/'?'':ukPath),'x-default':ukPath})){
+      assert.ok(urls.includes(baseUrl+route),route);
+      assert.ok(head.includes('hreflang="'+lang+'" href="'+baseUrl+route+'"'),path+' '+lang);
+    }
+  }
 });
 
 test('canonical URLs, sitemap discovery and share images',async()=>{

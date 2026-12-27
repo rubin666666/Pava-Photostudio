@@ -2,6 +2,10 @@
   const root = document.documentElement;
   const key = 'pava-public-theme';
   const english = root.lang === 'en';
+  const connection = navigator.connection;
+  const saveData = document.currentScript?.hasAttribute('data-saving')
+    || connection?.saveData || /2g/.test(connection?.effectiveType || '') || navigator.deviceMemory <= 2;
+  root.classList.toggle('light-effects',saveData);
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'theme-switch';
@@ -15,11 +19,20 @@
       : (light ? 'Увімкнути темну тему' : 'Увімкнути світлу тему');
     button.title = label;
     button.setAttribute('aria-label', label);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#eee6da' : '#151412');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f1ebe1' : '#111214');
   }
   let light = false;
   try { light = localStorage.getItem(key) === 'light'; } catch {}
   apply(light);
+  if (document.currentScript?.hasAttribute('data-hero')) {
+    const photo = document.createElement('link');
+    const size = saveData || matchMedia('(max-width:760px)').matches ? 'mobile' : 'wide';
+    photo.rel = 'preload';
+    photo.as = 'image';
+    photo.fetchPriority = 'high';
+    photo.href = `/images/main/hero-${light ? 'light-' : ''}${size}.webp`;
+    document.head.append(photo);
+  }
   button.onclick = () => {
     const next=root.dataset.theme !== 'light';
     const change=()=>{

@@ -62,9 +62,7 @@ button:not(:disabled):hover {border-color:var(--rose)}
 #reservation,.visit {display:grid;gap:1rem}
 .visit {width:min(650px,94%);margin:7rem auto 1rem}
 .visit a {color:var(--rose)}
-.sticky-book {visibility:hidden}
 @media(max-width:900px){
-  body:not(.no-scroll):not(:has(.nav-open)) .sticky-book.visible {visibility:visible;bottom:calc(.9rem + env(safe-area-inset-bottom));right:1rem}
   .footer-bottom {padding-bottom:5rem}
 }
 @media(max-width:640px){

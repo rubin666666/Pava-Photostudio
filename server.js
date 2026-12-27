@@ -90,8 +90,22 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '20kb' }));
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
 const base = /^https?:\/\/[a-z0-9.:-]+$/i.test(PUBLIC_URL) ? PUBLIC_URL : '';
-const homepage = fs.readFileSync(path.join(__dirname,'public/index.html'),'utf8').replaceAll('__BASE__',base);
-const englishHomepage=require('./config/english')(homepage,base);
+const translate = require('./config/english');
+const rules = fs.readFileSync(path.join(__dirname,'config/rules.html'),'utf8');
+const template = file => fs.readFileSync(path.join(__dirname,'public',file),'utf8').replaceAll('__BASE__',base);
+const homepage = template('index.html').replace('<!-- studio rules -->',rules);
+const englishHomepage = translate(homepage,base);
+const englishOffline = translate(template('offline.html'),base);
+app.get('/en/offline.html',(_,res)=>res.type('html').send(englishOffline));
+const rulesPage = template('rules.html').replace('<!-- studio rules -->',rules.replaceAll('h3>', 'h2>'));
+const englishRules = translate(rulesPage,base)
+  .replace('rel="canonical" href="'+base+'/rules"', 'rel="canonical" href="'+base+'/en/rules"')
+  .replace('property="og:url" content="'+base+'/rules"', 'property="og:url" content="'+base+'/en/rules"')
+  .replace('href="/en/rules" lang="en">EN', 'href="/rules" lang="uk">UA')
+  .replace('href="/"', 'href="/en"').replaceAll('href="/#', 'href="/en#');
+app.get(['/rules','/rules.html','/en/rules'],(req,res)=>{
+  res.type('html').send(req.path.startsWith('/en/')?englishRules:rulesPage);
+});
 require('./config/journal')(app,base);
 app.get('/robots.txt',(_,res)=>{
   res.type('text/plain').send('User-agent: *\nAllow: /\n'+(base?'Sitemap: '+base+'/sitemap.xml\n':''));
@@ -99,9 +113,10 @@ app.get('/robots.txt',(_,res)=>{
 app.get(['/','/index.html','/en'],(req,res)=>{
   if(req.path==='/en/')return res.redirect(301,'/en'+req.url.slice(4));
   const english=req.path==='/en';
-  const template=english?englishHomepage:homepage;
+  const content=english?englishHomepage:homepage;
   const canonical=base+(english?'/en':'/');
   const saving=req.get('Save-Data')==='on'||/2g/.test(req.get('ECT')||'');
+  const template=saving?content.replace(' data-hero>', ' data-hero data-saving>'):content;
   const photo=req.query.photo;
   const page=typeof photo==='string' && /^(IMG_[0-9-]+|[a-f0-9-]{36})\.webp$/.test(photo)
     ? template.replace('og:url" content="'+canonical+'"','og:url" content="'+canonical+'?photo='+photo+'"')
@@ -110,7 +125,7 @@ app.get(['/','/index.html','/en'],(req,res)=>{
   res.vary('Save-Data').vary('ECT').type('html').send(page.replace(
     /<source srcset="images\/gallery\/(IMG_[\d-]+\.webp)" type="image\/webp" \/>/g,
     (_,file)=>saving ? `<source srcset="/photo/320/${file}">`
-      : `<source sizes="(max-width:900px) 49vw, min(33vw, 385px)" srcset="/photo/320/${file} 320w, /photo/640/${file} 640w, /photo/960/${file} 960w, /images/gallery/${file} 1200w">`
+      : `<source sizes="auto, (max-width:900px) 49vw, (min-width:2100px) 500px, min(33vw, 385px)" srcset="/photo/320/${file} 320w, /photo/640/${file} 640w, /photo/960/${file} 960w, /images/gallery/${file} 1200w">`
   ).replace(/<img src="images\/gallery\/(IMG_[\d-]+\.webp)" alt="" loading="lazy"/g,
     (_,file)=>'<img src="images/gallery/'+file+'" alt="" loading="lazy" sizes="auto, (max-width:760px) 45vw, 290px" srcset="'+
       (saving?[320]:[320,640,960]).map(w=>'/photo/'+w+'/'+file+' '+w+'w').join(', ')+'"'
@@ -118,7 +133,7 @@ app.get(['/','/index.html','/en'],(req,res)=>{
 });
 app.use(express.static(path.join(__dirname, 'public'),{
   setHeaders(res,file){
-    if(/\.(?:webp|jpg|png|woff2)$/i.test(file))res.set('Cache-Control','public, max-age=86400, stale-while-revalidate=604800');
+    if(/\.(?:webp|avif|jpg|png|svg|woff2)$/i.test(file))res.set('Cache-Control','public, max-age=86400, stale-while-revalidate=604800');
   }
 }));
 
@@ -487,9 +502,10 @@ app.get('/health', async (_, res) => {
 
 app.get('/admin', (_, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
-app.get('/rules', (_, res) => res.sendFile(path.join(__dirname, 'public', 'rules.html')));
 app.use('/api', (_, res) => res.status(404).json({ error: 'API endpoint не знайдено.' }));
-app.use((_, res) => res.status(404).sendFile(path.join(__dirname, 'public', '404.html')));
+const notFound = template('404.html');
+const englishNotFound = translate(notFound,base).replace('href="/"','href="/en"');
+app.use((req,res)=>res.status(404).type('html').send(req.path.startsWith('/en/')?englishNotFound:notFound));
 
 if (dbPath !== ':memory:' && process.env.NODE_ENV !== 'test') {
   const backup = async () => {

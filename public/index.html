@@ -10,27 +10,30 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PAVA Photostudio" />
     <meta property="og:locale" content="uk_UA" />
-    <meta name="theme-color" content="#151412" />
-    <link rel="preload" href="/images/main/hero-mobile.webp" media="(max-width:760px)" as="image" fetchpriority="high" />
-    <link rel="preload" href="/images/main/hero-wide.webp" media="(width > 760px)" as="image" fetchpriority="high" />
+    <meta name="theme-color" content="#111214" />
     <link rel="icon" type="image/png" href="images/logo.png?v=2" />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/manrope/files/manrope-cyrillic-wght-normal.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="/fonts/cormorant-garamond/files/cormorant-garamond-cyrillic-wght-normal.woff2" crossorigin>
     <link rel="stylesheet" href="/fonts/manrope/index.css">
     <link rel="stylesheet" href="/fonts/cormorant-garamond/index.css">
-    <script src="/theme.js"></script>
-    <link rel="stylesheet" href="styles.css?v=75" />
+    <script src="/theme.js" data-hero></script>
+    <link rel="stylesheet" href="/legacy.css?v=5">
+    <link rel="stylesheet" href="styles.css?v=76" />
     <link rel="stylesheet" href="/studio.css" />
     <link rel="stylesheet" href="/edition.css" />
     <link rel="stylesheet" href="/atelier.css" />
     <link rel="stylesheet" href="/minimal.css">
     <link rel="stylesheet" href="/journal.css" />
     <link rel="stylesheet" href="/theme.css" />
+    <link rel="stylesheet" href="/hero.css">
+    <link rel="stylesheet" href="/gallery-enhancements.css">
+    <link rel="stylesheet" href="/details.css">
     <link rel="manifest" href="/site.webmanifest">
     <link rel="apple-touch-icon" href="/icon/192.png">
     <link rel="alternate" hreflang="uk" href="__BASE__/">
     <link rel="alternate" hreflang="en" href="__BASE__/en">
     <script src="/experience.js" defer></script>
+    <link rel="alternate" hreflang="x-default" href="__BASE__/">
     <link rel="canonical" href="__BASE__/" />
     <meta property="og:url" content="__BASE__/" />
     <meta property="og:image" content="__BASE__/preview.jpg" />
@@ -87,7 +90,7 @@
           <a href="#gallery">Галерея</a>
           <a href="#services">Студія</a>
           <a href="#footer-contacts">Контакти</a>
-          <button type="button" data-panel="more">Ще ⌄</button>
+          <button type="button" data-panel="more">Ще</button>
           <a href="#booking" data-open-booking>Забронювати</a>
         </div>
       </div>
@@ -96,10 +99,10 @@
     <header class="hero" id="top">
       <div class="hero-film" aria-hidden="true"></div>
       <div class="grain" aria-hidden="true"></div>
-      <button class="film-toggle" type="button" aria-label="Призупинити зміну фото">Ⅱ</button>
+      <button class="film-toggle" type="button" aria-label="Призупинити зміну фото й тексту">Ⅱ</button>
       <div class="container">
         <div class="hero-brand hero-anim" style="--d:0" aria-label="Pava Photostudio">
-          <img src="images/pava-logo-hero.webp" alt="Pava Photostudio" class="hero-logo" width="1400" height="1410" fetchpriority="high" />
+          <img src="/images/pava-logo.svg" alt="Pava Photostudio" class="hero-logo" width="640" height="644" fetchpriority="high" />
           <svg class="brand-trace" viewBox="0 0 320 322" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
             <path pathLength="1" d="M198 26C187 26 183 39 196 42L222 51Q231 54 231 63L232 72Q216 73 212 65C207 55 194 59 194 70C194 85 212 111 211 130C209 195 115 197 106 139Q140 111 179 121C192 166 144 180 122 150C68 176 31 271 41 280Q56 287 79 282Q80 218 102 186"/>
           </svg>
@@ -131,10 +134,12 @@
           <ul class="essentials"><li>Студія тільки для тебе</li><li>Чотири кольори фону</li><li>Усі фото протягом доби</li></ul>
           <div class="links"><button type="button" data-panel="experience">Як це працює</button><button type="button" data-panel="story">Читати більше</button><button type="button" data-panel="quiz">Підібрати зйомку</button></div>
         </div>
-        <picture class="intro-photo">
-          <source srcset="images/main/IMG_3964.webp" type="image/webp" />
-          <img src="images/main/IMG_3964.webp" alt="Інтер'єр фотостудії Pava в Дніпрі" loading="lazy" />
-        </picture>
+        <figure class="intro-photo">
+          <span><img src="/images/background/IMG_4208.webp" width="900" height="1183"
+            alt="Знімальна зона PAVA з білим фоном і софтбоксом" loading="lazy" decoding="async"></span>
+          <span><img src="/images/background/IMG_4209.webp" width="900" height="1370"
+            alt="Вид від камери на штативі в бік фотофону" loading="lazy" decoding="async"></span>
+        </figure>
       </section>
 
       <section class="info-card" id="pricing">
@@ -592,7 +597,7 @@
       <div class="sheet-body">
         <div class="extra-links">
           <button type="button" data-panel="gift">Подарунковий сертифікат</button>
-          <a href="#" data-open-rules>Правила</a>
+          <a href="/rules" data-open-rules>Правила</a>
           <button type="button" data-panel="faq">Часті запитання</button>
           <a href="/ideas">Ідеї для зйомки</a>
           <button type="button" data-panel="poses">Ідеї позування</button>
@@ -727,7 +732,7 @@
         </div>
         <button class="envelope" type="button" aria-expanded="false">
           <span class="gift-paper"><small>PAVA / PHOTOSTUDIO</small><strong id="gift-who">Для тебе</strong><span id="gift-duration">60 хв</span><small>ЗРАЗОК СЕРТИФІКАТА</small></span>
-          <span class="gift-front"><img loading="lazy" src="images/logo-white.png" alt=""><span>Відкрити конверт</span></span>
+          <span class="gift-front"><img loading="lazy" src="/images/pava-logo.svg" alt=""><span>Відкрити конверт</span></span>
         </button>
       </section>
       </div>
@@ -808,24 +813,24 @@
         <h2>Часті запитання</h2>
         <div class="faq-list">
           <details>
-            <summary>Чи можна до вас з домашніми улюбленцями?</summary>
-            <p class="section-text">Так, до нас можна з домашніми улюбленцями, але при бронюванні нас потрібно про це попередити.</p>
+            <summary>Чи можна прийти з улюбленцем?</summary>
+            <p class="section-text">Так. Попередь нас під час бронювання, що плануєш прийти з улюбленцем.</p>
           </details>
           <details>
-            <summary>До вас можна компанією?</summary>
-            <p class="section-text">Так, але якщо у вас компанія більше 4-х осіб — доплата +149 грн за особу та обов'язково нас про це потрібно попередити.</p>
+            <summary>Чи можна прийти компанією?</summary>
+            <p class="section-text">Так. Якщо вас більше ніж четверо, попередь нас заздалегідь. Доплата за кожну додаткову людину — 149 грн. Дітям до трьох років — безкоштовно.</p>
           </details>
           <details>
             <summary>Чи обробляєте ви фото?</summary>
-            <p class="section-text">Ні, ми не обробляємо ваші фото і навіть їх не дивимось. Ми за повну конфіденційність.</p>
+            <p class="section-text">Ні. Ми не переглядаємо й не редагуємо твої фото.</p>
           </details>
           <details>
-            <summary>Як ви працюєте під час вимкнення світла?</summary>
-            <p class="section-text">Ми працюємо стабільно, бо в нас є EcoFlow, якого нам вистачає приблизно на 3–3,5 години.</p>
+            <summary>Чи працює студія під час відключень електроенергії?</summary>
+            <p class="section-text">Так. Резервного живлення EcoFlow вистачає приблизно на 3–3,5 години.</p>
           </details>
           <details>
             <summary>У вас є подарунковий сертифікат?</summary>
-            <p class="section-text">Звичайно, це листівка з нашим логом на якій можна написати від кого та для кого сертифікат. Його можна отримати в нас в фотостудії в робочі дні або замовити в електронному варіанті.</p>
+            <p class="section-text">Так. На листівці PAVA можна вказати, хто дарує зйомку й кому. Забрати її можна в студії в робочі дні або замовити електронний сертифікат.</p>
           </details>
         </div>
       </section>
@@ -891,10 +896,10 @@
 
               <label>
                 Коментар
-                <textarea name="notes" rows="3" maxlength="500" placeholder="Побажання по залу або реквізиту"></textarea>
+                <textarea name="notes" rows="3" maxlength="500" placeholder="Побажання щодо залу або реквізиту"></textarea>
               </label>
 
-              <p class="booking-rules-notice">Переходячи до оплати, ви підтверджуєте, що ознайомилися з <a href="#" data-open-rules>правилами студії</a>.</p>
+              <p class="booking-rules-notice">Переходячи до оплати, ви підтверджуєте, що ознайомилися з <a href="/rules" data-open-rules>правилами студії</a>.</p>
               <button type="submit" id="booking-submit">Перейти до оплати</button>
               <p id="form-status" class="status" aria-live="polite"></p>
             </form>
@@ -906,7 +911,7 @@
             <p id="booking-summary-price" class="price-line">—</p>
             <ul class="booking-summary-list">
               <li>Показуємо лише доступні години</li>
-              <li>Слот не перетнеться з довшим сеансом</li>
+              <li>Інших зйомок у цей час не буде</li>
               <li>Запис підтверджується після оплати</li>
             </ul>
             <p class="section-text booking-setup-note" id="booking-setup-note" hidden>Оплату ще не підключено. Форма працює у режимі підготовки.</p>
@@ -921,83 +926,11 @@
         <h2 style="margin-bottom:1.4rem">Правила студії</h2>
 
         <div class="rules-modal-content">
-
-          <div class="rules-block">
-            <div class="rules-block-header">
-              <span class="rules-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              </span>
-              <h3>Бронювання</h3>
-            </div>
-            <ul class="rules-list">
-              <li><strong>Перед бронюванням обов'язково ознайомтесь із цими правилами.</strong></li>
-              <li>Запис здійснюється при <strong>100% передоплаті</strong>.</li>
-              <li>Обраний час резервується за вами на <strong>15 хвилин</strong> для оплати. Якщо оплата не надійде — слот знову стане доступним.</li>
-            </ul>
-          </div>
-
-          <div class="rules-block">
-            <div class="rules-block-header">
-              <span class="rules-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
-              </span>
-              <h3>Перенесення та скасування</h3>
-            </div>
-            <ul class="rules-list">
-              <li>Перенесення фотосесії можливе <strong>не пізніше ніж за 10 годин</strong> до запису.</li>
-              <li>Скасування можливе <strong>не менше ніж за 24 години</strong> до запису.</li>
-              <li>Скасування менш ніж за 24 години — повертаємо <strong>50% передоплати</strong>.</li>
-              <li>Якщо скасування через форс-мажор з нашого боку — повністю повертаємо передоплату.</li>
-            </ul>
-          </div>
-
-          <div class="rules-block">
-            <div class="rules-block-header">
-              <span class="rules-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h18"/><path d="M20 15c0 2.5-1.5 4-4.5 4H6a3 3 0 0 1-3-3v-1l2-6h13l2 6z"/></svg>
-              </span>
-              <h3>Взуття</h3>
-            </div>
-            <ul class="rules-list">
-              <li>При вході необхідно <strong>перевзутись у капці</strong> (наші або свої).</li>
-              <li>Взуття для зйомки повинно бути: <strong>чисте, сухе, заклеєне скотчем</strong> (заклеїти можна в студії).</li>
-              <li><strong>Заборонено</strong> фотографуватись у взутті, в якому ви прийшли з вулиці.</li>
-              <li>Влітку стежте за чистотою ніг — ноги мають бути чисті, сухі або в шкарпетках.</li>
-            </ul>
-          </div>
-
-          <div class="rules-block">
-            <div class="rules-block-header">
-              <span class="rules-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-              </span>
-              <h3>Фотофон</h3>
-            </div>
-            <p>Фон паперовий — легко забруднюється і складно очищується. Просимо стежити за чистотою взуття та заклеювати підошву.</p>
-            <p>Якщо плануєте принести <strong>живі квіти</strong> або ваша ідея може забруднити фон — будь ласка, попередьте нас про це заздалегідь.</p>
-          </div>
-
-          <div class="rules-block rules-warning">
-            <div class="rules-block-header">
-              <span class="rules-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-              </span>
-              <h3>Важливо</h3>
-            </div>
-            <ul class="rules-list">
-              <li><strong>Заборонено палити, їсти або пити на фоні.</strong> Якщо це частина вашої ідеї — попередьте нас.</li>
-              <li>Діти до <strong>14 років</strong> — лише з одним з батьків. Ми не несемо відповідальності за дітей.</li>
-              <li>Компанія <strong>більше 4 осіб</strong> — доплата <strong>+149 грн</strong> за кожну додаткову особу. Діти до 3 років — безкоштовно.</li>
-              <li>Якщо <strong>щось зламали, порвали фон або розбили скло</strong> — повне відшкодування.</li>
-              <li>Плануєте прийти з <strong>домашніми улюбленцями</strong> — попередьте нас заздалегідь.</li>
-            </ul>
-          </div>
-
+          <!-- studio rules -->
         </div>
       </div>
     </div>
 
-    <a href="#booking" data-open-booking id="sticky-book" class="sticky-book">Забронювати</a>
     <button id="to-top" type="button" aria-label="Повернутися нагору" hidden>↑</button>
     <script src="/feedback.js"></script>
     <nav class="dock" aria-label="Швидкі переходи">
@@ -1007,10 +940,10 @@
       <a href="#pricing">Прайс</a><a href="#booking" data-open-booking>Запис</a>
     </nav>
     <script src="app.js?v=4"></script>
-    <script src="schedule.js?v=2"></script>
-    <script src="gallery.js?v=13"></script>
-    <script src="interactions.js?v=8"></script>
-    <script src="studio.js?v=6"></script>
+    <script src="schedule.js?v=4"></script>
+    <script src="gallery.js?v=15"></script>
+    <script src="interactions.js?v=10"></script>
+    <script src="studio.js?v=8"></script>
     <script src="/edition.js"></script>
     <script src="/atelier.js"></script>
     <script src="/minimal.js"></script>

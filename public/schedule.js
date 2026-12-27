@@ -8,8 +8,16 @@ const contactFields=[...form.querySelectorAll(':scope > label')].slice(1);
 const calendar=document.createElement('div');
 calendar.className='calendar';
 calendar.innerHTML=`<div class="week-controls"><button type="button" aria-label="${pavaEnglish?'Previous week':'Попередній тиждень'}">‹</button><strong></strong><button type="button" aria-label="${pavaEnglish?'Next week':'Наступний тиждень'}">›</button></div>
-<div class="week"></div><p class="nearest" role="status"></p><div class="times"></div>`;
+<div class="week" role="group" aria-label="${pavaEnglish?'Choose a day':'Обери день'}"></div>
+<p class="nearest" role="status"></p>
+<div class="day-periods" role="group" aria-label="${pavaEnglish?'Time of day':'Частина дня'}"></div>
+<div class="times" role="group" aria-label="${pavaEnglish?'Available times in Kyiv':'Вільні години за київським часом'}"></div>`;
 const week=calendar.querySelector('.week'),times=calendar.querySelector('.times');
+const periods=calendar.querySelector('.day-periods');
+const periodLabels=pavaEnglish?['Morning','Afternoon','Evening']:['Ранок','День','Вечір'];
+const slotPeriod=slot=>slot<'12:00'?0:slot<'17:00'?1:2;
+const [previousWeek,weekHeading,nextWeek]=calendar.querySelector('.week-controls').children;
+const nearest=calendar.querySelector('.nearest');
 const inline=form.querySelector('.inline-fields');
 inline.before(calendar);
 inline.hidden=true;
@@ -21,7 +29,10 @@ const step=document.createElement('p');
 step.className='intro-kicker';
 form.before(step);
 const forward=makeButton((pavaEnglish?'Next: contact details →':'Далі: контакти →'),()=>setStep(true));
-const back=makeButton((pavaEnglish?'← Change time':'← Змінити час'),()=>setStep(false));
+const back=makeButton((pavaEnglish?'← Change time':'← Змінити час'),()=>{
+  setStep(false);
+  times.querySelector('[aria-pressed=true]')?.focus();
+});
 calendar.after(forward,back);
 const summarySlot=document.createElement('p');
 summaryPrice.after(summarySlot);
@@ -62,6 +73,51 @@ code.onchange=updateQuote;
 code.oninput=()=>{quoteId++;submitButton.disabled=true;if(!code.value)updateQuote();};
 const plus=(date,n)=>new Date(Date.parse(date)+86400000*n).toISOString().slice(0,10);
 const dayLabel=date=>new Date(date+'T12:00Z').toLocaleDateString(pavaEnglish?'en-GB':'uk-UA',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Kyiv'});
+const weekRange=new Intl.DateTimeFormat(pavaEnglish?'en-GB':'uk-UA',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Kyiv'});
+const weekday=new Intl.DateTimeFormat(pavaEnglish?'en-GB':'uk-UA',{weekday:'short',timeZone:'Europe/Kyiv'});
+previousWeek.onclick=()=>{firstDay=plus(firstDay,-7);refreshSchedule();};
+nextWeek.onclick=()=>{firstDay=plus(firstDay,7);refreshSchedule();};
+function clearTime(){
+  timeSelect.replaceChildren();
+  forward.disabled=true;
+  summarySlot.textContent='';
+}
+function showPeriod(index){
+  for(const button of periods.children)button.setAttribute('aria-pressed',String(button===periods.children[index]));
+  for(const hour of times.children)hour.classList.toggle('in-period',slotPeriod(hour.textContent)===index);
+}
+function showDay(day,button){
+  dateInput.value=day.date;
+  clearTime();
+  timeSelect.disabled=false;
+  for(const b of week.children)b.setAttribute('aria-pressed',String(b===button));
+  nearest.textContent=(day.date===dateInput.min?(pavaEnglish?'Today':'Сьогодні'):dayLabel(day.date))
+    +(pavaEnglish?' · Available times (Kyiv)':' · Вільний час (Київ)');
+  times.replaceChildren(...day.slots.map(slot=>{
+    const hour=makeButton(slot,()=>{
+      showPeriod(slotPeriod(slot));
+      timeSelect.replaceChildren(new Option(slot,slot,true,true));
+      for(const b of times.children)b.setAttribute('aria-pressed',String(b===hour));
+      forward.disabled=false;summarySlot.textContent=dayLabel(day.date)+' · '+slot+(pavaEnglish?' (Kyiv)':' (Київ)');
+    });
+    hour.setAttribute('aria-pressed','false');
+    return hour;
+  }));
+  const available=new Set(day.slots.map(slotPeriod));
+  periods.replaceChildren(...periodLabels.map((label,index)=>{
+    const filter=makeButton(label,()=>{
+      if(filter.getAttribute('aria-pressed')==='true')return;
+      // A time hidden by a new filter must not be submitted by mistake.
+      clearTime();
+      for(const hour of times.children)hour.setAttribute('aria-pressed','false');
+      showPeriod(index);
+    });
+    filter.disabled=!available.has(index);
+    return filter;
+  }));
+  periods.hidden=available.size<2;
+  showPeriod(slotPeriod(day.slots[0]));
+}
 async function fetchWeek(date,id){
   const response=await fetch('/api/booking/week?'+new URLSearchParams({date,package:id}));
   if(!response.ok)throw Error();
@@ -71,43 +127,37 @@ window.refreshSchedule=async()=>{
   const id=++requestId;
   const pkg=packageSelect.value;
   calendar.hidden=!pkg;
-  forward.disabled=true;
-  timeSelect.replaceChildren();dateInput.value='';summarySlot.textContent='';
+  clearTime();
+  dateInput.value='';
   if(!pkg)return;
   firstDay=firstDay>=dateInput.min?firstDay:dateInput.min;
   updateQuote();
-  week.replaceChildren();times.replaceChildren();
-  const nearest=calendar.querySelector('.nearest');
+  week.replaceChildren();periods.replaceChildren();times.replaceChildren();
+  previousWeek.disabled=nextWeek.disabled=true;
+  weekHeading.textContent='';
   nearest.textContent=(pavaEnglish?'Finding available times…':'Шукаємо вільні години…');
   try{
     const days=await fetchWeek(firstDay,pkg);
     if(id!==requestId)return;
     const first=days.find(day=>day.slots.length);
-    const controls=calendar.querySelector('.week-controls');
-    controls.children[1].textContent=dayLabel(firstDay)+' — '+dayLabel(days.at(-1).date);
-    controls.firstElementChild.disabled=firstDay===dateInput.min;
-    controls.lastElementChild.disabled=days.length<7||plus(firstDay,7)>plus(dateInput.min,365);
-    controls.firstElementChild.onclick=()=>{firstDay=plus(firstDay,-7);refreshSchedule();};
-    controls.lastElementChild.onclick=()=>{firstDay=plus(firstDay,7);refreshSchedule();};
-    nearest.textContent=first?(pavaEnglish?'Next available this week: ':'Найближчий час цього тижня: ')+dayLabel(first.date)+' · '+first.slots[0]:(pavaEnglish?'No times available. Try next week.':'Немає місць. Оберіть наступний тиждень.');
+    weekHeading.textContent=weekRange.formatRange(new Date(firstDay),new Date(days.at(-1).date));
+    previousWeek.disabled=firstDay===dateInput.min;
+    nextWeek.disabled=days.length<7||plus(firstDay,7)>plus(dateInput.min,365);
     days.forEach(day=>{
-      const btn=makeButton(dayLabel(day.date).slice(0,2)+'\n'+day.date.slice(-2),()=>{
-        dateInput.value=day.date;
-        timeSelect.replaceChildren();timeSelect.disabled=false;
-        forward.disabled=true;summarySlot.textContent='';
-        [...week.children].forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
-        times.replaceChildren(...day.slots.map(slot=>{
-          const hour=makeButton(slot,()=>{
-            timeSelect.replaceChildren(new Option(slot,slot,true,true));
-            [...times.children].forEach(b=>b.setAttribute('aria-pressed',String(b===hour)));
-            forward.disabled=false;summarySlot.textContent=dayLabel(day.date)+' · '+slot+(pavaEnglish?' (Kyiv)':' (Київ)');
-          });
-          return hour;
-        }));
+      const btn=makeButton(weekday.format(new Date(day.date)),()=>{
+        if(dateInput.value!==day.date)showDay(day,btn);
       });
-      btn.disabled=!day.slots.length;btn.setAttribute('aria-label',dayLabel(day.date));week.append(btn);
-      if(first===day)btn.click();
+      const number=document.createElement('strong');
+      number.textContent=day.date.slice(-2);
+      btn.append(number);
+      btn.disabled=!day.slots.length;
+      btn.setAttribute('aria-label',dayLabel(day.date)+(btn.disabled?(pavaEnglish?' · No availability':' · Немає місць'):''));
+      btn.setAttribute('aria-pressed','false');
+      if(day.date===dateInput.min)btn.setAttribute('aria-current','date');
+      week.append(btn);
     });
+    if(first)showDay(first,week.children[days.indexOf(first)]);
+    else nearest.textContent=pavaEnglish?'No times available. Choose another week.':'Немає місць. Обери інший тиждень.';
   }catch{if(id===requestId)nearest.replaceChildren(makeButton((pavaEnglish?'Try again':'Повторити завантаження'),refreshSchedule));}
 };
 function showReservation(result){
