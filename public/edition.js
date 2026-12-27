@@ -1,6 +1,9 @@
 (() => {
   const hero=document.querySelector('.hero');
   const nav=document.querySelector('.top-nav');
+  const wordmark=hero.querySelector('.hero-logo');
+  const home=nav.querySelector('.nav-brand');
+  const mark=home.querySelector('.nav-logo');
   const topButton=el('to-top');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const studioPhoto=document.querySelector('.intro-photo');
@@ -23,21 +26,45 @@
     resizedAt=performance.now();
     nav.classList.remove('receding');
     previousY=scrollY;
+    schedule();
   });
+  // The original print stays in the page flow. Its identical SVG in the home
+  // link travels from that rectangle to the header without moving the menu.
+  function placeBrand(y,height){
+    const source=y<height && wordmark.getBoundingClientRect();
+    const distance=source ? source.top+y+source.height*.45 : 0;
+    const moving=!reduced() && y>0 && y<distance;
+    if(moving){
+      const slot=home.getBoundingClientRect();
+      const remaining=1-y/distance;
+      const dx=(source.left+source.width/2-slot.left-slot.width/2)*remaining**1.5;
+      const dy=(source.top+y+source.height/2-slot.top-slot.height/2)*remaining;
+      const scale=1+(source.width/slot.width-1)*remaining**1.5;
+      mark.style.transform=`translate(${dx}px,${dy}px) scale(${scale})`;
+    }else if(mark.style.transform){
+      mark.style.removeProperty('transform');
+    }
+    nav.classList.toggle('carrying-logo',moving);
+    nav.classList.toggle('at-cover',!reduced() && y===0);
+    nav.classList.toggle('brand-lands',!reduced() && y>=distance);
+    return distance;
+  }
   function paint(){
     pending=false;
     const y=Math.max(scrollY,0);
-    if(y<120||Math.abs(y-previousY)>12){
-      nav.classList.toggle('receding',y>160&&y>previousY&&!motion.matches&&performance.now()-resizedAt>600);
+    const height=hero.offsetHeight;
+    const distance=placeBrand(y,height);
+    if(y<distance+100||Math.abs(y-previousY)>12){
+      nav.classList.toggle('receding',y>distance+100&&y>previousY&&!reduced()&&performance.now()-resizedAt>600);
       previousY=y;
     }
-    const fraction=Math.min(1,y/hero.offsetHeight);
+    const fraction=Math.min(1,y/height);
     const rect=studioPhoto.getBoundingClientRect();
     if(rect.top<innerHeight&&rect.bottom>0){
       const progress=(innerHeight-rect.top)/(innerHeight+rect.height);
       studioPhoto.style.setProperty('--float',reduced()?'0%':(progress-.5)*7+'%');
     }
-    nav.classList.toggle('compact',y>70);
+    nav.classList.toggle('compact',y>(reduced()?70:distance));
     topButton.hidden=y<innerHeight;
     hero.style.setProperty('--shift',reduced()?'0px':fraction*48+'px');
     hero.style.setProperty('--dim',reduced()?0:fraction*.68);
@@ -47,11 +74,13 @@
     pending=true;
   }
   addEventListener('scroll',schedule,{passive:true});
-  new ResizeObserver(schedule).observe(document.body);
+  const resize=new ResizeObserver(schedule);
+  for(const element of [document.body,hero,wordmark,home,nav])resize.observe(element);
+  paint();
   motion.addEventListener('change',schedule);
   topButton.onclick=()=>{
     scrollTo({top:0,behavior:motion.matches?'instant':'smooth'});
-    document.querySelector('.nav-brand').focus({preventScroll:true});
+    home.focus({preventScroll:true});
   };
   const frame=document.querySelector('.split-frame');
   const control=document.querySelector('.compare-controls');

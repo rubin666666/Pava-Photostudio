@@ -9,16 +9,40 @@
 }
 .hero::before {
   background-image: url('/images/main/hero-wide.webp');
-  background-position: 36% 26%;
-  width: min(100vw, 160svh, 2000px);
+  background-position: 36% 20%;
+  width: min(89vw, 146svh, 1880px);
   left: var(--portrait-center);
   translate: -64% var(--shift, 0px);
   transform: scaleX(-1);
   transform-origin: 50% 30%;
   mask-image: var(--fade-edges);
 }
-.hero .hero-film { background: var(--studio-wall); transition: none }
+.hero .hero-film {
+  position:absolute; inset:0; overflow:hidden; z-index:0; pointer-events:none;
+  opacity:0; background:var(--studio-wall)
+}
+.hero-film.show-frame { opacity:1 }
 .hero .hero-film:empty { visibility: hidden }
+.hero .film-controls:not([hidden]){
+  display:flex;align-items:center;position:absolute;bottom:max(1rem,env(safe-area-inset-bottom));
+  right:max(5vw,calc(50vw - 760px));z-index:3;
+}
+.hero .film-toggle {
+  width:44px;height:44px;padding:0;margin-left:10px;border-radius:50%;background:#16171ac9;
+  color:#fff;border:1px solid var(--border-strong)
+}
+.hero .film-step {
+  display:grid;place-items:center;width:36px;min-height:44px;background:none;color:var(--text);
+  border:0;border-radius:6px;box-shadow:none;padding:0
+}
+.film-step:after{
+  content:"";display:block;background:currentColor;width:100%;height:3px;border-radius:2px;
+  opacity:.45;scale:.55 1;transition:scale .4s,opacity .4s
+}
+.film-step:is(:hover,:focus-visible):after{opacity:.85;scale:.75 1}
+.film-step[aria-current=true]:after{opacity:1;scale:.9 1}
+.hero .film-controls button:focus-visible{outline-color:var(--text);outline-offset:0}
+.hero .hero-scroll {color:#dddcd9}
 .hero .film-glow {
   position: absolute;
   inset: 0;
@@ -38,7 +62,7 @@
   background: linear-gradient(0deg,#111214,transparent 14%),
     linear-gradient(90deg,#0c0d0fe0 0%,#0c0d0fb3 36%,#0c0d0f3d 76%,#0c0d0f14);
 }
-@media(max-width:900px) {
+@media(max-width:1080px) and (orientation:portrait) {
   [data-theme=dark] .hero::after {
     background: linear-gradient(0deg,#111214,#111214cc 24%,transparent 68%),
       linear-gradient(90deg,#0c0d0fc9 0%,#0c0d0f70 46%,#0c0d0f0f 85%);
@@ -49,24 +73,63 @@
 }
 .hero .hero-film img {
   position: absolute;
+  display: block;
+  object-fit: cover;
   width: var(--portrait-width);
   max-width: none;
-  height: 100%;
-  top: 0;
+  height: var(--portrait-height, 100%);
+  top: var(--portrait-top, 0);
   left: var(--portrait-center);
-  translate: calc(-1 * var(--subject, 50%)) 0;
+  translate: calc(-1 * var(--subject, 50%)) var(--shift,0px);
   object-position: var(--subject, 50%) var(--eyes, 25%);
-  mask-image: var(--fade-edges);
+  mask-image: var(--fade-edges), var(--vertical-fade,linear-gradient(#000,#000));
+  mask-composite: intersect;
 }
-.hero-film[data-portrait="4463"] { --subject: 55%; --eyes: 18% }
-.hero-film[data-portrait="1184"] { --subject: 65%; --eyes: 29%; --portrait-width: min(74vw,127svh,1320px) }
-.hero-film[data-portrait="1305"] { --eyes: 26% }
-.hero-film[data-portrait="4037"] { --subject: 53%; --eyes: 0% }
-.hero-film[data-portrait="4029"] { --subject: 43%; --eyes: 26% }
+.hero-film[data-portrait="4463"] { --subject:56%; --eyes:14%; --portrait-width:min(74vw,120svh,1520px) }
+.hero-film[data-portrait="1184"] { --subject:65%; --eyes:22%; --portrait-width:min(70vw,113svh,1320px) }
+.hero-film[data-portrait="1305"] { --subject:51%; --eyes:23%; --portrait-width:min(65vw,112svh,1440px) }
+.hero-film[data-portrait="4037"] { --subject:52%; --eyes:1%; --portrait-width:min(64vw,106svh,1370px) }
+.hero-film[data-portrait="4029"] {
+  --subject:36%; --eyes:25%; --portrait-width:min(54vw,93svh,1330px);
+  --portrait-center:calc(50% + min(18vw, 380px));
+}
 .hero-film[data-portrait="0884"] {
-  --subject: 39%; --eyes: 10%;
-  --portrait-width: min(74vw,127svh,1406px);
-  --portrait-center: calc(50% + min(25vw, 478px));
+  --subject:35%; --eyes:9%; --portrait-width:min(57vw,95svh,1370px);
+  --portrait-center:calc(50% + min(23vw, 425px));
+}
+/* Match the exposure to the part of each photograph behind the type, not
+   the brightness of the whole image. Fade this veil along with the portrait. */
+.hero .container::before {
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  left:-16rem;bottom:-7rem;width:calc(16rem + min(59vw,900px));height:calc(60% + 11rem);
+  background:radial-gradient(ellipse 68% 54% at 45% 53%,var(--studio-wall) 38%,transparent);
+  opacity:var(--veil,.3);transition:opacity 1.3s ease-in-out
+}
+.hero[data-frame="4463"] { --veil:.12 }
+.hero[data-frame="1184"] { --veil:.28 }
+.hero[data-frame="1305"] { --veil:.48 }
+[data-theme=light] .hero { --veil:.42 }
+.hero[data-frame="4037"] { --veil:.62 }
+.hero[data-frame="4029"] { --veil:.85 }
+.hero[data-frame="0884"] { --veil:.94 }
+@media (max-width:1080px) and (orientation:portrait) {
+  .hero .container::before {
+    width:calc(100% + 12rem);left:-6rem;height:66%;bottom:-2.5rem;
+    background:linear-gradient(transparent,var(--studio-wall) 31% 72%,transparent);
+  }
+  .hero[data-frame="1184"],.hero[data-frame="1305"] { --veil:.65 }
+  [data-theme=light] .hero[data-frame="cover"] { --veil:.68 }
+}
+@media (max-width:700px) {
+  .hero {padding-bottom:calc(4rem + env(safe-area-inset-bottom))}
+  .hero .film-controls:not([hidden]) {bottom:max(8px,env(safe-area-inset-bottom));right:16px}
+  .hero .hero-scroll {display:none}
+}
+@media (max-height:680px) and (max-width:600px) {
+  .hero {padding-top:4.5rem}
+  .hero .hero-brand {width:min(56vw,28svh)}
+  .hero .hero-actions {margin-top:.8rem}
+  .hero .hero-title {font-size:1.7rem}
 }
 
 /* Daylight uses a paper surround and ink lettering rather than a dark veil. */
@@ -94,7 +157,8 @@
   --border: #302b2744;
   --surface-2: #f7f0e6;
 }
-[data-theme=light] .top-nav:not(.compact,.nav-open) .nav-logo { background: #302b27; padding: 4px }
+[data-theme=light] .top-nav .nav-logo { background:none; padding:0; color-scheme:light }
+[data-theme=dark] .top-nav .nav-logo { color-scheme:dark }
 [data-theme=light] .hero .hero-logo { filter: none; color-scheme: light }
 [data-theme=dark] .hero .hero-logo { color-scheme: dark }
 [data-theme=light] .hero :is(.brand-trace,.hero-title,.subtitle,.hero-scroll) { color: var(--text) }
@@ -105,29 +169,32 @@
 [data-theme=light] .hero .hero-actions .cta-btn-ghost:hover { background: #f8f1e7 }
 [data-theme=light] .hero .film-toggle { background: #302b27d9 }
 
-@media (max-width: 900px) {
+@media (max-width: 1080px) and (orientation: portrait) {
   .hero {
-    --portrait-center: 74%;
-    --portrait-width: 122%;
+    --portrait-center: 76%;
+    --portrait-width: 100%;
     --fade-edges: linear-gradient(90deg,transparent,#000 11% 89%,transparent);
   }
-  .hero::before { width: 144% }
-  .hero-film[data-portrait] { --portrait-width: 122% }
-  .hero-film[data-portrait="0884"] { --portrait-center: 77% }
+  .hero::before { width: 123%;background-position:36% 23% }
+  [data-theme=light] .hero::before {width:102%;background-position:54% 20%}
+  .hero-film[data-portrait="4463"] { --portrait-width:118%; --eyes:10%; --portrait-center:75% }
+  .hero-film[data-portrait="1184"] { --portrait-width:100%; --eyes:20%; --portrait-center:74% }
+  .hero-film[data-portrait="1305"] { --portrait-width:100%; --eyes:24%; --portrait-center:73% }
+  .hero-film[data-portrait="4037"] { --portrait-width:97%; --eyes:0%; --portrait-center:75% }
+  .hero-film[data-portrait="4029"] {
+    --portrait-width:74%; --portrait-height:111vw; --portrait-top:5%; --portrait-center:59%;
+    --vertical-fade:linear-gradient(transparent,#000 12% 60%,transparent 93%);
+  }
+  .hero-film[data-portrait="0884"] { --portrait-width:95%; --portrait-center:71%; --eyes:15% }
   [data-theme=light] .hero::after {
-    background: linear-gradient(90deg,#f1ebe1 0%,#f1ebe1cc 28%,transparent 69%),
-      linear-gradient(0deg,#f1ebe1 12%,#f1ebe1ed 35%,transparent 64%);
+    background: linear-gradient(90deg,#f1ebe1 0%,#f1ebe1cc 28%,transparent 67%),
+      linear-gradient(0deg,#f1ebe1 8%,#f1ebe1ed 28%,transparent 60%);
   }
 }
 @media (min-width: 601px) and (max-width: 1080px) {
   .hero .container { width: 90% }
   .hero .hero-title { max-width: 47vw; font-size: clamp(1.8rem,3.8vw,2.35rem) }
   .hero .hero-brand { width: min(41vw, 42svh, 382px); margin-bottom: .35rem }
-}
-@media (min-width: 601px) and (max-width: 900px) {
-  .hero { --portrait-width: 105%; --portrait-center: 76% }
-  .hero::before { width: 123% }
-  .hero .hero-film[data-portrait] { --portrait-width: 105% }
 }
 @media (min-width: 601px) and (max-width: 1080px) and (max-height: 660px) {
   .hero { padding-block: 5rem 3rem }
@@ -136,15 +203,36 @@
   .hero .hero-actions { margin-top: 1rem }
 }
 @media (max-width: 600px) and (orientation: portrait) {
-  /* Keep both faces to the right of the wordmark on narrow phones. */
-  .hero .hero-film:is([data-portrait="0884"],[data-portrait="4037"]) img {
-    top: 5%;
-    mask-image: var(--fade-edges), linear-gradient(transparent, #000 7% 75%, transparent);
-    mask-composite: intersect;
+  [data-theme=light] .hero .hero-brand {width:min(56vw,28svh,258px)}
+  [data-theme=light] .hero .container::before {
+    height:72%;
+    background:linear-gradient(transparent,var(--studio-wall) 29% 70%,transparent);
   }
-  .hero .hero-film[data-portrait="0884"] img {
-    width: 102%;
-    height: min(88%, 151vw);
+  .hero::before { width:142%; background-position:36% 22% }
+  [data-theme=light] .hero::before { width:124%; background-position:54% 24% }
+  .hero-film[data-portrait="4463"] { --portrait-width:135%; --portrait-center:74%; --eyes:16% }
+  .hero-film[data-portrait="1184"] { --portrait-width:128%; --portrait-center:75%; --eyes:27% }
+  .hero-film[data-portrait="1305"] { --portrait-width:122%; --portrait-center:74%; --eyes:28% }
+  .hero-film[data-portrait="4037"] {
+    --portrait-top:5%; --portrait-width:123%; --portrait-center:76%;
+    --vertical-fade:linear-gradient(transparent,#000 7% 75%,transparent);
+  }
+  .hero-film[data-portrait="4029"] { --portrait-width:81%; --portrait-height:121vw; --portrait-center:60%; --portrait-top:8% }
+  .hero-film[data-portrait="0884"] {
+    --portrait-top:5%; --portrait-width:91%; --portrait-height:min(88%,136vw); --portrait-center:74%;
+    --vertical-fade:linear-gradient(transparent,#000 7% 64%,transparent);
+  }
+}
+@media (max-height:500px) and (orientation:landscape) and (min-width:641px) {
+  .hero {padding-block:4.6rem 1rem}
+  .hero .hero-brand {width:min(29svh,144px);margin-bottom:0}
+  .hero .hero-logo {margin-bottom:.4rem}
+  .hero .hero-actions {margin-top:.6rem}
+  .hero .film-controls:not([hidden]) {bottom:max(8px,env(safe-area-inset-bottom));right:3%}
+  .hero .film-step {width:30px}
+  [data-theme=light] .hero::after {
+    background:linear-gradient(90deg,#f1ebe1 15%,#f1ebe1ea 40%,transparent 66%),
+      linear-gradient(0deg,#f1ebe1 3%,transparent 24%);
   }
 }
 @media (max-width: 760px) {

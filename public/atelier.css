@@ -94,7 +94,6 @@
 #atelier .art-preview{box-shadow:0 14px 65px -24px color-mix(in srgb,var(--ambient) 55%,transparent);transition:box-shadow .8s}
 #atelier .intro-kicker{transition:color .8s;color:color-mix(in srgb,var(--ambient) 30%,white)}
 @media(prefers-reduced-motion:no-preference){
-  .hero .hero-film{inset:-8px}
   .dock.visible{animation:appear .32s ease-out}
   .dock a{transition:background .3s,color .3s}
 }

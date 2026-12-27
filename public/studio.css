@@ -1,9 +1,4 @@
 [hidden] { display:none !important }
-.hero-film { position:absolute; inset:0; opacity:0; overflow:hidden;transition:opacity 1.8s ease; background:#090809; }
-.hero-film img{display:block;width:100%;height:100%;object-fit:cover;object-position:60% 30%}
-.hero .hero-film {z-index:0; pointer-events:none}
-.hero-film.show-frame {opacity:1}
-.film-toggle {position:absolute; bottom:1rem; right:5%; z-index:3; border-radius:50%; width:44px; height:44px; background:#1b121788; border:1px solid var(--border-strong);color:white}
 @media(prefers-reduced-motion:no-preference){
   .main-page .reveal-on-scroll {transition:opacity .55s,transform .55s}
 }
@@ -52,7 +47,6 @@ button:not(:disabled):hover {border-color:var(--rose)}
 .calendar .week button {white-space:pre-line;font-size:.82rem;line-height:1.4;min-width:0}
 .viewer-tools button {width:auto}
 .viewer-tools #thumbs button {width:43px}
-.hero .film-toggle {padding:0}
 .bg-item button {width:auto}
 .hero .hero-actions {flex-wrap:wrap}
 @media(min-width:901px) {

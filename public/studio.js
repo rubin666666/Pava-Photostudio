@@ -2,6 +2,7 @@
   const hero = document.querySelector('.hero');
   const film = hero.querySelector('.hero-film');
   const pause = hero.querySelector('.film-toggle');
+  const controls = hero.querySelector('.film-controls');
   const word = hero.querySelector('#typed-word');
   const words = pavaEnglish ? ['freedom','magic','emotion','story'] : ['свобода','магія','емоція','історія'];
   const sequences = {
@@ -9,6 +10,15 @@
     light: ['', '4037', '4029', '0884']
   };
   const mobile = matchMedia('(max-width:760px)');
+  const sequence = () => sequences[document.documentElement.dataset.theme] || sequences.dark;
+  const steps = sequence().map((_, i, frames) => {
+    const button = makeButton('', () => selectFrame(i));
+    button.className = 'film-step';
+    button.setAttribute('aria-label', pavaEnglish
+      ? `Show photo ${i+1} of ${frames.length}` : `Показати фото ${i+1} з ${frames.length}`);
+    pause.before(button);
+    return button;
+  });
   const alternate = film.cloneNode(false);
   film.after(alternate);
   const glow = document.createElement('span');
@@ -18,6 +28,13 @@
   let visible = null, frame = 0, wordIndex = 0;
   let photoTimer, wordTimer, revision = 0;
   let inView = false, paused = false;
+  const playing = () => canAnimate() && !paused && inView && !document.hidden;
+
+  function markFrame(index) {
+    frame = index;
+    hero.dataset.frame = sequence()[frame] || 'cover';
+    steps.forEach((step, i) => step.setAttribute('aria-current',String(i === index)));
+  }
 
   function rotateWord() {
     wordIndex = (wordIndex + 1) % words.length;
@@ -32,8 +49,16 @@
 
   // Fade a complete new print over the previous one. Fading both away together
   // would briefly expose the cover portrait in the middle of every transition.
-  function crossfade(image, id) {
+  function crossfade(image, id, manual) {
     const previous = visible;
+    // A quick second choice must not leave a third portrait behind the new one.
+    for (const layer of [film,alternate,glow]) {
+      layer.getAnimations().forEach(animation => animation.cancel());
+      if (layer !== glow && layer !== previous) {
+        layer.classList.remove('show-frame');
+        layer.replaceChildren();
+      }
+    }
     visible = image ? (previous === film ? alternate : film) : null;
     if (previous) previous.style.zIndex = '0';
     if (visible) {
@@ -42,7 +67,7 @@
       visible.style.zIndex = '1';
       visible.classList.add('show-frame');
     }
-    const timing = {duration:1800,easing:'ease-in-out'};
+    const timing = {duration:manual ? 500 : 1800,easing:'ease-in-out'};
     const fade = (visible || previous).animate({opacity: visible ? [0,1] : [1,0]}, timing);
     fade.onfinish = () => {
       if (previous && previous !== visible) {
@@ -53,26 +78,35 @@
     glow.animate({opacity:[0,1,0]}, timing);
   }
 
-  async function advance() {
-    const current = revision;
-    const frames = sequences[document.documentElement.dataset.theme] || sequences.dark;
-    frame = (frame + 1) % frames.length;
-    const id = frames[frame];
+  function queueNext(index=frame, delay=8500) {
+    clearTimeout(photoTimer);
+    if (playing()) photoTimer = setTimeout(() => selectFrame((index + 1) % steps.length,false),delay);
+  }
+
+  async function selectFrame(index, manual=true) {
+    const current = ++revision;
+    clearTimeout(photoTimer);
+    if (index === frame) return queueNext();
+    const id = sequence()[index];
     let image = null;
     if (id) {
       image = new Image();
-      image.fetchPriority = 'low';
+      image.fetchPriority = manual ? 'auto' : 'low';
       image.alt = '';
       image.src = (mobile.matches ? '/photo/960/' : '/images/main/') + 'IMG_' + id + '.webp';
       try { await image.decode(); }
       catch {
-        if (current === revision) photoTimer = setTimeout(advance, 2000);
+        if (current === revision) {
+          if (manual) notifyUser(pavaEnglish?'Could not load this photo':'Не вдалося завантажити фото',true);
+          queueNext(index,manual?8500:2000);
+        }
         return;
       }
     }
     if (current !== revision) return;
-    if (image || visible) crossfade(image, id);
-    photoTimer = setTimeout(advance, 8500);
+    crossfade(image,id,manual);
+    markFrame(index);
+    queueNext();
   }
 
   function syncMotion() {
@@ -80,17 +114,17 @@
     clearTimeout(photoTimer);
     clearInterval(wordTimer);
     word.getAnimations().forEach(animation => animation.cancel());
-    const active = canAnimate() && !paused && inView && !document.hidden;
+    const active = playing();
     hero.classList.toggle('paused', !active);
-    pause.hidden = !canAnimate();
+    controls.hidden = !canAnimate();
     if (active) {
-      photoTimer = setTimeout(advance, 8500);
+      queueNext();
       wordTimer = setInterval(rotateWord, 3500);
     }
   }
 
   function restart() {
-    frame = 0;
+    markFrame(0);
     visible = null;
     for (const layer of [film,alternate]) {
       layer.getAnimations().forEach(animation => animation.cancel());
@@ -102,7 +136,8 @@
   }
 
   word.textContent = words[0];
-  pause.hidden = !canAnimate();
+  markFrame(0);
+  controls.hidden = !canAnimate();
   pause.onclick = () => {
     paused = !paused;
     for (const el of [film, alternate, glow]) {

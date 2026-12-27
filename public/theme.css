@@ -117,7 +117,7 @@
 }
 
 [data-theme=light] .top-nav:not(.nav-open){background:#f1ebe1f2}
-[data-theme=light] :is(.nav-logo,.footer-logo,.journal-nav img){background:#202124;border-radius:50%;padding:4px}
+[data-theme=light] :is(.footer-logo,.journal-nav img){background:#202124;border-radius:50%;padding:4px}
 [data-theme=light] #site-menu a:not([data-open-booking]){color:var(--text)}
 [data-theme=light] .nav-burger{background:var(--surface);border-color:var(--border-strong);box-shadow:none}
 [data-theme=light] .nav-burger span{background:var(--text)}

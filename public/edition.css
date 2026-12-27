@@ -5,6 +5,14 @@
 .nav-inner,.nav-logo{transition:min-height .35s,width .35s,height .35s}
 .compact:not(.nav-open) .nav-inner{min-height:64px}
 .compact .nav-logo{height:42px;width:42px}
+/* The home link keeps its space while its SVG travels. The static logo
+   remains in the document so its starting point survives resizing. */
+.top-nav.at-cover:not(.nav-open) .nav-brand:not(:focus-visible){opacity:0;pointer-events:none}
+.top-nav.carrying-logo .nav-logo{pointer-events:none}
+.top-nav.carrying-logo .nav-brand:not(:focus-visible){pointer-events:none}
+.top-nav:is(.carrying-logo,.brand-lands):not(.nav-open) + .hero .hero-brand{visibility:hidden}
+.top-nav.carrying-logo .nav-brand:focus-visible .nav-logo,
+.top-nav.nav-open .nav-logo{transform:none!important}
 .nav-links a:not(:last-child){position:relative;background:none}
 .nav-links a:not(:last-child):after{
   content:'';position:absolute;bottom:1px;left:calc(50% - 2.5px);width:5px;height:5px;
@@ -19,8 +27,7 @@
 @media(prefers-reduced-motion:no-preference){
   .nav-links a:not(:last-child):after{transition:opacity .25s,scale .25s}
 }
-.hero::before,.hero .hero-film{translate:0 var(--shift,0px)}
-.hero .grain{position:absolute;inset:0;pointer-events:none;z-index:1;background:rgba(17,11,13,var(--dim,0))}
+.hero .grain{position:absolute;inset:0;pointer-events:none;z-index:1;background:color-mix(in srgb,var(--studio-wall) calc(var(--dim,0)*100%),transparent)}
 .grain:before{content:'';position:absolute;inset:0;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 @media(prefers-reduced-motion:no-preference){
   .hero .hero-actions .cta-btn:hover:before{translate:120% 0}
@@ -165,7 +172,6 @@
   .chip-row button{padding:.4rem .7rem;font-size:.8rem}
   .admin-block,.admin-panel-heading{flex-wrap:wrap}
   .admin-block-form{grid-template-columns:minmax(0,1fr)}
-  .hero .film-toggle{bottom:4px}
 }
 @media(max-height:500px) and (orientation:landscape){
   .gallery-lightbox .save-photo{top:0;z-index:2}
