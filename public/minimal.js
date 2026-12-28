@@ -13,25 +13,66 @@
     button.setAttribute('aria-controls',sheet.id);
     button.onclick = () => present(sheet);
   }
-  function swipeDown(sheet,dismiss) {
-    let start;
-    sheet.addEventListener('touchstart',e=>{
-      start = sheet.scrollTop <= 0 && e.touches.length === 1 && !e.target.closest('input,select,textarea,.album-grid img') ? e.touches[0] : null;
-    },{passive:true});
-    sheet.addEventListener('touchend',e=>{
-      const t=e.changedTouches[0];
-      if(start && t.clientY-start.clientY>90 && Math.abs(t.clientX-start.clientX)<55) dismiss();
-      start=null;
-    });
+  // Only a downward gesture started at the top may take over native scrolling.
+  const reduceMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let drag;
+  function release(dismiss=false){
+    if(!drag)return;
+    const {sheet,offset}=drag;
+    drag=null;
+    sheet.removeEventListener('touchmove',pull);
+    sheet.style.removeProperty('--pull-y');
+    if(offset && !reduceMotion()){
+      sheet.animate([{transform:'translateY('+offset+'px)'},{transform:dismiss?'translateY(100dvh)':'none'}],
+        {duration:dismiss?200:185,easing:'cubic-bezier(.22,.72,.35,1)'});
+    }
+    if(dismiss){
+      if(sheet.tagName==='DIALOG')sheet.close();
+      else sheet.querySelector('.booking-modal-close').click();
+    }
   }
-  swipeDown(document.querySelector('.rules-modal-dialog'),()=>document.querySelector('#close-rules-modal').click());
+  function pull(e){
+    if(!drag || e.touches.length!==1 || !e.cancelable)return release();
+    const t=e.touches[0],dx=Math.abs(t.clientX-drag.x),dy=t.clientY-drag.y;
+    if(!drag.active){
+      if(dx<4 && Math.abs(dy)<4)return;
+      if(dy<=dx*1.2)return release();
+      drag.active=true;
+    }
+    e.preventDefault();
+    if(reduceMotion())return;
+    drag.offset=Math.max(0,dy)*.9;
+    drag.sheet.style.setProperty('--pull-y',drag.offset+'px');
+  }
+  document.addEventListener('touchstart',e=>{
+    release();
+    if(e.touches.length!==1 || window.visualViewport?.scale>1)return;
+    const sheet=e.target.closest('dialog.sheet[open],dialog.studio-dialog[open],.booking-modal.is-open .booking-modal-dialog');
+    if(!sheet || e.target.closest('input,select,textarea,button,a,video,[contenteditable],.album-grid img'))return;
+    const t=e.touches[0];
+    // A native dialog's backdrop also targets the dialog itself.
+    const box=sheet.getBoundingClientRect();
+    if(t.clientX<box.left||t.clientX>box.right||t.clientY<box.top||t.clientY>box.bottom)return;
+    if(!e.target.closest('.sheet>header')){
+      for(let el=e.target;el!==sheet.parentElement;el=el.parentElement){
+        if(el.scrollTop>0)return;
+      }
+    }
+    drag={sheet,x:t.clientX,y:t.clientY,threshold:Math.min(100,Math.max(48,box.height*.19))};
+    sheet.addEventListener('touchmove',pull,{passive:false});
+  },{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(!drag)return;
+    const t=e.changedTouches[0],dy=t.clientY-drag.y;
+    release(drag.active && dy>=drag.threshold && dy>Math.abs(t.clientX-drag.x)*1.2);
+  },{passive:true});
+  document.addEventListener('touchcancel',()=>release(),{passive:true});
   for (const sheet of sheets) {
     sheet.addEventListener('click',event => {
       const r = sheet.getBoundingClientRect();
       const outside=event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom;
       if(event.target.closest('[data-dismiss],a') || (outside && event.target===sheet))sheet.close();
     });
-    swipeDown(sheet,()=>sheet.close());
     sheet.onclose=()=>{
       sheet.querySelectorAll('video').forEach(video=>video.pause());
       if (location.hash && sheet.contains(document.getElementById(location.hash.slice(1))))
@@ -113,6 +154,7 @@
     initial=false;
   }
   function scheduleSync(){
+    if(drag && !drag.sheet.closest('dialog[open],.booking-modal.is-open'))release();
     clearTimeout(task);
     // Allow a sheet-to-sheet handoff or a menu anchor to finish first.
     task=setTimeout(syncLayers,0);

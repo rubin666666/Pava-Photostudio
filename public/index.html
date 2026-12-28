@@ -728,13 +728,26 @@
           <p class="section-text">Обери електронний сертифікат або листівку з особистим побажанням. Замовлення — у Telegram.</p>
         </div>
         <div class="gift-fields">
+          <fieldset class="gift-designs">
+            <legend>Дизайн</legend>
+            <label><input type="radio" name="gift-design" value="graphite">Графітовий</label>
+            <label><input type="radio" name="gift-design" value="cream" checked>Кремовий</label>
+            <label><input type="radio" name="gift-design" value="burgundy">Бордовий</label>
+          </fieldset>
           <label>Для кого<input id="gift-name" maxlength="40" placeholder="Ім’я отримувача"></label>
           <label>Тривалість<select id="gift-time"><option>30 хв</option><option selected>60 хв</option><option>90 хв</option><option>120 хв</option></select></label>
+          <label class="gift-message">Особисте побажання<small id="gift-counter">0 / 120</small>
+            <textarea id="gift-wish" rows="2" maxlength="120" placeholder="Напиши кілька теплих слів…"></textarea>
+          </label>
           <a class="cta-btn" id="gift-order" href="https://t.me/pavaphoto" target="_blank" rel="noopener">Замовити в Telegram ↗</a>
+          <button id="gift-download" type="button">
+            <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+            Завантажити зразок
+          </button>
         </div>
-        <button class="envelope" type="button" aria-expanded="false">
-          <span class="gift-paper"><small>PAVA / PHOTOSTUDIO</small><strong id="gift-who">Для тебе</strong><span id="gift-duration">60 хв</span><small>ЗРАЗОК СЕРТИФІКАТА</small></span>
-          <span class="gift-front"><img loading="lazy" src="/images/pava-logo.svg" alt=""><span>Відкрити конверт</span></span>
+        <button class="envelope" type="button" aria-expanded="true" aria-describedby="gift-preview">
+          <canvas class="gift-paper" id="gift-preview" width="1600" height="1040" role="img" aria-label="ЗРАЗОК СЕРТИФІКАТА"></canvas>
+          <span class="gift-front"><img loading="lazy" src="/images/pava-logo.svg" alt=""><span>Закрити конверт</span></span>
         </button>
       </section>
       </div>
@@ -948,6 +961,7 @@
     <script src="studio.js?v=8"></script>
     <script src="/edition.js"></script>
     <script src="/atelier.js"></script>
+    <script src="/gift.js"></script>
     <script src="/minimal.js"></script>
   </body>
 </html>

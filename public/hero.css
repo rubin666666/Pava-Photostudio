@@ -223,17 +223,43 @@
     --vertical-fade:linear-gradient(transparent,#000 7% 64%,transparent);
   }
 }
-@media (max-height:500px) and (orientation:landscape) and (min-width:641px) {
-  .hero {padding-block:4.6rem 1rem}
+@media (max-height:500px) and (orientation:landscape) {
+  .hero {padding-block:4.1rem max(.8rem,env(safe-area-inset-bottom));min-height:100svh}
+  .hero .container,.top-nav .nav-inner{
+    max-width:calc(100% - max(32px,env(safe-area-inset-left) + env(safe-area-inset-right) + 24px))
+  }
   .hero .hero-brand {width:min(29svh,144px);margin-bottom:0}
   .hero .hero-logo {margin-bottom:.4rem}
-  .hero .hero-actions {margin-top:.6rem}
-  .hero .film-controls:not([hidden]) {bottom:max(8px,env(safe-area-inset-bottom));right:3%}
+  .hero .hero-title{max-width:55vw;line-height:1.08}
+  .hero .hero-actions {margin-top:.6rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(26rem,100%)}
+  .hero .film-controls:not([hidden]) {bottom:max(8px,env(safe-area-inset-bottom));right:max(3%,env(safe-area-inset-right))}
   .hero .film-step {width:30px}
   [data-theme=light] .hero::after {
     background:linear-gradient(90deg,#f1ebe1 15%,#f1ebe1ea 40%,transparent 66%),
       linear-gradient(0deg,#f1ebe1 3%,transparent 24%);
   }
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:760px){
+  .hero .hero-brand{width:min(23svh,106px)}
+  .hero .hero-title{font-size:clamp(1.4rem,3.7vw,1.6rem);margin-bottom:.25rem}
+  .hero .subtitle{font-size:.94rem;line-height:1.35}
+  .hero .hero-actions{width:min(24rem,100%);gap:.55rem}
+  .hero .hero-actions .cta-btn{
+    min-inline-size:0;width:100%;min-height:46px;padding:.55rem .72rem;gap:.45rem;font-size:.81rem
+  }
+  .hero .hero-actions .cta-btn:after{width:1.35rem;height:1.35rem}
+  .hero .film-step{width:25px}
+  .hero .film-toggle{margin-left:4px}
+  .hero .film-controls:not([hidden]){right:max(.65rem,env(safe-area-inset-right))}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:615px){
+  .hero .hero-actions{width:min(21rem,100%)}
+  .hero .hero-actions .cta-btn{display:flex;justify-content:center;line-height:1.3}
+  .hero .hero-actions .cta-btn:after{display:none}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:539px){
+  .hero .film-controls:not([hidden]){top:5rem;bottom:auto;flex-direction:column;gap:.15rem}
+  .hero .film-step{min-height:24px}
 }
 @media (max-width: 760px) {
   .hero::before { background-image: url('/images/main/hero-mobile.webp') }

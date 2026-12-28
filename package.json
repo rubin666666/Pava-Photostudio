@@ -8,7 +8,8 @@
     "dev": "node server.js",
     "test": "node --test --test-concurrency=1",
     "test:browser": "playwright test",
-    "test:pages": "node scripts/audit-public.js"
+    "test:pages": "node scripts/audit-public.js",
+    "test:widths": "node scripts/audit-widths.js"
   },
   "repository": {
     "type": "git",

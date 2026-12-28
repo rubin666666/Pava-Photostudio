@@ -1,83 +1,131 @@
-/* The certificate is a physical preview: ivory stock and foil in either theme. */
+/* The card is the actual printable preview, with the envelope beneath it. */
 #gift-window #cta-mid{
-  overflow:visible;
-  background:none!important;
-  padding:.6rem!important;
-  gap:1.1rem 2rem;
+  overflow:visible;background:none!important;padding:0!important;
+  gap:1.1rem clamp(1rem,3vw,2.5rem);text-align:left;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.06fr)
 }
 #gift-window #cta-mid::before{display:none}
+#gift-window h2{margin-bottom:.6rem}
+#gift-window .section-text{margin:0;font-size:.94rem;line-height:1.55;color:var(--muted)}
+#gift-window .gift-fields{grid-template-columns:minmax(0,1.35fr) minmax(7rem,1fr);gap:.85rem}
+#gift-window :is(label,legend){margin:0;font:600 .88rem/1.4 var(--font-body);color:var(--text);padding:0}
+#gift-window .gift-fields :is(input:not([type=radio]),select,textarea){
+  margin-top:.35rem;display:block;width:100%;min-width:0;border-radius:12px;
+  font:500 1rem/1.4 var(--font-body);padding:.65rem .8rem;color-scheme:inherit;
+  background:var(--control);border:1px solid var(--control-border);color:var(--text)
+}
+#gift-window textarea{resize:vertical;min-height:4.5rem;max-height:10rem}
+#gift-window :is(.gift-designs,.gift-message,#gift-download){grid-column:1/-1;min-width:0}
+#gift-window .gift-designs{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;
+  margin:0;padding:0;border:0
+}
+#gift-window legend{margin-bottom:.4rem}
+#gift-window .gift-designs label{
+  display:flex;align-items:center;justify-content:center;gap:.4rem;
+  padding:.45rem .2rem;min-height:46px;border-radius:12px;
+  border:1px solid var(--border-strong);cursor:pointer;font-size:.8rem;position:relative
+}
+#gift-window .gift-designs label:has(:checked){background:var(--control);border-color:var(--text)}
+#gift-window .gift-designs label:has(:focus-visible){outline:2px solid var(--rose);outline-offset:2px}
+#gift-window .gift-designs input{
+  appearance:none;position:static;display:block;flex:none;cursor:pointer;
+  width:20px;height:20px;min-height:0;padding:0;margin:0;border-radius:50%;
+  border:1px solid #98908390;outline:none;box-shadow:none;
+  background:linear-gradient(145deg,#484951,#191b20);color:white
+}
+#gift-window .gift-designs [value=cream]{background:linear-gradient(145deg,#fff9ec,#e1c9a9);color:#42261d}
+#gift-window .gift-designs [value=burgundy]{background:linear-gradient(145deg,#a14255,#49101f)}
+#gift-window .gift-designs input:checked:after{
+  content:'';display:block;margin:4px auto;width:9px;height:5px;
+  border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg)
+}
+#gift-window .gift-message{display:block}
+#gift-counter{float:right;font:500 .78rem var(--font-body);color:var(--muted);font-variant-numeric:tabular-nums}
+#gift-window :is(#gift-download,#gift-order){
+  display:flex;align-items:center;justify-content:center;gap:.55rem;
+  min-height:46px;width:100%;min-width:0;padding:.7rem .8rem;
+  font:700 .92rem/1.25 var(--font-body);border-radius:99px;text-align:center
+}
+#gift-window #gift-download{background:transparent;border:1px solid var(--control-border);color:var(--text)}
+#gift-window #gift-download:hover{background:var(--control-hover)}
+#gift-download .line-icon{margin:0}
+#gift-window #gift-order{color:white}
 #gift-window .envelope{
   --grain:repeating-linear-gradient(112deg,#fff1 0,transparent .6px 2px);
-  container-type:inline-size;
-  color:#fff0d9;
-  text-align:center;
+  --fold:#652031;--edge:#47111e;--shade:#963e50;
+  container-type:inline-size;color:#fff0d9;text-align:center;
+  width:100%;max-width:430px;aspect-ratio:1.08;grid-column:2;grid-row:1/3;
+  background:none;box-shadow:none
 }
+#gift-window .envelope[data-design=graphite]{--fold:#363941;--edge:#14161c;--shade:#5a5d65}
+#gift-window .envelope[data-design=burgundy]{--fold:#4c1723;--edge:#270d17;--shade:#742437}
 #gift-window .envelope::before{
-  background:var(--grain),linear-gradient(140deg,#491a23,#39101a);
-  box-shadow:inset 0 1px #ffebc442,0 12px 26px -10px #16070980;
+  background:var(--grain),linear-gradient(140deg,var(--fold),var(--edge));
+  box-shadow:inset 0 1px #ffebc442,0 12px 26px -10px #16070980
 }
 #gift-window .envelope::after{
   clip-path:polygon(0 0,100% 0,100% 4%,50% 55%,0 4%);
-  background:var(--grain),linear-gradient(150deg,#873647,#631c2b 62%,#44141c);
-  box-shadow:inset 0 1px #ffe8bd4d;
+  background:var(--grain),linear-gradient(150deg,var(--shade),var(--fold) 62%,var(--edge))
 }
 #gift-window .gift-front{
-  clip-path:polygon(0 0,50% 50%,100% 0,100% 100%,0 100%);
-  background:var(--grain),conic-gradient(from 0turn at 50% 50%,#4e1520,#732636 25%,#541524 34%,#a25458 34.2%,#792b39 34.5%,#622331 65.5%,#a25458 65.8%,#481521 66%,#762939 75%,#591925);
-  box-shadow:inset 0 -2px 1px #31061373;
-  letter-spacing:.035em;
+  clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);
+  background:var(--grain),conic-gradient(from 0turn at 50% 52%,var(--edge),var(--fold) 25%,var(--edge) 34%,var(--shade) 34.2%,var(--fold) 35%,var(--fold) 65%,var(--shade) 65.8%,var(--edge) 66%,var(--fold) 75%,var(--edge));
+  box-shadow:inset 0 -2px 1px #31061373;letter-spacing:.035em
 }
-#gift-window .gift-front img{
-  width:14%;
-  color-scheme:dark;
-  filter:sepia(.75) drop-shadow(0 1px 1px #310c12);
-}
+#gift-window .gift-front img{width:15%;color-scheme:dark;filter:sepia(.75)}
 #gift-window .gift-front span{font-size:clamp(.72rem,3.6cqi,.9rem)}
 #gift-window .gift-paper{
-  inset:36% 6% 6%;
-  background:var(--grain),linear-gradient(120deg,#e7d1b2,#fff7e7 36%,#f6e9d5 54%,#fdf4df 66%,#e7ceaf);
-  color:#501829;
-  border:1px solid #ffefd0;
-  box-shadow:inset 0 -2px #88664642,0 5px 12px #26080e45;
-  border-radius:8px;
-  padding:6% 8% 9%;
-  gap:1.3cqi;
-  text-shadow:0 1px #fff;
+  display:block;position:absolute;inset:34% 5% auto;width:90%;height:auto;
+  padding:0;border-radius:6px;box-shadow:0 6px 18px #13090b45;
+  transition:translate .48s cubic-bezier(.26,.76,.32,1)
 }
-#gift-window .gift-paper::before{
-  content:'';
-  position:absolute;
-  inset:3cqi;
-  border:1px solid #b6925b;
-  border-radius:4px;
-  box-shadow:0 1px #fffbe8,inset 0 1px #fffbe8;
+#gift-window .envelope[aria-expanded=true] .gift-paper{translate:0 -53%;z-index:3}
+@media(max-width:760px) and (orientation:portrait),(max-width:559px){
+  #gift-window #cta-mid{grid-template-columns:minmax(0,1fr);gap:.8rem}
+  #gift-window .envelope{width:min(98%,335px,38svh);grid-column:1;grid-row:2;margin-top:.55rem}
+  #gift-window .envelope[aria-expanded=false]{margin-top:max(-23%,-75px,-9svh)}
+  #gift-window .section-text{font-size:.89rem}
+  #gift-window .gift-fields{gap:.7rem}
 }
-#gift-window .envelope[aria-expanded=true] .gift-paper{translate:0 -59%}
-#gift-window .gift-paper small{font-size:2.45cqi;line-height:1.3;color:#724c28}
-#gift-window .gift-paper small:first-child{
-  font:700 3cqi/1.3 var(--font-body);
-  letter-spacing:.2em;
-  text-shadow:0 -1px #543917,0 1px #fffbe8;
-  color:#78502a;
-}
-#gift-who{font-size:7.4cqi;line-height:1.1;max-width:100%;text-wrap:balance}
-#gift-who.long-name{font-size:4.85cqi}
-#gift-duration{font:700 3.45cqi var(--font-body);letter-spacing:.03em}
-@media(max-width:900px){
-  #gift-window #cta-mid{padding:0!important;gap:1rem}
-  #gift-window .envelope{width:min(100%,320px,40svh)}
-  /* Reserve room for the certificate only while the envelope is open. */
-  #gift-window .envelope[aria-expanded=false]{margin-top:max(-24%,-77px,-9.6svh)}
-  #gift-window h2{margin-bottom:.65rem}
-  #gift-window .section-text{margin-bottom:0}
-  #gift-window .gift-fields{gap:.65rem}
-  #gift-window label{margin:0}
-}
-@media(min-width:355px) and (max-width:640px){
-  #gift-window .gift-fields{grid-template-columns:minmax(0,1.25fr) minmax(7.25rem,1fr)}
+@media(max-width:420px),(min-width:560px) and (max-width:860px){
+  #gift-window .gift-designs label{flex-direction:column;gap:.2rem;font-size:.73rem;padding:.4rem 0}
 }
 @media(prefers-reduced-motion:no-preference){
   #gift-window .envelope{transition:margin-top .38s ease}
+}
+@media(orientation:landscape) and (max-height:500px){
+  html{scroll-padding-top:64px;scroll-padding-bottom:64px}
+  .top-nav .nav-inner{min-height:54px;padding-block:.25rem}
+  .top-nav.nav-open #site-menu{padding-block:.25rem;gap:.12rem .7rem}
+  .top-nav.nav-open #site-menu :is(a,button){min-height:44px;padding-block:.48rem;margin-block:0}
+  .main-page{--section-space:clamp(24px,6svh,32px)}
+  .dock.visible{bottom:max(5px,env(safe-area-inset-bottom))}
+  body:has(#studio-gallery) dialog.sheet,
+  #booking-modal .booking-modal-dialog,#rules-modal .rules-modal-dialog{max-height:96dvh}
+  .sheet>header{padding-block:.2rem}
+  .sheet .art-preview{height:68svh}
+  .sheet #atelier{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
+  .sheet .art-preview,#gift-window .envelope{
+    position:sticky;top:3.6rem;align-self:start;max-width:78svh;margin:1rem auto 0
+  }
+  #gift-window .gift-fields{gap:.65rem}
+  #gift-window .gift-designs label{font-size:.73rem}
+  #gift-window .envelope[aria-expanded=false]{margin-top:1rem}
+  .gallery-lightbox:not(.clean) .gallery-lightbox-dialog{
+    width:calc(100vw - 2 * max(12px,env(safe-area-inset-left),env(safe-area-inset-right)));
+    height:calc(100dvh - max(12px,env(safe-area-inset-bottom)))
+  }
+  .gallery-lightbox:not(.clean) .gallery-lightbox-count{
+    top:49px;left:0;z-index:2;min-height:28px;padding:.25rem .75rem;
+    border-radius:99px;font-size:.8rem;background:#141518cc
+  }
+  .gallery-lightbox:not(.clean) .gallery-lightbox-preview{max-height:100%}
+  .gallery-lightbox:not(.clean) .viewer-tools{bottom:0}
+}
+@media(orientation:landscape) and (max-height:500px) and (max-width:559px){
+  #gift-window .envelope,.sheet .art-preview{position:relative;top:auto}
+  .sheet #atelier{grid-template-columns:1fr}
 }
 
 /* Split view, lighting and the four-photo selector share a single dialog. */
@@ -294,6 +342,17 @@ body .notice.error:not(:empty)::before{content:'!' / '';background:var(--wine);c
 /* Let close() release focus and scroll immediately. A discrete transition
    keeps only the visual exit in the top layer on supporting browsers. */
 #booking-modal.is-open .booking-modal-dialog{animation:none}
+dialog:is(.sheet,.studio-dialog),.booking-modal-dialog{
+  transform:translateY(var(--pull-y,0px));
+}
+@media(pointer:coarse){
+  .sheet>header{touch-action:pan-x pinch-zoom}
+  .sheet>header::before,.booking-modal-dialog::before{
+    content:"";position:absolute;top:9px;left:calc(50% - 19px);
+    width:38px;height:4px;border-radius:99px;
+    background:var(--border-strong);pointer-events:none
+  }
+}
 @media(prefers-reduced-motion:no-preference){
   body .notice:not(:empty){animation:toast-in .24s ease-out}
   .booking-modal .booking-modal-dialog{transition:translate .24s cubic-bezier(.2,.75,.3,1)}
