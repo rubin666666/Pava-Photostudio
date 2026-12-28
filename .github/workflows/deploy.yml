@@ -36,12 +36,18 @@ jobs:
           npm run test:links -- --external
 
       - name: Setup Pages
+        id: pages
         uses: actions/configure-pages@v5
+
+      - name: Prepare static preview for the Pages base path
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: node scripts/pages-preview.js "$PAGES_URL"
 
       - name: Upload public/ as Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: public
+          path: pages-preview
 
       - name: Deploy to GitHub Pages
         id: deployment

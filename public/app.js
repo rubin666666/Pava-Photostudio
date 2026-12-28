@@ -73,6 +73,7 @@ function updatePackageSummary() {
 }
 
 async function loadBookingConfig() {
+  if (document.documentElement.hasAttribute('data-preview')) return;
   if (!packageSelect) return;
   try {
     const response = await fetch('api/booking/config');
@@ -137,6 +138,11 @@ function closeBookingModal() {
 }
 
 function openBookingModal() {
+  if (document.documentElement.hasAttribute('data-preview')) {
+    const duration = pendingPackageId ? ' на '+pendingPackageId+' хв' : '';
+    if (lastFocusedElement) location.assign('https://t.me/pavaphoto?text='+encodeURIComponent('Вітаю! Хочу забронювати зйомку у Дніпрі'+duration+'. Які є вільні години?'));
+    return;
+  }
   if (!bookingModal) return;
   lastFocusedElement ??= document.activeElement;
   if (window.refreshSchedule) {
@@ -155,7 +161,7 @@ if (bookingModal) {
     event.preventDefault();
     lastFocusedElement = opener;
     selectBookingPackage(opener.dataset.packageId);
-    if (window.location.hash === BOOKING_HASH) openBookingModal();
+    if (document.documentElement.hasAttribute('data-preview') || window.location.hash === BOOKING_HASH) openBookingModal();
     else window.location.hash = BOOKING_HASH;
   }));
   closeBookingModalButton?.addEventListener('click', closeBookingModal);

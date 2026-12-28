@@ -97,7 +97,7 @@
         const size = mobile.matches && id === '9680' ? '-mobile' : '';
         image.src = '/images/main/IMG_' + id + size + '.webp';
       } else {
-        image.src = (mobile.matches ? '/photo/960/' : '/images/main/') + 'IMG_' + id + '.webp';
+        image.src = (mobile.matches && !document.documentElement.hasAttribute('data-preview') ? '/photo/960/' : '/images/main/') + 'IMG_' + id + '.webp';
       }
       try { await image.decode(); }
       catch {
@@ -166,8 +166,9 @@
   motionPreference.addEventListener('change',restart);
   mobile.addEventListener('change',restart);
 })();
-if(window.self===window.top && navigator.doNotTrack!=='1')fetch('/api/view',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
+if(!document.documentElement.hasAttribute('data-preview') && window.self===window.top && navigator.doNotTrack!=='1')fetch('/api/view',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
 async function loadStudio(){
+  if(document.documentElement.hasAttribute('data-preview'))return;
   const response=await fetch('/api/studio',{signal:AbortSignal.timeout(8000)});
   const data=await response.json();
   if(data.announcement){

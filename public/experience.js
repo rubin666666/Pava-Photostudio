@@ -2,11 +2,12 @@
   const slow=document.documentElement.classList.contains('light-effects');
   const $=s=>document.querySelector(s);
   const home=!!$('#quiz-panel');
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  const previewOnly=document.documentElement.hasAttribute('data-preview');
+  if(!previewOnly && 'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
   // Send only fixed event names. Never collect paths, inputs or exception strings.
   const sent=new Set();
   function signal(name){
-    if(window.self!==window.top||sent.has(name)||navigator.doNotTrack==='1')return;
+    if(previewOnly||window.self!==window.top||sent.has(name)||navigator.doNotTrack==='1')return;
     sent.add(name);
     fetch('/api/public-event/'+name,{method:'POST',keepalive:true,referrerPolicy:'no-referrer',credentials:'omit'}).catch(()=>{});
   }
