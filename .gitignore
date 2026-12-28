@@ -2,5 +2,11 @@ node_modules/
 test-results/
 playwright-report/
 data/
+backups/
 .env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite*
 npm-debug.log*

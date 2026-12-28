@@ -4,6 +4,8 @@
   "description": "",
   "main": "server.js",
   "scripts": {
+    "backup": "node scripts/backup.js",
+    "restore": "node scripts/restore.js",
     "start": "node server.js",
     "dev": "node server.js",
     "test": "node --test --test-concurrency=1",
@@ -23,6 +25,10 @@
     "url": "https://github.com/rubin666666/Pava-Photostudio/issues"
   },
   "homepage": "https://github.com/rubin666666/Pava-Photostudio#readme",
+  "engines": { "node": ">=22" },
+  "overrides": {
+    "sqlite3": { "tar": "8.2.3" }
+  },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.1",
     "@fontsource-variable/manrope": "^5.3.2",

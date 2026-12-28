@@ -1,5 +1,4 @@
-/* Keep the subject aligned with the page column on cinema-width screens.
-   Each crop is measured on the original photo, before mirroring the opener. */
+/* Keep the face aligned with the page column even on cinema-width screens. */
 .hero {
   --portrait-center: calc(50% + min(24vw, 420px));
   --portrait-width: min(74vw, 127svh, 1520px);
@@ -8,12 +7,12 @@
   background: var(--studio-wall);
 }
 .hero::before {
-  background-image: url('/images/main/hero-wide.webp');
-  background-position: 36% 20%;
-  width: min(89vw, 146svh, 1880px);
-  left: var(--portrait-center);
-  translate: -64% var(--shift, 0px);
-  transform: scaleX(-1);
+  background-image: url('/images/main/hero-9679-wide.webp');
+  background-position: 48% 0%;
+  width: min(67vw, 104svh, 1600px);
+  left: calc(var(--portrait-center) + var(--cover-offset, 0px));
+  translate: -48% var(--shift, 0px);
+  transform: none;
   transform-origin: 50% 30%;
   mask-image: var(--fade-edges);
 }
@@ -85,9 +84,9 @@
   mask-image: var(--fade-edges), var(--vertical-fade,linear-gradient(#000,#000));
   mask-composite: intersect;
 }
-.hero-film[data-portrait="4463"] { --subject:56%; --eyes:14%; --portrait-width:min(74vw,120svh,1520px) }
-.hero-film[data-portrait="1184"] { --subject:65%; --eyes:22%; --portrait-width:min(70vw,113svh,1320px) }
-.hero-film[data-portrait="1305"] { --subject:51%; --eyes:23%; --portrait-width:min(65vw,112svh,1440px) }
+.hero-film[data-portrait="8421"] { --subject:52%; --eyes:28%; --portrait-width:min(65vw,109svh,1120px); --portrait-height:min(100%,1450px) }
+.hero-film[data-portrait="9680"] { --subject:41%; --eyes:12%; --portrait-width:min(69vw,116svh,1660px) }
+.hero-film[data-portrait="8423"] { --subject:50%; --eyes:0%; --portrait-width:min(63vw,100svh,1120px); --portrait-height:min(100%,1690px); --portrait-top:6%; --vertical-fade:linear-gradient(transparent,#000 6%) }
 .hero-film[data-portrait="4037"] { --subject:52%; --eyes:1%; --portrait-width:min(64vw,106svh,1370px) }
 .hero-film[data-portrait="4029"] {
   --subject:36%; --eyes:25%; --portrait-width:min(54vw,93svh,1330px);
@@ -105,9 +104,18 @@
   background:radial-gradient(ellipse 68% 54% at 45% 53%,var(--studio-wall) 38%,transparent);
   opacity:var(--veil,.3);transition:opacity 1.3s ease-in-out
 }
-.hero[data-frame="4463"] { --veil:.12 }
-.hero[data-frame="1184"] { --veil:.28 }
-.hero[data-frame="1305"] { --veil:.48 }
+@media(min-height:1400px) {
+  .hero-film:is([data-portrait="8421"],[data-portrait="8423"]){
+    --fade-edges:linear-gradient(90deg,transparent,#000 25% 75%,transparent);
+    --portrait-top:calc((100% - var(--portrait-height)) / 2);
+    --vertical-fade:linear-gradient(transparent,#000 15% 76%,transparent)
+  }
+}
+[data-theme=dark] .hero { --cover-offset:min(1.6vw,40px) }
+[data-theme=dark] .hero[data-frame="cover"] { --veil:.52 }
+.hero[data-frame="8421"] { --veil:.40 }
+.hero[data-frame="9680"] { --veil:.28 }
+.hero[data-frame="8423"] { --veil:.48 }
 [data-theme=light] .hero { --veil:.42 }
 .hero[data-frame="4037"] { --veil:.62 }
 .hero[data-frame="4029"] { --veil:.85 }
@@ -117,7 +125,7 @@
     width:calc(100% + 12rem);left:-6rem;height:66%;bottom:-2.5rem;
     background:linear-gradient(transparent,var(--studio-wall) 31% 72%,transparent);
   }
-  .hero[data-frame="1184"],.hero[data-frame="1305"] { --veil:.65 }
+  .hero[data-frame="9680"],.hero[data-frame="8423"] { --veil:.65 }
   [data-theme=light] .hero[data-frame="cover"] { --veil:.68 }
 }
 @media (max-width:700px) {
@@ -175,11 +183,17 @@
     --portrait-width: 100%;
     --fade-edges: linear-gradient(90deg,transparent,#000 11% 89%,transparent);
   }
-  .hero::before { width: 123%;background-position:36% 23% }
+  [data-theme=dark] .hero::before {
+    --cover-offset:4vw;
+    top:9%;
+    mask-image:var(--fade-edges),linear-gradient(transparent,#000 9%);
+    mask-composite:intersect;
+  }
+  .hero::before { width: 123%;background-position:48% 0% }
   [data-theme=light] .hero::before {width:102%;background-position:54% 20%}
-  .hero-film[data-portrait="4463"] { --portrait-width:118%; --eyes:10%; --portrait-center:75% }
-  .hero-film[data-portrait="1184"] { --portrait-width:100%; --eyes:20%; --portrait-center:74% }
-  .hero-film[data-portrait="1305"] { --portrait-width:100%; --eyes:24%; --portrait-center:73% }
+  .hero-film[data-portrait="8421"] { --portrait-width:118%; --eyes:28%; --portrait-center:75% }
+  .hero-film[data-portrait="9680"] { --portrait-width:100%; --eyes:20%; --portrait-center:74% }
+  .hero-film[data-portrait="8423"] { --portrait-width:100%; --eyes:0%; --portrait-center:73% }
   .hero-film[data-portrait="4037"] { --portrait-width:97%; --eyes:0%; --portrait-center:75% }
   .hero-film[data-portrait="4029"] {
     --portrait-width:74%; --portrait-height:111vw; --portrait-top:5%; --portrait-center:59%;
@@ -208,11 +222,11 @@
     height:72%;
     background:linear-gradient(transparent,var(--studio-wall) 29% 70%,transparent);
   }
-  .hero::before { width:142%; background-position:36% 22% }
+  .hero::before { width:132%; background-position:48% 0% }
   [data-theme=light] .hero::before { width:124%; background-position:54% 24% }
-  .hero-film[data-portrait="4463"] { --portrait-width:135%; --portrait-center:74%; --eyes:16% }
-  .hero-film[data-portrait="1184"] { --portrait-width:128%; --portrait-center:75%; --eyes:27% }
-  .hero-film[data-portrait="1305"] { --portrait-width:122%; --portrait-center:74%; --eyes:28% }
+  .hero-film[data-portrait="8421"] { --portrait-width:120%; --portrait-center:74%; --eyes:24% }
+  .hero-film[data-portrait="9680"] { --portrait-width:128%; --portrait-center:75%; --eyes:27% }
+  .hero-film[data-portrait="8423"] { --portrait-width:119%; --portrait-center:74%; --eyes:0%; --portrait-top:11% }
   .hero-film[data-portrait="4037"] {
     --portrait-top:5%; --portrait-width:123%; --portrait-center:76%;
     --vertical-fade:linear-gradient(transparent,#000 7% 75%,transparent);
@@ -261,10 +275,13 @@
   .hero .film-controls:not([hidden]){top:5rem;bottom:auto;flex-direction:column;gap:.15rem}
   .hero .film-step{min-height:24px}
 }
+@media (min-width:1601px), (min-width:761px) and (min-resolution:1.25dppx) {
+  [data-theme=dark]:not(.light-effects) .hero::before { background-image:url('/images/main/hero-9679-hd.webp') }
+}
 @media (max-width: 760px) {
-  .hero::before { background-image: url('/images/main/hero-mobile.webp') }
+  .hero::before { background-image: url('/images/main/hero-9679-mobile.webp') }
   [data-theme=light] .hero::before { background-image: url('/images/main/hero-light-mobile.webp') }
 }
-.light-effects .hero::before { background-image: url('/images/main/hero-mobile.webp'); animation:none }
+.light-effects .hero::before { background-image: url('/images/main/hero-9679-mobile.webp'); animation:none }
 .light-effects[data-theme=light] .hero::before { background-image: url('/images/main/hero-light-mobile.webp') }
 .light-effects .hero .grain::before { display:none }

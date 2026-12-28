@@ -1,4 +1,5 @@
 const { DateTime } = require('luxon');
+const { createHash } = require('node:crypto');
 const { PACKAGES, kyivNow, OPEN, CLOSE, STEP, WINDOW_DAYS } = require('./booking');
 
 const grid = Array.from({ length: (CLOSE - OPEN) / STEP }, (_, i) => {
@@ -29,11 +30,13 @@ module.exports = function manage({ app, dbGet, dbAll, dbRun, catalog, requireAdm
   async function schedule(first, last, now) {
     // Older databases may contain confirmed appointments. Only read occupied intervals.
     const legacy = await dbGet("SELECT 1 FROM sqlite_master WHERE type='table' AND name='booking_orders'");
-    const locks = await dbAll(`
+    const locksSql = `
       SELECT booking_date, start_minutes, end_minutes FROM blocked_slots WHERE booking_date BETWEEN ?1 AND ?2
       ${legacy ? `UNION ALL SELECT booking_date, start_minutes, end_minutes FROM booking_orders
-        WHERE booking_date BETWEEN ?1 AND ?2 AND status='paid'` : ''}`, [first, last]);
-    const rows = await dbAll('SELECT * FROM schedule WHERE day BETWEEN ? AND ?', [first, last]);
+        WHERE booking_date BETWEEN ?1 AND ?2 AND status='paid'` : ''}
+      ORDER BY 1,2,3`;
+    const locks = await dbAll(locksSql, [first, last]);
+    const rows = await dbAll('SELECT * FROM schedule WHERE day BETWEEN ? AND ? ORDER BY day', [first, last]);
     const days = [];
     for (let date = first; date <= last; date = DateTime.fromISO(date, { zone: now.zone }).plus({ days: 1 }).toISODate()) {
       const row = rows.find(r => r.day === date);
@@ -47,15 +50,17 @@ module.exports = function manage({ app, dbGet, dbAll, dbRun, catalog, requireAdm
       });
       days.push({ date, times, revision: row?.revision ?? 0 });
     }
-    return days;
+    return { days, rows, locks, locksSql };
   }
 
   app.get('/api/admin/schedule', requireAdmin, async (req, res) => {
     const { date } = req.query;
     const now = kyivNow();
     if (!inWindow(date, now)) return res.status(400).json({ error: 'Перевірте дату.' });
-    const [day] = await schedule(date, date, now);
-    res.json(day);
+    const last = DateTime.min(DateTime.fromISO(date, {zone:now.zone}).plus({days:6}), now.plus({days:WINDOW_DAYS}));
+    const { days, locks } = await schedule(date, last.toISODate(), now);
+    const unfilled = days.filter(d => !d.revision && !locks.some(l => l.booking_date === d.date));
+    res.json({ ...days[0], unfilled: unfilled.map(d => d.date) });
   });
 
   app.put('/api/admin/schedule', requireAdmin, async (req, res) => {
@@ -65,7 +70,7 @@ module.exports = function manage({ app, dbGet, dbAll, dbRun, catalog, requireAdm
         !Array.isArray(free) || !Array.isArray(busy) || free.length + busy.length > grid.length)
       return res.status(400).json({ error: 'Перевірте дату й години.' });
 
-    const [day] = await schedule(date, date, now);
+    const { days: [day] } = await schedule(date, date, now);
     const stale = () => res.status(409).json({ error: 'Розклад змінився. Оновіть дані перед збереженням.' });
     if (day.revision !== revision) return stale();
     const editable = new Set(day.times.filter(t => !['past', 'locked'].includes(t.status)).map(t => t.time));
@@ -89,6 +94,47 @@ module.exports = function manage({ app, dbGet, dbAll, dbRun, catalog, requireAdm
     res.json({ ...day, revision: revision + 1 });
   });
 
+  async function weekCopy(req, res) {
+    const preview = req.method === 'GET' || req.method === 'HEAD';
+    const date = preview ? req.query.date : req.body?.date;
+    const now = kyivNow();
+    if (!inWindow(date, now)) return res.status(400).json({ error: 'Перевірте дату.' });
+    const start = DateTime.fromISO(date, { zone:now.zone });
+    const limit = now.plus({ days: WINDOW_DAYS });
+    const last = DateTime.min(start.plus({ days:13 }), limit).toISODate();
+    const { days, rows, locks, locksSql } = await schedule(date, last, now);
+    const plan = days.slice(0,7).map((source,i) => {
+      const target = days[i+7];
+      const item = { from:source.date, to:start.plus({ days:i+7 }).toISODate() };
+      if (!target) return { ...item, skip:'Поза межами 90 днів' };
+      if (target.revision || locks.some(l => l.booking_date === target.date))
+        return { ...item, skip:'Уже є розклад або блокування' };
+      const free = source.times.filter(t => t.status === 'free').map(t => t.time);
+      return free.length ? { ...item, free } : { ...item, skip:'Немає вільних годин' };
+    });
+    const version = createHash('sha256').update(JSON.stringify([days,locks])).digest('hex');
+    if (preview) return res.json({ plan, version });
+    const stale = () => res.status(409).json({ error:'Розклад змінився. Оновіть дані та перегляньте копію ще раз.' });
+    if (req.body.version !== version) return stale();
+    const copies = plan.filter(item => item.free);
+    if (!copies.length) return res.status(400).json({ error:'Немає годин для копіювання.' });
+
+    // Compare both weeks and all legacy locks inside the same atomic insert.
+    const proposed = Object.fromEntries(copies.map(item => [item.to, Object.fromEntries(item.free.map(t => [t,'free']))]));
+    const result = await dbRun(`
+      INSERT INTO schedule(day,revision,cells) SELECT key,1,value FROM json_each(?5)
+      WHERE (SELECT json_group_array(json_array(day,revision)) FROM
+        (SELECT day,revision FROM schedule WHERE day BETWEEN ?1 AND ?2 ORDER BY day)) = ?3
+      AND (SELECT json_group_array(json_array(booking_date,start_minutes,end_minutes))
+        FROM (${locksSql})) = ?4`,
+      [date,last,JSON.stringify(rows.map(r => [r.day,r.revision])),
+        JSON.stringify(locks.map(l => [l.booking_date,l.start_minutes,l.end_minutes])),JSON.stringify(proposed)]);
+    if (!result.changes) return stale();
+    res.json({ copied:copies.map(item => item.to) });
+  }
+  app.get('/api/admin/schedule/week', requireAdmin, weekCopy);
+  app.put('/api/admin/schedule/week', requireAdmin, weekCopy);
+
   app.get('/api/booking/config', async (_, res) => {
     const now = kyivNow();
     res.json({
@@ -106,7 +152,7 @@ module.exports = function manage({ app, dbGet, dbAll, dbRun, catalog, requireAdm
       if (!item || !inWindow(date, now)) return res.status(400).json({ error: 'Перевірте дату й тариф.' });
       const end = DateTime.fromISO(date, { zone: now.zone }).plus({ days: count - 1 });
       const last = DateTime.min(end, now.plus({ days: WINDOW_DAYS })).toISODate();
-      const rows = await schedule(date, last, now);
+      const { days: rows } = await schedule(date, last, now);
       const days = rows.map(row => availability(row, item.durationMinutes));
       res.json(count === 1 ? days[0] : { days });
     };

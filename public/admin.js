@@ -10,7 +10,13 @@ const save = document.getElementById('schedule-save');
 const message = document.getElementById('schedule-status');
 const logout = document.getElementById('admin-logout');
 const blocksHost = document.getElementById('admin-blocks');
-let adminToken = sessionStorage.getItem('pavaAdminToken') || '';
+const weekCopy = document.getElementById('week-copy');
+const weekDialog = document.getElementById('week-preview');
+const weekCancel = document.getElementById('week-cancel');
+const weekConfirm = document.getElementById('week-confirm');
+const weekResult = document.getElementById('week-result');
+// Discard keys left in the browser by older versions of the dashboard.
+try { sessionStorage.removeItem('pavaAdminToken'); } catch {}
 
 const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Kyiv'}).format(new Date());
 dateInput.value = dateInput.min = today;
@@ -22,7 +28,7 @@ const next = {closed:'free', free:'busy', busy:'closed'};
 async function adminFetch(url, options = {}) {
   const response = await fetch(url, {
     ...options,
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}`, ...(options.headers || {}) },
+    headers: { 'Content-Type': 'application/json', 'X-Pava-Admin':'1', ...(options.headers || {}) },
   });
   if (response.status === 204) return null;
   const result = await response.json();
@@ -48,6 +54,7 @@ function paint(cell, status) {
   cell.dataset.status = status;
   cell.lastChild.textContent = labels[status];
   save.disabled = ![...grid.children].some((el,i) => el.dataset.status !== schedule.times[i].status);
+  weekCopy.disabled = !save.disabled;
   message.textContent = save.disabled ? '' : 'Є незбережені зміни';
 }
 
@@ -72,7 +79,66 @@ function renderDay(data) {
     };
   });
   save.disabled = true;
+  weekCopy.disabled = false;
+  document.getElementById('week-warning').textContent = data.unfilled?.length
+    ? 'Розклад не заповнено: ' + data.unfilled.map(weekDate).join(', ') + '. Ці дні закриті для клієнтів.' : '';
 }
+
+function weekDate(date) {
+  return date.slice(8) + '.' + date.slice(5,7);
+}
+
+function weekHours(free) {
+  const ranges = [];
+  for (const time of free) {
+    const [hours,minutes] = time.split(':').map(Number);
+    const end = minutesToTime(hours * 60 + minutes + 30);
+    if (ranges.at(-1)?.end === time) ranges.at(-1).end = end;
+    else ranges.push({time,end});
+  }
+  return ranges.map(range => range.time + '–' + range.end).join(', ');
+}
+
+weekCancel.onclick = () => weekDialog.close();
+weekDialog.oncancel = event => { if (weekCancel.disabled) event.preventDefault(); };
+weekCopy.onclick = async () => {
+  const date = schedule.date;
+  const url = '/api/admin/schedule/week';
+  controls.disabled = logout.disabled = true;
+  try {
+    const { plan,version } = await adminFetch(url+'?date='+date);
+    document.getElementById('week-plan').replaceChildren(...plan.map(item => {
+      const row = document.createElement('li');
+      const text = document.createElement(item.skip ? 'small' : 'strong');
+      text.textContent = item.skip || weekHours(item.free);
+      row.append(weekDate(item.from) + ' → ' + weekDate(item.to) + ' · ',text);
+      return row;
+    }));
+    const count = plan.filter(item => item.free).length;
+    weekResult.textContent = count ? 'Днів до публікації: ' + count : 'Немає вільних годин для копіювання.';
+    weekConfirm.hidden = !count;
+    weekConfirm.disabled = false;
+    weekConfirm.onclick = async () => {
+      weekCancel.disabled = weekConfirm.disabled = true;
+      weekResult.textContent = 'Зберігаємо…';
+      try {
+        const { copied } = await adminFetch(url,{method:'PUT',body:JSON.stringify({date,version})});
+        weekDialog.close();
+        notifyUser('Розклад опубліковано: ' + copied.map(weekDate).join(', '));
+      } catch (error) {
+        weekResult.textContent = error.message;
+      } finally {
+        weekCancel.disabled = false;
+      }
+    };
+    weekDialog.showModal();
+    weekDialog.scrollTop = 0;
+  } catch (error) {
+    notifyUser(error.message,true);
+  } finally {
+    controls.disabled = logout.disabled = false;
+  }
+};
 
 function canDiscard() {
   return save.disabled || studioDialog('Відкинути незбережені зміни в розкладі?');
@@ -116,33 +182,39 @@ window.addEventListener('beforeunload', event => {
   event.returnValue = true;
 });
 
-async function loadAdmin() {
+async function loadAdmin(key) {
   connectButton.disabled = true;
   try {
+    if (key) await adminFetch('/api/admin/session',{method:'POST',headers:{Authorization:'Bearer '+key}});
+    else if (!(await adminFetch('/api/admin/session')).active) return;
     renderBlocks(await adminFetch('/api/admin/blocks'));
+    tokenInput.value = '';
+    statusElement.textContent = '';
     login.hidden = true;
     content.hidden = false;
     loadDay(dateInput.value);
     window.loadEditor?.();
   } catch (error) {
-    statusElement.textContent = error.message;
+    if (key) statusElement.textContent = error.message;
   } finally {
     connectButton.disabled = false;
   }
 }
 
 connectButton.addEventListener('click', () => {
-  adminToken = tokenInput.value.trim();
-  sessionStorage.setItem('pavaAdminToken', adminToken);
-  loadAdmin();
+  const key = tokenInput.value.trim();
+  if (!key) return tokenInput.focus();
+  loadAdmin(key);
 });
+tokenInput.addEventListener('keydown',event=>{if(event.key==='Enter')connectButton.click();});
 document.getElementById('admin-refresh').onclick = async () => {
   if (await canDiscard()) loadDay(dateInput.value);
 };
 logout.onclick = async () => {
   if (!await canDiscard()) return;
+  try { await adminFetch('/api/admin/session',{method:'DELETE'}); }
+  catch { return notifyUser('Не вдалося вийти. Перевірте з’єднання і спробуйте ще раз.',true); }
   save.disabled = true;
-  sessionStorage.removeItem('pavaAdminToken');
   location.reload();
 };
 
@@ -159,4 +231,4 @@ blocksHost.addEventListener('click', async (event) => {
   } catch(error){controls.disabled = false;notifyUser(error.message,true);}
 });
 
-if (adminToken) loadAdmin();
+loadAdmin();

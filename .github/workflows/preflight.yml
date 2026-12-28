@@ -1,0 +1,45 @@
+name: VPS preflight
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DOMAIN: example.invalid
+      ADMIN_TOKEN: ci-only-dummy-token-never-use-in-production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate maintenance script, Compose and Caddy
+        run: |
+          bash -n deploy/maintenance.sh
+          docker compose --profile maintenance config -q
+          docker run --rm --network none -e DOMAIN \
+            -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+
+      - name: Test and build production image
+        run: |
+          docker build --target test .
+          docker build --target production -t pava-app:preflight .
+
+      - name: Check production server and SQLite
+        shell: bash
+        run: |
+          docker run -d --name pava-smoke -p 127.0.0.1:3000:3000 \
+            -e ADMIN_TOKEN -e PUBLIC_URL="https://$DOMAIN" pava-app:preflight
+          trap 'docker rm -f pava-smoke' EXIT
+          trap 'docker logs pava-smoke' ERR
+          curl -fsS --retry 10 --retry-delay 1 --retry-all-errors --max-time 5 \
+            http://127.0.0.1:3000/health | jq -e '.status == "ok"'

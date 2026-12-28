@@ -245,5 +245,5 @@ test('data saving limits the opener and large photos',async({page})=>{
   await expect(page.locator('.film-toggle')).toBeHidden();
   await page.locator('#studio-gallery .open-frame:visible').first().click();
   await expect(page.locator('#gallery-lightbox-image')).toHaveAttribute('src',/\/photo\/640\//);
-  expect(requests.filter(url=>/\/images\/viewer\/|\/thumb\/|hero-wide/.test(url))).toEqual([]);
+  expect(requests.filter(url=>/\/images\/viewer\/|\/thumb\/|hero-(?:9679-)?(?:wide|hd)/.test(url))).toEqual([]);
 });

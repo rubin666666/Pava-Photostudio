@@ -41,7 +41,7 @@ for(const path of ['/','/en']){
     await expect(steps).toHaveCount(4);
     await expect(steps.nth(1)).toHaveAccessibleName(path==='/'?'Показати фото 2 з 4':'Show photo 2 of 4');
     await click(steps.nth(1));
-    await expect(hero).toHaveAttribute('data-frame','4463');
+    await expect(hero).toHaveAttribute('data-frame','8421');
     await click(hero.locator('.film-toggle'));
     await expect(hero).toHaveClass(/paused/);
 
@@ -49,17 +49,17 @@ for(const path of ['/','/en']){
     await page.evaluate(()=>{
       const decode=HTMLImageElement.prototype.decode;
       HTMLImageElement.prototype.decode=function(){
-        if(!this.src.endsWith('IMG_1184.webp'))return decode.call(this);
+        if(!this.src.includes('IMG_9680'))return decode.call(this);
         const ready=decode.call(this);
         return new Promise(resolve=>{window.finishThird=()=>ready.then(resolve);});
       };
     });
     await click(steps.nth(2));
     await click(steps.nth(3));
-    await expect(hero).toHaveAttribute('data-frame','1305');
+    await expect(hero).toHaveAttribute('data-frame','8423');
     await page.evaluate(()=>window.finishThird());
     await expect(hero.locator('.hero-film img')).toHaveCount(1);
-    await expect(hero.locator('.show-frame img')).toHaveAttribute('src',/IMG_1305\.webp$/);
+    await expect(hero.locator('.show-frame img')).toHaveAttribute('src',/IMG_8423\.webp$/);
     await expect(steps.nth(3)).toHaveAttribute('aria-current','true');
     await expect(hero).toHaveClass(/paused/);
 

@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/fonts/cormorant-garamond/index.css">
     <link rel="stylesheet" href="/legacy.css?v=5">
     <link rel="stylesheet" href="/styles.css?v=76" />
-    <link rel="stylesheet" href="admin.css?v=7" />
+    <link rel="stylesheet" href="admin.css?v=9" />
     <link rel="stylesheet" href="/edition.css" />
     <link rel="stylesheet" href="/dashboard.css?v=7" />
   </head>
@@ -37,8 +37,12 @@
           </div>
           <fieldset id="schedule-controls">
             <div class="schedule-row">
-              <label>Дата · Київ<input type="date" required id="schedule-date"></label>
+              <label>Дата · Дніпро<input type="date" required id="schedule-date"></label>
               <button id="admin-refresh" class="admin-secondary">Оновити</button>
+            </div>
+            <div class="schedule-week">
+              <p id="week-warning" role="status"></p>
+              <button id="week-copy" type="button" class="admin-secondary" disabled>Копіювати на наступний тиждень</button>
             </div>
             <p>Натискайте на час, щоб змінити стан: закрито → вільно → зайнято. Кожна позначка — 30 хвилин.</p>
             <div class="schedule-row">
@@ -57,6 +61,16 @@
               <div id="admin-blocks" class="admin-blocks"></div>
             </details>
           </fieldset>
+          <dialog id="week-preview" aria-labelledby="week-title">
+            <h2 id="week-title">Копіювання розкладу</h2>
+            <p>Від вибраної дати беремо 7 днів і переносимо лише вільні півгодини на тиждень уперед. Бронювання й зайнятий час не копіюємо. Дні з розкладом, бронюванням або блокуванням пропускаємо.</p>
+            <ul id="week-plan"></ul>
+            <p role="status" id="week-result"></p>
+            <div class="schedule-row">
+              <button id="week-cancel" class="admin-secondary" type="button" autofocus>Назад</button>
+              <button id="week-confirm" type="button">Підтвердити</button>
+            </div>
+          </dialog>
         </section>
 
         <section class="admin-panel">
@@ -121,9 +135,9 @@
       </div>
     </main>
     <script src="/feedback.js"></script>
-    <script src="admin.js?v=7"></script>
+    <script src="admin.js?v=10"></script>
     <script src="dashboard.js?v=7"></script>
-    <script src="editor.js?v=7"></script>
+    <script src="editor.js?v=9"></script>
   </body>
 </html>
 

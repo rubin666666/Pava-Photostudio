@@ -1,0 +1,71 @@
+name: pava
+
+services:
+  app:
+    build: .
+    image: pava-app:current
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      TRUST_PROXY: "1"
+      PUBLIC_URL: https://${DOMAIN:?Set DOMAIN}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?Set ADMIN_TOKEN}
+      GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
+      DB_PATH: /app/data/bookings.db
+    volumes:
+      - &data
+        type: bind
+        source: /srv/pava/data
+        target: /app/data
+        bind:
+          create_host_path: false
+    logging: &logging
+      driver: local
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      timeout: 5s
+      interval: 30s
+      start_period: 10s
+    logging: *logging
+
+  ops:
+    profiles: [maintenance]
+    image: pava-app:current
+    pull_policy: never
+    network_mode: none
+    healthcheck:
+      disable: true
+    environment:
+      DB_PATH: /app/data/bookings.db
+      BACKUP_DIR: /app/backups
+      BACKUP_KEEP: ${BACKUP_KEEP:-7}
+    volumes:
+      - *data
+      - type: bind
+        source: /srv/pava/backups
+        target: /app/backups
+        bind:
+          create_host_path: false
+    command: ["node", "scripts/backup.js"]
+
+volumes:
+  caddy_data:
+  caddy_config:

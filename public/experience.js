@@ -12,6 +12,11 @@
   }
   window.addEventListener('error',e=>signal(e.target instanceof HTMLImageElement?'image-error':'script-error'),true);
   window.addEventListener('unhandledrejection',()=>signal('script-error'));
+  document.addEventListener('pava:telegram-booking',()=>signal('telegram-booking'));
+  document.addEventListener('click',event=>{
+    if(event.target.closest('#gift-order'))signal('telegram-gift');
+    else if(event.target.closest('a[href^="https://t.me/pavaphoto"]'))signal('telegram-contact');
+  });
   if(!home){signal('ideas');return;}
   if(pavaEnglish)signal('english');
   if(slow)document.querySelectorAll('#studio-gallery source').forEach(source=>{

@@ -6,7 +6,7 @@
   const word = hero.querySelector('#typed-word');
   const words = pavaEnglish ? ['freedom','magic','emotion','story'] : ['свобода','магія','емоція','історія'];
   const sequences = {
-    dark: ['', '4463', '1184', '1305'],
+    dark: ['', '8421', '9680', '8423'],
     light: ['', '4037', '4029', '0884']
   };
   const mobile = matchMedia('(max-width:760px)');
@@ -93,7 +93,12 @@
       image = new Image();
       image.fetchPriority = manual ? 'auto' : 'low';
       image.alt = '';
-      image.src = (mobile.matches ? '/photo/960/' : '/images/main/') + 'IMG_' + id + '.webp';
+      if (sequence() === sequences.dark) {
+        const size = mobile.matches && id === '9680' ? '-mobile' : '';
+        image.src = '/images/main/IMG_' + id + size + '.webp';
+      } else {
+        image.src = (mobile.matches ? '/photo/960/' : '/images/main/') + 'IMG_' + id + '.webp';
+      }
       try { await image.decode(); }
       catch {
         if (current === revision) {
@@ -161,7 +166,7 @@
   motionPreference.addEventListener('change',restart);
   mobile.addEventListener('change',restart);
 })();
-if(window.self===window.top)fetch('/api/view',{method:'POST'}).catch(()=>{});
+if(window.self===window.top && navigator.doNotTrack!=='1')fetch('/api/view',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
 async function loadStudio(){
   const response=await fetch('/api/studio',{signal:AbortSignal.timeout(8000)});
   const data=await response.json();

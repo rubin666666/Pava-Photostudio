@@ -12,7 +12,7 @@ module.exports = (html,base) => html
   .replace('rel="canonical" href="'+base+'/"','rel="canonical" href="'+base+'/en"')
   .replace('property="og:url" content="'+base+'/"','property="og:url" content="'+base+'/en"')
   .replace('"url": "'+base+'/"','"url": "'+base+'/en"')
-  .replace(/"(description|streetAddress|addressLocality)": "([^"]+)"/g,
+  .replace(/"(description|streetAddress|addressLocality|name)": "([^"]+)"/g,
     (_,key,value)=>JSON.stringify(key)+': '+JSON.stringify(strings[value]??value))
   .replace(/(aria-label|alt|placeholder|content|title)="([^"]+)"/g,
     (match,key,value)=>Object.hasOwn(strings,value)?key+'="'+strings[value]+'"':match)

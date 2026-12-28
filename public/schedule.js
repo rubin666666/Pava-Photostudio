@@ -10,7 +10,7 @@ calendar.innerHTML=`<div class="week-controls"><button type="button" aria-label=
 <div class="week" role="group" aria-label="${pavaEnglish?'Choose a day':'Обери день'}"></div>
 <p class="nearest" role="status"></p>
 <div class="day-periods" role="group" aria-label="${pavaEnglish?'Time of day':'Частина дня'}"></div>
-<div class="times" role="group" aria-label="${pavaEnglish?'Available times in Kyiv':'Вільні години за київським часом'}"></div>`;
+<div class="times" role="group" aria-label="${pavaEnglish?'Available times in Dnipro':'Вільні години у Дніпрі'}"></div>`;
 const week=calendar.querySelector('.week'),times=calendar.querySelector('.times');
 const periods=calendar.querySelector('.day-periods');
 const periodLabels=pavaEnglish?['Morning','Afternoon','Evening']:['Ранок','День','Вечір'];
@@ -55,7 +55,7 @@ function refreshDraft(){
   draft.value=[
     pavaEnglish?'Hello! I’d like to book a session at PAVA.':'Вітаю! Хочу забронювати фотосесію в PAVA.',
     pkg.label+' · '+summaryPrice.textContent,
-    dateInput.value.split('-').reverse().join('.')+' · '+time+'–'+end.toISOString().slice(11,16)+(pavaEnglish?' (Kyiv)':' (Київ)'),
+    dateInput.value.split('-').reverse().join('.')+' · '+time+'–'+end.toISOString().slice(11,16)+(pavaEnglish?' (Dnipro)':' (Дніпро)'),
     (pavaEnglish?'Backdrop: ':'Фон: ')+tone.selectedOptions[0].textContent,
     (pavaEnglish?'Guests: ':'Кількість людей: ')+party.value,
     example&&(pavaEnglish?'Reference: ':'Приклад: ')+location.origin+(pavaEnglish?'/en':'/')+'?photo='+encodeURIComponent(example),
@@ -112,6 +112,7 @@ form.onsubmit=async event=>{
     if(!form.reportValidity())return;
     refreshDraft();
     statusEl.textContent=pavaEnglish?'If Telegram does not open, copy the message for @pavaphoto.':'Якщо Telegram не відкрився, скопіюйте повідомлення для @pavaphoto.';
+    document.dispatchEvent(new Event('pava:telegram-booking'));
     location.assign(telegramURL(draft.value));
   }catch{
     if(id===requestId)statusEl.textContent=pavaEnglish?'Could not check availability. Retry or message @pavaphoto.':'Не вдалося перевірити час. Повторіть спробу або напишіть @pavaphoto.';
@@ -137,14 +138,14 @@ function showDay(day,button){
   clearTime();
   for(const b of week.children)b.setAttribute('aria-pressed',String(b===button));
   nearest.textContent=(day.date===dateInput.min?(pavaEnglish?'Today':'Сьогодні'):dayLabel(day.date))
-    +(pavaEnglish?' · Kyiv time · Unavailable times are crossed out':' · Київський час · Недоступні години закреслено');
+    +(pavaEnglish?' · Dnipro local time · Unavailable times are crossed out':' · Час у Дніпрі · Недоступні години закреслено');
   const starts=[...day.slots,...day.busy].sort();
   times.replaceChildren(...starts.map(slot=>{
     const hour=makeButton(slot,()=>{
       showPeriod(slotPeriod(slot));
       timeSelect.value=slot;
       for(const b of times.children)b.setAttribute('aria-pressed',String(b===hour));
-      forward.disabled=false;summarySlot.textContent=dayLabel(day.date)+' · '+slot+(pavaEnglish?' (Kyiv)':' (Київ)');
+      forward.disabled=false;summarySlot.textContent=dayLabel(day.date)+' · '+slot+(pavaEnglish?' (Dnipro)':' (Дніпро)');
     });
     hour.disabled=!day.slots.includes(slot);
     if(hour.disabled)hour.setAttribute('aria-label',slot+(pavaEnglish?' unavailable':' недоступно'));

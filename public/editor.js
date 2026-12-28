@@ -46,7 +46,7 @@ function saveEdit(key,payload,label){
           }finally{saving=false;}
         });
       };
-      await loadActivity();
+      await loadActivity(false);
     }finally{saving=false;}
   });
 }
@@ -62,34 +62,48 @@ function addQuote(data={name:'',text:''}){
   row.lastChild.onclick=()=>row.remove();
   get('quotes').append(row);
 }
-get('add-quote').onclick=()=>addQuote();
-window.loadEditor=async()=>{
+get('add-quote').onclick=()=>{
+  if(get('quotes').childElementCount>=24)return notifyUser('Максимум 24 відгуки.',true);
+  addQuote();
+};
+window.loadEditor=async(mediaOnly=false)=>{
   try{
     const [stats,data]=await Promise.all([adminFetch('/api/admin/stats'),adminFetch('/api/studio')]);
-    loadActivity();
+    loadActivity(!mediaOnly);
     get('metrics').textContent='Перегляди: '+stats.views;
-    const labels=['30 хв, грн','60 хв, грн','90 хв, грн','120 хв, грн','Повторний візит, %','День народження, %','Військові, %'];
-    get('amounts').replaceChildren(...data.prices.concat(data.discounts).map((value,i)=>{
-      const field=document.createElement('label');
-      field.textContent=labels[i];
-      const input=document.createElement('input');
-      input.type='number';input.min=1;input.max=i<4?100000:99;input.value=value;input.required=true;
-      field.append(input);return field;
-    }));
-    get('quotes').replaceChildren();
-    const page=await (await fetch('/')).text();
-    const root=new DOMParser().parseFromString(page,'text/html');
+    const page=await fetch('/');
+    if(!page.ok)throw Error('Не вдалося відкрити сторінку студії.');
+    const root=new DOMParser().parseFromString(await page.text(),'text/html');
+    if(mediaOnly)data.order=[...get('photo-sort').children].map(item=>item.dataset.file);
     showOrder(root,data);
-    if(data.reviews===null){
-      root.querySelectorAll('.review-card').forEach(el=>addQuote({name:el.querySelector('strong').textContent,text:el.querySelector('p').textContent}));
-    }else data.reviews.forEach(addQuote);
+    if(!mediaOnly){
+      const labels=['30 хв, грн','60 хв, грн','90 хв, грн','120 хв, грн','Повторний візит, %','День народження, %','Військові, %'];
+      get('amounts').replaceChildren(...data.prices.concat(data.discounts).map((value,i)=>{
+        const field=document.createElement('label');
+        field.textContent=labels[i];
+        const input=document.createElement('input');
+        input.type='number';input.min=1;input.max=i<4?100000:99;input.value=value;input.required=true;
+        field.append(input);return field;
+      }));
+      get('quotes').replaceChildren();
+      if(data.reviews===null){
+        root.querySelectorAll('.review-card').forEach(el=>addQuote({name:el.querySelector('strong').textContent,text:el.querySelector('p').textContent}));
+      }else data.reviews.forEach(addQuote);
+    }
     get('media-list').replaceChildren(...data.media.map(item=>{
       const row=document.createElement('p'),remove=document.createElement('button');
-      row.textContent=item.caption+' ';
+      const section={gallery:'Галерея',tour:'Відеоогляд',props:'Реквізит',entrance:'Вхід і маршрут'};
+      row.textContent=section[item.kind]+' · '+item.caption+' ';
+      if(item.kind!=='tour'){
+        const thumb=new Image(64,80);
+        thumb.alt='';thumb.loading='lazy';thumb.src='/thumb/'+item.file;
+        row.prepend(thumb);
+      }
       remove.textContent='Видалити';
       remove.onclick=async()=>{if(await studioDialog('Видалити файл?'))action(async()=>{
         await adminFetch('/api/admin/media/'+item.file,{method:'DELETE'});row.remove();
         get('photo-sort').querySelector('[data-file="'+item.file+'"]')?.remove();
+        await loadActivity(false);
       });};
       row.append(remove);return row;
     }));
@@ -101,7 +115,17 @@ get('editor').onsubmit=e=>{
   const reviews=[...get('quotes').children].map(row=>({name:row.children[0].value,text:row.children[1].value}));
   saveEdit('studio',{prices:values.slice(0,4),discounts:values.slice(4),reviews},'тарифи й відгуки');
 };
-get('upload').onsubmit=e=>{
+const upload=get('upload');
+function chooseMedia(){
+  const kind=upload.elements.kind.value;
+  get('file').accept=kind==='tour'?'video/mp4':'image/jpeg,image/webp,image/png';
+  for(const field of [upload.elements.tone,upload.elements.genre]){
+    field.disabled=field.parentElement.hidden=kind!=='gallery';
+  }
+}
+upload.elements.kind.onchange=chooseMedia;
+chooseMedia();
+upload.onsubmit=e=>{
   e.preventDefault();
   const form=e.currentTarget, files=Array.from(get('file').files);
   const query=new URLSearchParams(new FormData(form));
@@ -117,7 +141,9 @@ get('upload').onsubmit=e=>{
           await adminFetch('/api/admin/media?'+query,{method:'POST',headers:{'Content-Type':file.type},body:file});
         }catch(err){failed.push(file.name+': '+err.message);}
       }
-      form.reset();await loadEditor();
+      if(!failed.length){form.reset();chooseMedia();}
+      else if(failed.length<files.length)get('file').value='';
+      if(failed.length<files.length)await loadEditor(true);
       get('upload-progress').textContent='Опубліковано: '+(files.length-failed.length)+' / '+files.length;
       if(failed.length)throw Error('Не завантажено: '+failed.join('; '));
     }finally{form.querySelector('button').disabled=false;}
@@ -125,10 +151,12 @@ get('upload').onsubmit=e=>{
 };
 if(!content.hidden)loadEditor();
 
-async function loadActivity(){
+async function loadActivity(refreshAnnouncement=true){
   try{
     const {counts,history,promo}=await adminFetch('/api/admin/activity');
-    const names={ideas:'Журнал',english:'Англійська версія',quiz:'Завершені тести',gallery:'Переходи до галереї',contact:'Контакти','script-error':'Помилки сценаріїв','image-error':'Помилки зображень'};
+    const names={ideas:'Журнал',english:'Англійська версія',quiz:'Завершені тести',gallery:'Переходи до галереї',contact:'Контакти',
+      'telegram-booking':'Telegram · запит на зйомку','telegram-gift':'Telegram · сертифікат',
+      'telegram-contact':'Telegram · контакт','script-error':'Помилки сценаріїв','image-error':'Помилки зображень'};
     const rows=Object.entries(names).map(([key,label])=>[label,counts.find(c=>c.event===key)?.total||0]);
     get('site-counts').replaceChildren(...rows.map(([name,total])=>{
       const p=document.createElement('p');p.textContent=name+' · '+total;return p;
@@ -149,10 +177,15 @@ async function loadActivity(){
       if(!items.length)get('audit-list').textContent='Немає записів';
     };
     search.oninput();
+    if(!refreshAnnouncement)return;
     const announcement=get('announcement-form');
     announcement.elements.message.value=promo?.message||'';
     announcement.elements.until.value=promo?.until_day||'';
-    announcement.oninput=()=>get('announcement-preview').textContent=announcement.elements.message.value.trim();
+    announcement.oninput=()=>{
+      const text=announcement.elements.message.value.trim();
+      get('announcement-preview').textContent=text;
+      announcement.elements.until.required=Boolean(text);
+    };
     announcement.oninput();
     announcement.onsubmit=e=>{
       e.preventDefault();

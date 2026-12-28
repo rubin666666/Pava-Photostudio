@@ -28,3 +28,20 @@
 .admin-block { display: flex; align-items: center; gap: 1rem; padding: .8rem 1rem; border: 1px solid var(--border); border-radius: 10px; }
 .admin-block span { margin-right: auto; color: var(--muted); }
 @media (max-width: 760px) { .admin-shell { padding-top: 1.5rem; } }
+.schedule-week { display:grid;gap:.65rem;justify-items:start;font-size:.92rem }
+#week-warning { color:var(--blush) }
+#week-warning:empty,#week-result:empty { display:none }
+#week-preview {
+  width:min(94vw,34rem);max-height:90dvh;overflow:auto;overscroll-behavior:contain;
+  padding:1rem;margin:auto;border-radius:18px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);line-height:1.5;font-size:.92rem;
+}
+#week-preview::backdrop { background:#090708cc }
+#week-plan { list-style:none;padding:0;margin:.8rem 0;font-variant-numeric:tabular-nums }
+#week-plan li { padding:.45rem 0;border-top:1px solid var(--border) }
+#week-plan small { display:block;color:var(--muted);font-size:.85rem }
+#week-preview .schedule-row { margin-top:.8rem }
+#week-preview button,#schedule #week-copy { padding:.6rem .85rem;white-space:normal;letter-spacing:normal;max-width:100% }
+#media-list p,#upload-progress,#editor-status{overflow-wrap:anywhere}
+#media-list p {display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-block:.8rem}
+#media-list img{object-fit:cover;border-radius:8px}

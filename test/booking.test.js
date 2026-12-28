@@ -29,6 +29,7 @@ before(async () => {
       PORT: String(port),
       DB_PATH: dbPath,
       PUBLIC_URL: baseUrl,
+      GOOGLE_SITE_VERIFICATION: 'test-verification-code',
       ADMIN_TOKEN: adminToken,
       NODE_ENV: 'test',
     },
@@ -169,6 +170,12 @@ test('every indexed page has a title, localized metadata and symmetric language 
     const {body,response}=await request(path);
     assert.equal(response.status,200,path);
     const head=body.split('</head>')[0];
+    if(ukPath==='/'){
+      assert.match(head,/name="google-site-verification" content="test-verification-code"/);
+      const studio=JSON.parse(head.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)[1]);
+      assert.equal(studio.areaServed.name,en?'Dnipro':'Дніпро');
+      assert.equal(studio.logo,baseUrl+'/images/pava-logo.svg');
+    }
     const title=head.match(/<title>([^<]+)<\/title>/)?.[1];
     assert.ok(title&&!titles.has(title),path+' title');
     titles.add(title);
@@ -204,13 +211,16 @@ test('only authorized changes are logged; public counters accept fixed categorie
   assert.equal((await request(path,{method:'PUT'})).response.status,401);
   assert.equal((await request('/api/admin/activity')).response.status,401);
   assert.equal((await request('/api/public-event/unknown',{method:'POST'})).response.status,400);
-  await request('/api/public-event/quiz',{method:'POST'});
+  const events=['quiz','telegram-booking','telegram-gift','telegram-contact'];
+  for(const event of events){
+    assert.equal((await request('/api/public-event/'+event,{method:'POST'})).response.status,204);
+  }
   for(const [date,expected] of [[future(3),'Hello'],['2020-01-01',undefined]]){
     const result=await request(path,{method:'PUT',headers,body:JSON.stringify({message:'Hello',until:date})});
     assert.equal(result.response.status,204);
     assert.equal((await request('/api/studio')).body.announcement,expected);
   }
   const {body}=await request('/api/admin/activity',{headers});
-  assert.equal(body.counts[0].total,1);
+  for(const event of events)assert.equal(body.counts.find(item=>item.event===event)?.total,1);
   assert.equal(body.history.filter(item=>item.action.includes('Оголошення')).length,2);
 });

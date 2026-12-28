@@ -11,6 +11,7 @@ test('English Telegram draft, copying and stale availability',async({page})=>{
   await page.selectOption('#session-tone','red');
   await page.fill('#party-size','2');
   await page.click('#copy-session');
+  expect(await page.evaluate(()=>window.copied)).toContain('(Dnipro)');
   expect(await page.evaluate(()=>window.copied)).toMatch(/60 min[\s\S]*09:00–10:00[\s\S]*Red[\s\S]*Guests: 2/);
   await expect(page.locator('#booking-modal')).not.toContainText(/[а-яіїє]/i);
   await page.click('#booking-submit');

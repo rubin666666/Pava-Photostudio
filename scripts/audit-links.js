@@ -75,12 +75,15 @@ async function checkResource([path,{from,image}]){
       const manifest=JSON.parse(body);
       for(const icon of manifest.icons)record(icon.src,path,true);
       record(manifest.start_url,path);
-    }else if(path==='/studio.js'){
+    }else if(path.split('?')[0]==='/studio.js'){
       const sequence=body.toString().match(/const sequences\s*=\s*\{([^}]+)\}/)?.[1];
       if(!sequence)throw Error('hero sequence not found; update audit');
-      for(const [,id] of sequence.matchAll(/['"](\d+(?:-\d+)?)['"]/g)){
-        record('/images/main/IMG_'+id+'.webp',path);
-        record('/photo/960/IMG_'+id+'.webp',path);
+      for(const [,theme,frames] of sequence.matchAll(/(light|dark):\s*\[([^\]]+)\]/g)){
+        for(const [,id] of frames.matchAll(/['"](\d+(?:-\d+)?)['"]/g)){
+          record('/images/main/IMG_'+id+'.webp',path);
+          if(theme==='light')record('/photo/960/IMG_'+id+'.webp',path);
+          if(id==='9680')record('/images/main/IMG_9680-mobile.webp',path);
+        }
       }
     }
   }catch(error){errors.add(from+' → '+path+': '+error.message);}

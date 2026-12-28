@@ -5,16 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
   <title>PAVA · Немає мережі</title>
-  <script>
-    const scheme=matchMedia('(prefers-color-scheme: light)');
-    function updateTheme(){
-      let mode;
-      try { mode=localStorage.getItem('pava-public-theme'); } catch {}
-      document.documentElement.dataset.theme=mode==='light'||(mode==='auto'&&scheme.matches)?'light':'dark';
-    }
-    updateTheme();
-    scheme.addEventListener('change',updateTheme);
-  </script>
+  <script src="/offline.js" defer></script>
   <style>
     body{margin:0;background:#111214;color:#f7f5f0;font:1rem/1.6 system-ui;display:grid;min-height:100svh;place-items:center;text-align:center}
     [data-theme=light] body{background:#f1ebe1;color:#302b27}
@@ -29,7 +20,7 @@
     <img src="/icon/192.png" width="92" height="92" alt="PAVA">
     <h1>Немає з’єднання</h1>
     <p>Перевір підключення до інтернету й спробуй ще раз.</p>
-    <button type="button" onclick="location.reload()">Спробувати ще раз</button>
+    <button type="button" id="retry">Спробувати ще раз</button>
     <p>Дніпро, вул. Королеви Єлизавети II, 16<br>Щодня 09:00–21:00<br><a href="tel:+380688961808">+38 (068) 896-18-08</a></p>
   </main>
 </body>

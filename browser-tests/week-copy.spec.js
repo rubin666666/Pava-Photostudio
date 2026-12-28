@@ -1,0 +1,34 @@
+const {test,expect} = require('@playwright/test');
+
+test('owner previews and confirms a week on an empty schedule',async ({page},info)=>{
+  const {today} = await (await page.request.get('/api/booking/config')).json();
+  const offset = 28 + 16*['desktop','iphone','android'].indexOf(info.project.name);
+  const date = n => new Date(Date.parse(today)+(offset+n)*86400000).toISOString().slice(0,10);
+  await page.goto('/admin');
+  await page.fill('#admin-token','test-only');
+  await page.click('#admin-connect');
+  await expect(page.locator('#schedule-date')).toBeEnabled();
+  await page.fill('#schedule-date',date(0));
+  await page.locator('#schedule-date').blur();
+  await expect(page.locator('#schedule-date')).toBeEnabled();
+  await expect(page.locator('#week-warning')).toContainText('не заповнено');
+  const cell = time => page.locator('#schedule-grid button[data-time="'+time+'"]');
+  await cell('09:00').click();
+  await cell('09:30').click();
+  await expect(page.locator('#week-copy')).toBeDisabled();
+  await page.click('#schedule-save');
+  await expect(page.locator('#schedule-status')).toContainText('Розклад збережено');
+  await page.click('#week-copy');
+  await expect(page.locator('#week-plan li')).toHaveCount(7);
+  await expect(page.locator('#week-plan')).toContainText('09:00–10:00');
+  const availability = async () => (await (await page.request.get('/api/booking/availability?packageId=30&date='+date(7))).json()).slots;
+  await page.click('#week-cancel');
+  expect(await availability()).toEqual([]);
+  await page.click('#week-copy');
+  await page.click('#week-confirm');
+  await expect(page.locator('#week-preview')).not.toBeVisible();
+  expect(await availability()).toEqual(['09:00','09:30']);
+  await page.click('#week-copy');
+  await expect(page.locator('#week-confirm')).toBeHidden();
+  await expect(page.locator('#week-plan')).toContainText('Уже є розклад');
+});

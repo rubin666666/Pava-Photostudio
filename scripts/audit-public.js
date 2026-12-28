@@ -34,7 +34,7 @@ async function reportLoad(page,theme,width){
   console.log('Local homepage',width+'px',theme,'FCP',metrics.fcp+'ms','load',metrics.load+'ms',
     metrics.kib+' KiB',metrics.requests+' requests');
   // Guard against downloading both large and small versions on first load.
-  assert.deepEqual(metrics.hero,['hero-'+(theme==='light'?'light-':'')+(width<=760?'mobile':'wide')+'.webp']);
+  assert.deepEqual(metrics.hero,['hero-'+(theme==='light'?'light-':'9679-')+(width<=760?'mobile':'wide')+'.webp']);
 }
 async function check(browser,name,theme,paths) {
   const width = theme==='light' ? 390 : 1440;

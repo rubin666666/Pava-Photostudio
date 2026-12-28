@@ -10,6 +10,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const PUBLIC_URL = String(process.env.PUBLIC_URL || '').replace(/\/$/, '');
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
+// The production Compose network exposes only Caddy, not the app port.
+if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
 
 const dataDir = path.join(__dirname, 'data');
 const dbPath = process.env.DB_PATH || path.join(dataDir, 'bookings.db');
@@ -43,11 +45,11 @@ app.use((req, res, next) => {
     'Cross-Origin-Opener-Policy': 'same-origin',
     'Content-Security-Policy': [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline'",
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "font-src 'self' https://fonts.gstatic.com",
-      "img-src 'self' data:",
-      "frame-src 'self' https://maps.google.com",
+      "script-src 'self'",
+      "style-src 'self' 'unsafe-inline'",
+      "font-src 'self'",
+      "img-src 'self' data: blob:",
+      "frame-src 'self'",
       "connect-src 'self'",
       "form-action 'self'",
       "base-uri 'self'",
@@ -56,6 +58,9 @@ app.use((req, res, next) => {
   });
   if (process.env.NODE_ENV === 'production') {
     res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  if (/^\/(admin(\.html)?\/?|health|api\/.*)$/i.test(req.path)) {
+    res.set({'Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow'});
   }
   next();
 });
@@ -66,17 +71,19 @@ app.use((req,res,next)=>{
     return compressPublic(req,res,next);
   next();
 });
-app.use('/api', (_, res, next) => {
-  res.set('Cache-Control', 'no-store');
-  next();
-});
+const requireAdmin = require('./config/admin-access')(app, ADMIN_TOKEN);
+app.use('/api/admin/studio', express.json({ limit: '64kb' }));
 app.use(express.json({ limit: '20kb' }));
 
 const base = /^https?:\/\/[a-z0-9.:-]+$/i.test(PUBLIC_URL) ? PUBLIC_URL : '';
 const translate = require('./config/english');
 const rules = fs.readFileSync(path.join(__dirname,'config/rules.html'),'utf8');
 const template = file => fs.readFileSync(path.join(__dirname,'public',file),'utf8').replaceAll('__BASE__',base);
-const homepage = template('index.html').replace('<!-- studio rules -->',rules);
+const verification = process.env.GOOGLE_SITE_VERIFICATION || '';
+const siteMeta = /^[a-zA-Z0-9_-]{8,256}$/.test(verification)
+  ? '<meta name="google-site-verification" content="'+verification+'">' : '';
+const homepage = template('index.html').replace('<!-- studio rules -->',rules)
+  .replace('</head>',siteMeta+'</head>');
 const englishHomepage = translate(homepage,base);
 const englishOffline = translate(template('offline.html'),base);
 app.get('/en/offline.html',(_,res)=>res.type('html').send(englishOffline));
@@ -133,19 +140,6 @@ const dbRun = (sql, params = []) => new Promise((resolve, reject) => {
   });
 });
 
-function safeTokenEqual(received, expected) {
-  const left = Buffer.from(String(received || ''));
-  const right = Buffer.from(String(expected || ''));
-  return left.length === right.length && crypto.timingSafeEqual(left, right);
-}
-
-function requireAdmin(req, res, next) {
-  if (!ADMIN_TOKEN) return res.status(503).json({ error: 'Адмін-доступ ще не налаштовано.' });
-  const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  if (!safeTokenEqual(token, ADMIN_TOKEN)) return res.status(401).json({ error: 'Невірний ключ доступу.' });
-  return next();
-}
-
 const catalog = require('./config/studio')({app,dbRun,dbGet,dbAll,dbPath,requireAdmin});
 app.locals.catalog=catalog;
 require('./config/manage')({app,dbGet,dbAll,dbRun,catalog,requireAdmin});
@@ -165,8 +159,8 @@ app.delete('/api/admin/blocks/:id', requireAdmin, async (req, res) => {
 
 app.get('/health', async (_, res) => {
   try {
-    await dbGet('SELECT 1 AS ok');
-    return res.json({ status: 'ok', adminConfigured: Boolean(ADMIN_TOKEN) });
+    await dbGet('SELECT revision FROM schedule LIMIT 1');
+    return res.json({ status: 'ok' });
   } catch (error) {
     return res.status(503).json({ status: 'error' });
   }
@@ -175,6 +169,12 @@ app.get('/health', async (_, res) => {
 app.get('/admin', (_, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
 app.use('/api', (_, res) => res.status(404).json({ error: 'API endpoint не знайдено.' }));
+app.use('/api', (err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const status = err.status === 413 ? 413 : err.status === 400 ? 400 : 500;
+  if (status === 500) console.error('API error', req.method, err.code || 'internal');
+  res.status(status).json({error: status === 413 ? 'Завеликий розмір даних.' : 'Не вдалося обробити запит.'});
+});
 const notFound = template('404.html');
 const englishNotFound = translate(notFound,base).replace('href="/"','href="/en"');
 app.use((req,res)=>res.status(404).type('html').send(req.path.startsWith('/en/')?englishNotFound:notFound));

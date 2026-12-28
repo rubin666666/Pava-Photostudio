@@ -18,6 +18,7 @@ test('gallery, calendar, menu, rotation and enlarged text',async({page})=>{
   await page.locator('.times button').first().click();
   await page.getByText('Далі: деталі').click();
   await expect(page.locator('#session-message')).toHaveValue(/\?photo=IMG_.*webp/);
+  await expect(page.locator('#session-message')).toHaveValue(/\(Дніпро\)/);
   await page.locator('#booking-modal [data-open-rules]').click();
   await page.keyboard.press('Escape');
   await expect(page.locator('#booking-modal')).toHaveClass(/is-open/);

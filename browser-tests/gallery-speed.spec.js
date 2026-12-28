@@ -74,5 +74,5 @@ test('3G limits the cover and avoids speculative gallery downloads',async({page}
   await page.keyboard.press('ArrowRight');
   const image=page.locator('#gallery-lightbox-image');
   await expect.poll(()=>image.evaluate(i=>i.naturalWidth?i.currentSrc:'')).toContain('/photo/640/IMG_0243');
-  expect(requests.filter(url=>/\/images\/viewer\/|\/thumb\/|hero-wide/.test(url))).toEqual([]);
+  expect(requests.filter(url=>/\/images\/viewer\/|\/thumb\/|hero-(?:9679-)?(?:wide|hd)/.test(url))).toEqual([]);
 });
