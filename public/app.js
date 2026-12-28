@@ -1,6 +1,6 @@
 const pavaEnglish=document.documentElement.lang==='en';
-function bookingMessage(message){
-  return ({
+function bookingMessage(message,fallback){
+  const messages={
     'Перевірте тариф, імʼя, телефон, дату та час.':'Check your session, name, phone number, date and time.',
     'Перевірте адресу електронної пошти.':'Check your email address.',
     'Цей час не входить у графік роботи студії.':'That time is outside studio hours.',
@@ -8,8 +8,14 @@ function bookingMessage(message){
     'Цей час недоступний.':'This time is not available.',
     'Час щойно зайняли.':'Someone just booked this slot. Choose another time.',
     'Код уже використано.':'This code has already been used.',
-    'Забагато спроб. Спробуйте трохи пізніше.':'Too many attempts. Please try again later.'
-  })[message];
+    'Забагато спроб. Спробуйте трохи пізніше.':'Too many attempts. Please try again later.',
+    'Не вдалося зарезервувати слот.':'Could not reserve your time. Please try again.',
+    'Бронювання не знайдено.':'Booking not found. Please contact the studio.',
+    'Не вдалося перевірити оплату.':'Could not verify your payment. Please check again later.',
+    'Перенесення недоступне або час зайнятий.':'Rescheduling is closed or the selected time is no longer available.'
+  };
+  if(typeof message!=='string'||!Object.hasOwn(messages,message))return fallback;
+  return pavaEnglish?messages[message]:message;
 }
 const form = document.getElementById('booking-form');
 const statusEl = document.getElementById('form-status');
@@ -172,10 +178,13 @@ if (form && statusEl) {
         body: JSON.stringify(values),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error((pavaEnglish?bookingMessage(result.error):result.error) || (pavaEnglish?'Could not create booking.':'Не вдалося створити бронювання.'));
+      if (!response.ok) {
+        statusEl.textContent=bookingMessage(result?.error,pavaEnglish?'Could not create booking.':'Не вдалося створити бронювання.');
+        return;
+      }
       showReservation(result);
-    } catch (error) {
-      statusEl.textContent = error.message;
+    } catch {
+      statusEl.textContent = pavaEnglish?'Could not confirm your reservation. Check your connection or contact the studio.':'Не вдалося підтвердити резерв. Перевірте з’єднання або зверніться до студії.';
     } finally {
       submitButton.disabled = !!document.querySelector('#reservation');
     }

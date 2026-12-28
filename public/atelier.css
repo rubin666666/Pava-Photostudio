@@ -91,7 +91,7 @@
 #atelier .intro-kicker{transition:color .8s;color:color-mix(in srgb,var(--ambient) 30%,white)}
 @media(prefers-reduced-motion:no-preference){
   .dock.visible{transition:translate .26s cubic-bezier(.22,1,.36,1),opacity .18s ease}
-  .dock.visible:focus-within{transition:none}
+  .dock.visible:focus-within:not(.pointer-use){transition:none}
   .dock a{transition:background .3s,color .3s}
 }
 .light-effects .hero *,.light-effects .hero:before,.light-effects .tile,.light-effects .tile img{animation:none!important}
@@ -102,12 +102,6 @@
 }
 @media(max-width:900px){
   .gallery-lightbox:not(.clean) progress{left:148px;width:calc(100% - 200px)}
-  .dock.visible{bottom:calc(.5rem + env(safe-area-inset-bottom,0px))}
-  .dock.visible.retracted:not(:focus-within){
-    translate:0 calc(100% + 1rem + env(safe-area-inset-bottom,0px));
-    opacity:0;pointer-events:none
-  }
-  .dock.visible a{min-width:0;font-size:clamp(.71rem,3.3vw,.86rem)}
   .minute-rate{min-height:0;margin:0}
   .gallery-lightbox.clean :is(.play-slides,.clean-view,.gallery-lightbox-close){top:calc(.5rem + env(safe-area-inset-top))}
 }
@@ -124,6 +118,13 @@
   .art-preview{max-height:56svh;aspect-ratio:auto}
   .art-preview img{height:min(56svh,105vw)}
   #cta-mid .envelope{grid-column:1;grid-row:2}
+}
+@media(max-width:900px),(pointer:coarse) and (orientation:landscape) and (max-height:500px){
+  .dock.visible.retracted:is(.pointer-use,:not(:focus-within)){
+    translate:0 calc(100% + 1rem + env(safe-area-inset-bottom,0px));
+    opacity:0;pointer-events:none
+  }
+  .dock.visible a{min-width:0;font-size:clamp(.71rem,3.3vw,.86rem)}
   .dock.visible{display:flex;position:fixed;inset:auto 10px calc(.5rem + env(safe-area-inset-bottom));z-index:8;border-radius:20px;padding:.45rem;max-width:500px;margin:auto;background:#18191bef;backdrop-filter:blur(20px);box-shadow:0 8px 30px #0006;border:1px solid var(--border)}
   .dock a{flex:1;display:grid;place-items:center;color:var(--muted);font-size:.82rem;min-height:44px;border-radius:14px;font-weight:700;text-decoration:none}
   .dock a:first-child{flex:0 0 32px;font-size:1.2rem}
@@ -133,6 +134,8 @@
   .dock a:last-child{background:var(--wine);color:white}
   .no-scroll .dock,body:has(.nav-open) .dock{display:none}
   #to-top{display:none}
+}
+@media(max-width:900px){
   #booking-modal{align-items:flex-end;padding:0}
   #booking-modal .booking-modal-dialog{max-height:92dvh;border-radius:24px 24px 0 0;padding-bottom:calc(2rem + env(safe-area-inset-bottom))}
   #booking-modal.is-open .booking-modal-dialog{animation:sheet .35s ease-out}

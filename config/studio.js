@@ -63,7 +63,8 @@ module.exports = function studio({ app, dbRun, dbGet, dbAll, dbPath, requireAdmi
       if(previews.size>=128)previews.delete(previews.keys().next().value);
       previews.set(file,sharp(src).resize(96,120).webp({quality:70}).toBuffer());
     }
-    res.type('webp').set('Cache-Control','public, max-age=86400').send(await previews.get(file));
+    try{res.type('webp').set('Cache-Control','public, max-age=86400').send(await previews.get(file));}
+    catch{previews.delete(file);res.sendStatus(404);}
   });
   app.get('/preview.jpg',async(req,res)=>{
     const file=req.query.photo;

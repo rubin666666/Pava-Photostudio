@@ -168,7 +168,7 @@
 [data-theme=dark] .top-nav.compact:not(.nav-open){background:#111214de}
 [data-theme=light] .top-nav.compact:not(.nav-open){background:#f1ebe1e8}
 body:has(dialog[open],.nav-open,.booking-modal.is-open) .dock.visible,.no-scroll .dock.visible{display:none}
-@media(max-width:900px){
+@media(max-width:900px),(pointer:coarse) and (orientation:landscape) and (max-height:500px){
   .dock.visible{max-width:380px;padding:4px;border-radius:99px}
   .dock.visible a{border-radius:99px}
   .dock.visible a:last-child{flex:1.5;background:var(--text);color:var(--bg)}

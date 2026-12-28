@@ -58,16 +58,24 @@ async function updateQuote(){
   submitButton.disabled=true;
   try{
     const response=await fetch('/api/booking/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({packageId:selected.id,code:code.value})});
+    if(!response.ok)throw Error();
     const {price}=await response.json();
     if(id!==quoteId)return;
-    if(!price)throw Error();
+    if(!price){
+      updatePackageSummary();
+      statusEl.textContent=pavaEnglish?'Check the code or clear the field.':'Перевірте код або очистьте поле.';
+      return;
+    }
     form.elements.expectedPrice.value=price;
     summaryPrice.textContent=price.toLocaleString(pavaEnglish?'en-GB':'uk-UA')+(pavaEnglish?' UAH':' грн');
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
       summaryPrice.animate([{color:'#ee9aa9',transform:'translateY(5px)'},{transform:'translateY(0)'}],{duration:400});
     notifyUser((pavaEnglish?'Discount applied':'Знижку застосовано'));
     submitButton.disabled=false;
-  }catch{if(id===quoteId){updatePackageSummary();statusEl.textContent=(pavaEnglish?'Check the code or clear the field.':'Перевірте код або очистьте поле.');}}
+  }catch{if(id===quoteId){
+    updatePackageSummary();
+    statusEl.textContent=pavaEnglish?'Could not verify the discount. Try again or clear the code.':'Не вдалося перевірити знижку. Спробуйте ще раз або очистьте поле.';
+  }}
 }
 code.onchange=updateQuote;
 code.oninput=()=>{quoteId++;submitButton.disabled=true;if(!code.value)updateQuote();};
@@ -187,18 +195,32 @@ async function manageVisit(){
   if(!secret&&!id)return;
   const panel=document.createElement('section');
   panel.className='visit';panel.tabIndex=-1;
+  panel.setAttribute('aria-live','polite');
   document.querySelector('.hero').before(panel);
   panel.textContent=(pavaEnglish?'Checking your booking…':'Перевіряємо запис…');
   panel.focus();
   const headers={Authorization:'Bearer '+secret,'Content-Type':'application/json'};
+  const unavailable=pavaEnglish?'Could not check your booking. Please try again later.':'Не вдалося перевірити запис. Спробуйте пізніше.';
+  const missing=pavaEnglish?'Booking not found. Please contact the studio.':'Запис не знайдено. Зверніться до студії.';
+  const refresh=()=>makeButton(pavaEnglish?'Check again':'Перевірити ще раз',()=>location.reload());
   try{
     const response=await fetch('/api/booking/manage',{headers});
     if(!response.ok){
-      if(!id)throw Error();
-      const result=await (await fetch('/api/booking/orders/'+encodeURIComponent(id)+'/status')).json();
-      panel.textContent=result.status==='paid'?(pavaEnglish?'Payment confirmed. ':'Оплату підтверджено. ')+result.date+' · '+result.time:(pavaEnglish?'Payment not yet confirmed. ':'Оплату ще не підтверджено. ');
+      if(!id){
+        if(response.status!==404)throw Error();
+        panel.textContent=missing;
+        return;
+      }
+      const status=await fetch('/api/booking/orders/'+encodeURIComponent(id)+'/status');
+      const result=await status.json();
+      if(!status.ok)panel.textContent=bookingMessage(result?.error,status.status===404?missing:unavailable);
+      else if(result.status==='paid')panel.textContent=(pavaEnglish?'Payment confirmed. ':'Оплату підтверджено. ')+result.date+' · '+result.time;
+      else if(result.status==='pending_payment')panel.textContent=pavaEnglish?'Payment not yet confirmed.':'Оплату ще не підтверджено.';
+      else if(result.status==='cancelled')panel.textContent=pavaEnglish?'Your booking has been cancelled.':'Ваш запис скасовано.';
+      else if(result.status==='expired')panel.textContent=pavaEnglish?'Your reservation has expired. Choose another time.':'Час резервування минув. Оберіть інший час.';
+      else panel.textContent=unavailable;
       panel.classList.toggle('confirmed',result.status==='paid');
-      panel.append(makeButton((pavaEnglish?'Check again':'Перевірити ще раз'),()=>location.reload()));return;
+      panel.append(' ',refresh());return;
     }
     const visit=await response.json();
     panel.classList.add('confirmed');
@@ -220,7 +242,11 @@ async function manageVisit(){
           if(!await studioDialog((pavaEnglish?'Move your session to ':'Перенести запис на ')+value+(pavaEnglish?' at ':' о ')+time+'?'))return;
           try{
             const r=await fetch('/api/booking/manage',{method:'PATCH',headers,body:JSON.stringify({date:value,time})});
-            if(!r.ok)throw Error();
+            if(!r.ok){
+              const result=await r.json();
+              slots.textContent=bookingMessage(result?.error,pavaEnglish?'Could not reschedule. Refresh the page.':'Не вдалося перенести. Оновіть сторінку.');
+              return;
+            }
             location.reload();
           }catch{slots.textContent=(pavaEnglish?'Could not reschedule. Refresh the page.':'Не вдалося перенести. Оновіть сторінку.');}
         })));
@@ -228,6 +254,6 @@ async function manageVisit(){
       }catch{slots.textContent=(pavaEnglish?'Check the date.':'Перевірте дату.');}
     };
     panel.append((pavaEnglish?'Reschedule':'Перенести запис'),date,slots);
-  }catch{panel.textContent=(pavaEnglish?'Booking not found. Please contact the studio.':'Запис не знайдено. Зверніться до студії.');}
+  }catch{panel.replaceChildren(unavailable,' ',refresh());}
 }
 manageVisit();

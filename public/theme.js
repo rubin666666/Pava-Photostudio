@@ -10,7 +10,8 @@
   try { mode = localStorage.getItem(key) || mode; } catch {}
   const connection = navigator.connection;
   const saveData = document.currentScript?.hasAttribute('data-saving')
-    || connection?.saveData || /2g/.test(connection?.effectiveType || '') || navigator.deviceMemory <= 2;
+    || connection?.saveData || /^(slow-2g|2g|3g)$/.test(connection?.effectiveType || '')
+    || navigator.deviceMemory <= 2;
   root.classList.toggle('light-effects',saveData);
   const button = document.createElement('button');
   button.type = 'button';

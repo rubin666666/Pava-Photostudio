@@ -22,6 +22,7 @@ test('gallery, calendar, menu, rotation and enlarged text',async({page})=>{
   await page.keyboard.press('Escape');
   await expect(page.locator('#booking-modal')).toHaveClass(/is-open/);
   await page.keyboard.press('Escape');
+  await expect(page.locator('#booking-modal')).toHaveAttribute('aria-hidden','true');
   await page.evaluate(()=>document.documentElement.style.fontSize='125%');
   for(const [width,height] of [[320,640],[844,390],[901,720],[1400,900]]){
     await page.setViewportSize({width,height});

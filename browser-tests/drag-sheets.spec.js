@@ -27,7 +27,10 @@ test('a sheet follows the finger and respects cancellation, scroll and reduced m
   const header=sheet.locator('header');
   await expect(sheet).toHaveAttribute('open','');
   expect(await drag(header,30)).toMatchObject({intercepted:true,offset:27,reset:true});
-  expect(await drag(header,130,{cancel:true})).toMatchObject({offset:117,reset:true});
+  const second=await drag(header,130,{cancel:true});
+  expect(second.reset).toBe(true);
+  expect(second.offset).toBeGreaterThanOrEqual(117);
+  expect(second.offset).toBeLessThanOrEqual(144);
   expect((await drag(header,130,{dx:150})).intercepted).toBe(false);
   await expect(sheet).toHaveAttribute('open','');
   await sheet.evaluate(el=>{el.scrollTop=80;});

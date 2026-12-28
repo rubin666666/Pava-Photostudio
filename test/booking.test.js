@@ -201,6 +201,19 @@ test('both languages use the same rules on the homepage and standalone page',asy
   }
 });
 
+test('compressed public pages keep distinct network variants',async()=>{
+  for(const path of ['/','/en']){
+    const {response,body}=await request(path,{headers:{'Accept-Encoding':'gzip',ECT:'3g'}});
+    assert.equal(response.headers.get('content-encoding'),'gzip');
+    const vary=response.headers.get('vary').toLowerCase().split(/,\s*/);
+    for(const key of ['accept-encoding','ect','save-data'])assert.ok(vary.includes(key));
+    assert.match(body,/data-hero data-saving/);
+    const normal=await request(path,{headers:{'Accept-Encoding':'identity',ECT:'4g'}});
+    assert.equal(normal.response.headers.get('content-encoding'),null);
+    assert.doesNotMatch(normal.body,/data-hero data-saving/);
+  }
+});
+
 test('gallery viewer files cover the entire collection and slow connections use the small opener',async()=>{
   const page=(await request('/',{headers:{ECT:'2g'}})).body;
   assert.match(page,/data-hero data-saving/);

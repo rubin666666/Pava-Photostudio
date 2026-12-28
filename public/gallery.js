@@ -223,10 +223,9 @@ lightbox.innerHTML = `
     <button class="gallery-lightbox-prev" type="button" aria-label="${pavaEnglish?'Previous photo':'Попереднє фото'}">&#8249;</button>
     <button class="gallery-lightbox-next" type="button" aria-label="${pavaEnglish?'Next photo':'Наступне фото'}">&#8250;</button>
     <div class="gallery-lightbox-preview" id="gallery-lightbox-preview">
-      <picture class="viewer-frame">
-        <source type="image/avif">
-        <img class="gallery-lightbox-image" id="gallery-lightbox-image" alt="" decoding="async" fetchpriority="high" draggable="false" />
-      </picture>
+      <img class="viewer-placeholder" alt="" hidden draggable="false">
+      <picture class="viewer-frame"></picture>
+      <button class="viewer-retry" type="button" hidden>${pavaEnglish?'Try loading again':'Завантажити ще раз'}</button>
     </div>
     <div class="gallery-lightbox-count" id="gallery-lightbox-count" aria-live="polite"></div>
   </div>
@@ -268,19 +267,119 @@ function updateHeart(button,tile){
 function updateSaved(){updateHeart(savePhoto,galleryTiles[currentIndex]);}
 
 const lightboxPreview = document.getElementById('gallery-lightbox-preview');
-const lightboxImage = document.getElementById('gallery-lightbox-image');
-const viewerAvif=lightboxPreview.querySelector('source');
-lightboxImage.onload=()=>{
-  if(lightboxImage.currentSrc)lightbox.style.setProperty('--current-photo','url("'+lightboxImage.currentSrc+'")');
-};
-lightboxImage.onerror=()=>{
-  // Retry a failed AVIF in WebP; a stale deploy can lack both derivatives.
-  if(lightboxImage.currentSrc.endsWith('.avif')&&viewerAvif.hasAttribute('srcset')){
-    viewerAvif.removeAttribute('srcset');
-  }else if(lightboxImage.src.includes('/images/viewer/')){
-    viewerAvif.removeAttribute('srcset');
-    lightboxImage.src=galleryTiles[currentIndex].querySelector('img').src;
+const framePicture=lightboxPreview.querySelector('picture');
+const placeholder=lightboxPreview.querySelector('.viewer-placeholder');
+const retryPhoto=lightboxPreview.querySelector('.viewer-retry');
+let lightboxImage=null, warmTimer;
+const warmFrames=new Map();
+const thumbObserver=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+    if(!isIntersecting||!thumbs.contains(target))continue;
+    thumbObserver.unobserve(target);
+    target.src=target.dataset.src;
   }
+},{root:thumbs,rootMargin:'0px 60px'});
+
+function cancelWarmup(){
+  clearTimeout(warmTimer);
+  for(const image of warmFrames.values())image.removeAttribute('src');
+  warmFrames.clear();
+}
+function warmNeighbours(image){
+  if(compactPhotos||galleryTiles.length<2||!image.currentSrc.includes('/images/viewer/'))return;
+  const avif=image.currentSrc.endsWith('.avif');
+  warmTimer=setTimeout(()=>{
+    if(document.hidden||lightboxImage!==image)return;
+    for(const step of [1,-1]){
+      const tile=galleryTiles[(currentIndex+step+galleryTiles.length)%galleryTiles.length];
+      if(warmFrames.has(tile)||!tile.querySelector('img').src.includes('/images/gallery/'))continue;
+      const next=new Image();
+      next.fetchPriority='low';
+      next.src='/images/viewer/'+(avif?photoId(tile).replace(/\.webp$/,'.avif'):photoId(tile));
+      warmFrames.set(tile,next);
+    }
+  },150);
+}
+function clearFrame(){
+  clearTimeout(warmTimer);
+  if(lightboxImage){
+    lightboxImage.onload=lightboxImage.onerror=null;
+    framePicture.replaceChildren();
+    lightboxImage.removeAttribute('src');
+    lightboxImage=null;
+  }
+  placeholder.hidden=true;
+  placeholder.removeAttribute('src');
+  retryPhoto.hidden=true;
+  lightboxPreview.removeAttribute('aria-busy');
+}
+function loadFrame(tile){
+  clearFrame();
+  const original=tile.querySelector('img');
+  const file=photoId(tile);
+  const builtIn=original.src.includes('/images/gallery/');
+  const cached=original.naturalWidth?original:thumbs.children[currentIndex]?.querySelector('img');
+  if(cached?.naturalWidth && cached===original){
+    placeholder.src=cached.currentSrc;
+    placeholder.hidden=false;
+  }
+  // Replace the request as well as the URL. A late decode or failure for a
+  // previous frame must never replace the selected photo or its background.
+  const image=lightboxImage=new Image();
+  image.id='gallery-lightbox-image';
+  image.className='gallery-lightbox-image';
+  image.decoding='async';
+  image.fetchPriority='high';
+  image.draggable=false;
+  image.alt=original.alt||(pavaEnglish?'Gallery photo':'Фото галереї');
+  image.style.display='block';
+  lightboxPreview.setAttribute('aria-busy','true');
+  image.onload=async()=>{
+    try{await image.decode();}catch{}
+    if(image!==lightboxImage)return;
+    lightboxPreview.removeAttribute('aria-busy');
+    placeholder.hidden=true;
+    if(!compactPhotos){
+      const background=cached?.naturalWidth?cached.currentSrc:image.currentSrc;
+      lightbox.style.setProperty('--current-photo','url("'+background+'")');
+      if(!unfolding&&galleryMotion())image.animate([{opacity:.72},{opacity:1}],{duration:150,easing:'ease-out'});
+    }
+    warmNeighbours(image);
+  };
+  image.onerror=()=>{
+    if(image!==lightboxImage)return;
+    const source=framePicture.querySelector('source');
+    if(source&&image.currentSrc.endsWith('.avif')){
+      source.remove();
+      return;
+    }
+    if(image.src!==original.src){
+      source?.remove();
+      image.src=original.src;
+      return;
+    }
+    stopUnfold();
+    setPlaying(false);
+    image.style.display='none';
+    lightboxPreview.removeAttribute('aria-busy');
+    retryPhoto.hidden=false;
+  };
+  if(!compactPhotos&&builtIn){
+    const source=document.createElement('source');
+    source.type='image/avif';
+    source.srcset='/images/viewer/'+file.replace(/\.webp$/,'.avif');
+    framePicture.append(source);
+  }
+  framePicture.append(image);
+  image.src=compactPhotos?'/photo/640/'+file:builtIn?'/images/viewer/'+file:original.src;
+  // Keep any matching in-flight request alive until the new image adopts it.
+  warmFrames.delete(tile);
+  cancelWarmup();
+}
+retryPhoto.onclick=e=>{
+  e.stopPropagation();
+  lightboxClose.focus({preventScroll:true});
+  renderLightboxTile(galleryTiles[currentIndex]);
 };
 const lightboxClose = lightbox.querySelector('.gallery-lightbox-close');
 const lightboxPrev = lightbox.querySelector('.gallery-lightbox-prev');
@@ -351,7 +450,7 @@ lightbox.firstElementChild.append(playSlides);
 function setPlaying(playing){
   clearInterval(slideTimer);
   slideTimer=playing ? setInterval(()=>{
-    if(lightboxImage.complete)navigateLightbox(1,true);
+    if(lightboxImage?.complete)navigateLightbox(1,true);
   },5000) : null;
   setIcon(playSlides,playing?'pause':'play');
   playSlides.setAttribute('aria-label',playing?(pavaEnglish?'Pause slideshow':'Призупинити слайд-шоу'):(pavaEnglish?'Start slideshow':'Запустити слайд-шоу'));
@@ -366,7 +465,6 @@ lightbox.firstElementChild.prepend(photoProgress);
 
 let currentIndex = 0;
 let lastFocusedTile = null;
-let lightboxTransitionTimer = null;
 
 
 const trapLightboxFocus = (event) => {
@@ -393,11 +491,11 @@ const closeLightbox = () => {
   clearTimeout(tapTimer);
   lastTap=null;
   exitViewerFullscreen();
-  window.clearTimeout(lightboxTransitionTimer);
+  cancelWarmup();
+  thumbObserver.disconnect();
   lightbox.inert=true;
   thumbs.replaceChildren();
-  viewerAvif.removeAttribute('srcset');
-  lightboxImage.removeAttribute('src');
+  clearFrame();
   lightbox.style.removeProperty('--current-photo');
   lightbox.classList.remove('is-open');
   lightbox.classList.remove('photo-only');
@@ -425,57 +523,21 @@ const renderLightboxTile = (tile) => {
   }
   photoProgress.max=galleryTiles.length;
   photoProgress.value=currentIndex+1;
+  loadFrame(tile);
   resetZoom();
   [...thumbs.children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===currentIndex)));
   const active=thumbs.children[currentIndex];
   if(active)thumbs.scrollLeft=active.offsetLeft-thumbs.clientWidth/2+active.offsetWidth/2;
-  const tileVariantClass = Array.from(tile.classList).find((className) => /^tile-\d+$/.test(className));
-  const isPhotoTile = tile.classList.contains('photo-tile');
-  const tileImageElement = tile.querySelector('img');
-  const tileImageUrl = tileImageElement?.src || '';
-  lightboxPreview.className = 'gallery-lightbox-preview';
-  lightboxPreview.style.backgroundImage = 'none';
-
-  if (tileVariantClass && !isPhotoTile) {
-    lightboxPreview.classList.add(tileVariantClass);
-  }
-
-  if (isPhotoTile && tileImageUrl && lightboxImage) {
-    // Never load a high-resolution frame before opening the viewer. Keep
-    // admin uploads on their own media route; only the built-in set has AVIF.
-    if(!compactPhotos&&tileImageUrl.includes('/images/gallery/')){
-      viewerAvif.srcset='/images/viewer/'+lastPhoto.replace(/\.webp$/,'.avif');
-      lightboxImage.src='/images/viewer/'+lastPhoto;
-    }else{
-      viewerAvif.removeAttribute('srcset');
-      lightboxImage.src=compactPhotos?'/photo/640/'+lastPhoto:tileImageUrl;
-    }
-    updateSaved();
-    lightboxImage.alt = tileImageElement?.alt || (pavaEnglish?'Gallery photo':'Фото галереї');
-    lightboxImage.style.display = 'block';
-    if (lightboxCount) lightboxCount.textContent = `${currentIndex + 1} / ${galleryTiles.length}`;
-  } else if (lightboxImage) {
-    viewerAvif.removeAttribute('srcset');
-    lightboxImage.removeAttribute('src');
-    lightboxImage.alt = '';
-    lightboxImage.style.display = 'none';
-    if (lightboxCount) lightboxCount.textContent = '';
-  }
-
-  lightboxPreview.style.backgroundImage = tileImageUrl
-    ? `url("${tileImageUrl}")`
-    : window.getComputedStyle(tile).backgroundImage;
-
-  if (isPhotoTile) {
-    lightboxPreview.style.backgroundImage = 'none';
-  }
+  updateSaved();
+  lightboxCount.textContent = `${currentIndex + 1} / ${galleryTiles.length}`;
 };
 
 let unfolding;
 function stopUnfold(){
   unfolding?.remove();
   unfolding=null;
-  lightboxImage.style.visibility='';
+  if(lightboxImage)lightboxImage.style.visibility='';
+  placeholder.style.visibility='';
 }
 function unfold(tile,start){
   const src=tile.querySelector('img');
@@ -496,6 +558,7 @@ function unfold(tile,start){
     left:end.left+(end.width-w)/2+'px',top:end.top+(end.height-h)/2+'px',width:w+'px',height:h+'px'});
   lightbox.append(proxy);
   lightboxImage.style.visibility='hidden';
+  placeholder.style.visibility='hidden';
   const dx=start.left+start.width/2-end.left-end.width/2;
   const dy=start.top+start.height/2-end.top-end.height/2;
   const motion=proxy.animate([
@@ -515,49 +578,38 @@ const openLightbox = (tile) => {
   lastFocusedTile = tile;
   lightbox.inert=false;
   thumbs.hidden=compactPhotos;
+  thumbObserver.disconnect();
   thumbs.replaceChildren(...(compactPhotos?[]:galleryTiles).map((entry,i)=>{
     const button=document.createElement('button');
     button.setAttribute('aria-label',(pavaEnglish?'Frame ':'Кадр ')+(i+1));
     const image=new Image();
-    image.loading='lazy';
     image.decoding='async';
-    image.src='/thumb/'+photoId(entry);
+    image.fetchPriority='low';
+    image.alt='';
+    const original=entry.querySelector('img');
+    image.dataset.src=original.naturalWidth?original.currentSrc:'/thumb/'+photoId(entry);
+    thumbObserver.observe(image);
     button.append(image);
     button.onclick=()=>navigateLightbox(i-currentIndex);
     return button;
   }));
-  currentIndex = galleryTiles.indexOf(tile);
-  renderLightboxTile(tile);
-
   lightbox.classList.add('is-open');
   lightbox.setAttribute('aria-hidden', 'false');
+  currentIndex = galleryTiles.indexOf(tile);
+  renderLightboxTile(tile);
   document.body.classList.add('no-scroll');
   lightboxClose.focus();
   unfold(tile,start);
 };
 
 const navigateLightbox = (dir,automatic=false) => {
+  clearTimeout(tapTimer);
+  lastTap=null;
   stopUnfold();
   if(!automatic)setPlaying(false);
   const tiles = galleryTiles;
   currentIndex = (currentIndex + dir + tiles.length) % tiles.length;
-  const nextTile = tiles[currentIndex];
-  if (!galleryMotion()) {
-    renderLightboxTile(nextTile);
-    return;
-  }
-
-  window.clearTimeout(lightboxTransitionTimer);
-  lightboxPreview.classList.add('is-switching');
-
-  lightboxTransitionTimer = window.setTimeout(() => {
-    renderLightboxTile(nextTile);
-    lightboxPreview.classList.add('is-switching');
-
-    window.requestAnimationFrame(() => {
-      lightboxPreview.classList.remove('is-switching');
-    });
-  }, 140);
+  renderLightboxTile(tiles[currentIndex]);
 };
 
 lightboxPrev.addEventListener('click', (e) => { e.stopPropagation(); navigateLightbox(-1); });
@@ -573,6 +625,7 @@ function releasePull(){
   lightboxPreview.style.scale='';
 }
 lightboxPreview.addEventListener('touchstart',e=>{
+  if(e.target===retryPhoto)return;
   stopUnfold();
   releasePull();
   clearTimeout(tapTimer);
@@ -602,6 +655,7 @@ lightboxPreview.addEventListener('touchmove',e=>{
 },{passive:true});
 lightboxPreview.addEventListener('touchcancel',()=>{releasePull();lastTap=null;});
 lightboxPreview.addEventListener('touchend',e=>{
+  if(e.target===retryPhoto)return;
   const g=gesture;
   const pull=lightboxPreview.style.translate;
   const scale=lightboxPreview.style.scale;
@@ -1006,12 +1060,14 @@ document.querySelector('#book-photo').onclick=()=>{
 };
 function bindTile(tile){
   const source=tile.querySelector('img');
+  byFile.set(photoId(tile),tile);
   framePhoto(source);
   source.addEventListener('error',()=>{
     if(!source.src.includes('/images/gallery/')&&!source.src.includes('/media/'))return;
+    const fallback=source.currentSrc!==source.src?source.src:'/photo/640/'+photoId(tile);
     source.parentElement.querySelector('source')?.remove();
     source.removeAttribute('srcset');
-    source.src='/photo/640/'+photoId(tile);
+    source.src=fallback;
   },{once:true});
   const ready=()=>tile.classList.add('loaded');
   source.addEventListener('load',ready,{once:true});

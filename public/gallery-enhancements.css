@@ -113,7 +113,26 @@
 .album-actions{position:sticky;bottom:0;display:flex;gap:.5rem;flex-wrap:wrap;padding:.8rem 0;background:var(--surface)}
 .album-actions button{min-height:44px;padding:.6rem 1rem;background:var(--text);color:var(--bg);border:1px solid var(--text);border-radius:99px}
 .album-actions button+button{background:none;color:var(--text)}
-.gallery-lightbox-preview{cursor:pointer;user-select:none}
+.gallery-lightbox-preview{cursor:pointer;user-select:none;position:relative}
+.gallery-lightbox-preview[aria-busy=true] .gallery-lightbox-image{opacity:0}
+.gallery-lightbox-preview .viewer-placeholder{
+  position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;
+  width:100%;height:100%;object-fit:contain;pointer-events:none
+}
+.gallery-lightbox-preview .viewer-retry{
+  position:absolute;bottom:12%;padding:.75rem 1.25rem;border-radius:99px;
+  background:var(--text);color:var(--bg);border:1px solid var(--border);z-index:1
+}
+.gallery-lightbox-preview :is(.viewer-retry,.viewer-placeholder)[hidden]{display:none}
+.gallery-lightbox-preview[aria-busy=true]:after{
+  content:'';position:absolute;bottom:1rem;border:2px solid #fff6;
+  border-top-color:white;width:20px;height:20px;border-radius:50%;
+  pointer-events:none;box-shadow:0 0 8px #0002
+}
+@media(prefers-reduced-motion:no-preference){
+  .gallery-lightbox-preview[aria-busy=true]:after{animation:photo-wait .8s linear .25s infinite backwards}
+  @keyframes photo-wait{from{opacity:0;rotate:0deg}15%,to{opacity:1}to{rotate:360deg}}
+}
 .gallery-lightbox :is(.gallery-lightbox-next,.gallery-lightbox-prev,.play-slides)[hidden]{display:none}
 .gallery-lightbox-dialog>button{
   min-width:44px;

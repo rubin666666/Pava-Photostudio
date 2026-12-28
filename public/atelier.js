@@ -159,7 +159,11 @@
     pavaEnglish?'Copy phone number':'Скопіювати номер телефону',pavaEnglish?'Phone number copied':'Номер телефону скопійовано');
   addCopyButton(address,address.innerText.trim().replace(/\s*\n\s*/g,', '),
     pavaEnglish?'Copy address':'Скопіювати адресу',pavaEnglish?'Address copied':'Адресу скопійовано');
-  const mobile=matchMedia('(max-width:900px)');
+  const mobile=matchMedia('(max-width:900px), (pointer:coarse) and (orientation:landscape) and (max-height:500px)');
+  // A tap can leave a link focused after the jump. Only keyboard focus
+  // should pin the dock; never blur a link while a user is navigating it.
+  dock.addEventListener('pointerdown',()=>dock.classList.add('pointer-use'),{passive:true});
+  document.addEventListener('keydown',()=>dock.classList.remove('pointer-use'),true);
   const links=[...dock.children].filter(a=>!a.hasAttribute('data-open-booking'));
   let anchorY=scrollY,framePending=false;
   const sync=()=>{

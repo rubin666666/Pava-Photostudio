@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const express = require('express');
+const compression = require('compression');
 const path = require('path');
 const fs = require('fs');
 const sqlite3 = require('sqlite3').verbose();
@@ -87,6 +88,13 @@ app.use((req, res, next) => {
   }
   next();
 });
+// Compress public HTML, CSS and scripts, not API responses containing private data.
+const compressPublic = compression({level:5});
+app.use((req,res,next)=>{
+  if((req.method==='GET'||req.method==='HEAD') && !req.path.startsWith('/api/'))
+    return compressPublic(req,res,next);
+  next();
+});
 app.use(express.json({ limit: '20kb' }));
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
 const base = /^https?:\/\/[a-z0-9.:-]+$/i.test(PUBLIC_URL) ? PUBLIC_URL : '';
@@ -115,7 +123,7 @@ app.get(['/','/index.html','/en'],(req,res)=>{
   const english=req.path==='/en';
   const content=english?englishHomepage:homepage;
   const canonical=base+(english?'/en':'/');
-  const saving=req.get('Save-Data')==='on'||/2g/.test(req.get('ECT')||'');
+  const saving=req.get('Save-Data')==='on'||/^(slow-2g|2g|3g)$/i.test(req.get('ECT')||'');
   const template=saving?content.replace(' data-hero>', ' data-hero data-saving>'):content;
   const photo=req.query.photo;
   const page=typeof photo==='string' && /^(IMG_[0-9-]+|[a-f0-9-]{36})\.webp$/.test(photo)

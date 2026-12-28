@@ -15,6 +15,7 @@
   }
   // Only a downward gesture started at the top may take over native scrolling.
   const reduceMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const settling=new WeakMap();
   let drag;
   function release(dismiss=false){
     if(!drag)return;
@@ -23,8 +24,9 @@
     sheet.removeEventListener('touchmove',pull);
     sheet.style.removeProperty('--pull-y');
     if(offset && !reduceMotion()){
-      sheet.animate([{transform:'translateY('+offset+'px)'},{transform:dismiss?'translateY(100dvh)':'none'}],
+      const motion=sheet.animate([{transform:'translateY('+offset+'px)'},{transform:dismiss?'translateY(100dvh)':'none'}],
         {duration:dismiss?200:185,easing:'cubic-bezier(.22,.72,.35,1)'});
+      if(!dismiss)settling.set(sheet,motion);
     }
     if(dismiss){
       if(sheet.tagName==='DIALOG')sheet.close();
@@ -41,7 +43,7 @@
     }
     e.preventDefault();
     if(reduceMotion())return;
-    drag.offset=Math.max(0,dy)*.9;
+    drag.offset=Math.max(0,drag.origin+dy*.9);
     drag.sheet.style.setProperty('--pull-y',drag.offset+'px');
   }
   document.addEventListener('touchstart',e=>{
@@ -58,7 +60,16 @@
         if(el.scrollTop>0)return;
       }
     }
-    drag={sheet,x:t.clientX,y:t.clientY,threshold:Math.min(100,Math.max(48,box.height*.19))};
+    // If a finger catches a returning sheet, continue from the visible position.
+    const motion=settling.get(sheet);
+    let origin=0;
+    if(motion?.playState==='running'){
+      const transform=getComputedStyle(sheet).transform;
+      if(!reduceMotion()&&transform!=='none')origin=new DOMMatrixReadOnly(transform).m42;
+      motion.cancel();
+      sheet.style.setProperty('--pull-y',origin+'px');
+    }
+    drag={sheet,x:t.clientX,y:t.clientY,origin,offset:origin,threshold:Math.min(100,Math.max(48,box.height*.19))};
     sheet.addEventListener('touchmove',pull,{passive:false});
   },{passive:true});
   document.addEventListener('touchend',e=>{
@@ -67,6 +78,7 @@
     release(drag.active && dy>=drag.threshold && dy>Math.abs(t.clientX-drag.x)*1.2);
   },{passive:true});
   document.addEventListener('touchcancel',()=>release(),{passive:true});
+  matchMedia('(orientation:landscape)').addEventListener('change',()=>release());
   for (const sheet of sheets) {
     sheet.addEventListener('click',event => {
       const r = sheet.getBoundingClientRect();
@@ -164,6 +176,11 @@
   observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
   window.addEventListener('popstate',()=>{
     const layer=stack.pop();
+    // WebKit may finish going back from Rules after the user has already
+    // dismissed Booking too. Don't let the restored fragment reopen it.
+    if(pending && location.hash==='#booking' && stack.includes(booking) && !booking.classList.contains('is-open')){
+      history.replaceState(null,'',location.pathname+location.search);
+    }
     if(layer && !pending && visible().includes(layer)){
       if(layer.tagName==='DIALOG')layer.close();
       else dismiss.get(layer)();
