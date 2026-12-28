@@ -66,10 +66,8 @@ get('add-quote').onclick=()=>addQuote();
 window.loadEditor=async()=>{
   try{
     const [stats,data]=await Promise.all([adminFetch('/api/admin/stats'),adminFetch('/api/studio')]);
-    showMetrics(stats);
     loadActivity();
-    loadDashboard();
-    get('metrics').textContent='Перегляди: '+stats.views+' · Створено записів: '+stats.orders+' · Оплачено: '+stats.paid;
+    get('metrics').textContent='Перегляди: '+stats.views;
     const labels=['30 хв, грн','60 хв, грн','90 хв, грн','120 хв, грн','Повторний візит, %','День народження, %','Військові, %'];
     get('amounts').replaceChildren(...data.prices.concat(data.discounts).map((value,i)=>{
       const field=document.createElement('label');
@@ -103,10 +101,6 @@ get('editor').onsubmit=e=>{
   const reviews=[...get('quotes').children].map(row=>({name:row.children[0].value,text:row.children[1].value}));
   saveEdit('studio',{prices:values.slice(0,4),discounts:values.slice(4),reviews},'тарифи й відгуки');
 };
-get('issue').onclick=()=>action(async()=>{
-  const result=await adminFetch('/api/admin/vouchers',{method:'POST',body:JSON.stringify({category:get('category').selectedIndex})});
-  get('voucher').textContent=result.code;
-});
 get('upload').onsubmit=e=>{
   e.preventDefault();
   const form=e.currentTarget, files=Array.from(get('file').files);

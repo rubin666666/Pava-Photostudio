@@ -56,7 +56,7 @@ test('changing daytime never submits a hidden time',async({page,isMobile})=>{
   }
   await expect(periods).toBeVisible();
   await slots.first().click();
-  const next=page.getByRole('button',{name:/Далі: контакти/});
+  const next=page.getByRole('button',{name:/Далі: деталі/});
   await expect(next).toBeEnabled();
   await periods.getByRole('button',{name:'Вечір'}).click();
   await expect(page.locator('#booking-time')).toHaveValue('');

@@ -120,11 +120,12 @@
 
   el('art-book').onclick=()=>{
     const notes=form.elements.notes;
-    const line=(pavaEnglish?'PAVA look — ':'Образ PAVA — ')+describe()+' · '+image.src.split('/').pop();
+    const line=(pavaEnglish?'PAVA look — ':'Образ PAVA — ')+describe().split(', ').slice(1).join(', ');
     const other=notes.value.split('\n').filter(s=>!s.startsWith((pavaEnglish?'PAVA look — ':'Образ PAVA — '))).join('\n');
     const value=[other,line].filter(Boolean).join('\n');
     if(value.length>notes.maxLength)return notifyUser((pavaEnglish?'Shorten your booking notes to add this look.':'Скороти коментар у бронюванні, щоб додати образ.'),true);
     notes.value=value;
+    chooseExample(image.src.split('/').pop(),palette[selected[0]]);
     document.querySelector('.hero-actions a').click();
   };
 

@@ -3,8 +3,7 @@ const {chromium}=require('playwright');
 const sharp=require('sharp');
 const base='http://127.0.0.1:31176';
 Object.assign(process.env,{
-  PORT:'31176',PUBLIC_URL:base,DB_PATH:':memory:',NODE_ENV:'test',ADMIN_TOKEN:'test-only',
-  SMTP_URL:'',LIQPAY_PRIVATE_KEY:'',LIQPAY_PUBLIC_KEY:''
+  PORT:'31176',PUBLIC_URL:base,DB_PATH:':memory:',NODE_ENV:'test',ADMIN_TOKEN:'test-only'
 });
 const {server,db}=require('../server');
 const pages=new Map(),resources=new Map(),external=new Set(),anchors=new Map();

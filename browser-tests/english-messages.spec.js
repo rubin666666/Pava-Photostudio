@@ -1,37 +1,35 @@
 const {test,expect}=require('@playwright/test');
-test.use({reducedMotion:'reduce',serviceWorkers:'block'});
-
-test('English booking translates conflicts and hides technical errors',async({page})=>{
-  let attempt=0;
-  await page.route('**/api/booking/orders',route=>{
-    if(++attempt===1)return route.fulfill({status:409,json:{error:'Час щойно зайняли.'}});
-    if(attempt===2)return route.fulfill({status:500,json:{error:'Невідома помилка'}});
-    return route.abort();
-  });
-  await page.route('**/api/booking/week?*',route=>route.fulfill({
-    json:[{date:new URL(route.request().url()).searchParams.get('date'),slots:['12:00']}]
-  }));
+test.use({serviceWorkers:'block'});
+test('English Telegram draft, copying and stale availability',async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copied=text}}));
+  await page.route('https://t.me/**',route=>route.abort());
+  await page.route(/\/api\/booking\/availability\?/,route=>route.fulfill({json:{slots:[]}}));
   await page.goto('/en');
-  await page.click('.price-popular a');
-  await page.locator('.calendar .times button').first().click();
-  await page.getByText('Next: contact details',{exact:false}).click();
-  await page.fill('#booking-form [name=name]','Guest');
-  await page.fill('#booking-form [name=phone]','+380000000000');
-  for(const expected of ['Someone just booked this slot','Could not create booking','Could not confirm your reservation']){
-    await page.click('#booking-submit');
-    await expect(page.locator('#form-status')).toContainText(expected);
-    await expect(page.locator('#booking-submit')).toBeEnabled();
-  }
+  await page.locator('.price-popular a').click();
+  await page.locator('.times button:enabled:visible').first().click();
+  await page.getByText('Next: details',{exact:false}).click();
+  await page.selectOption('#session-tone','red');
+  await page.fill('#party-size','2');
+  await page.click('#copy-session');
+  expect(await page.evaluate(()=>window.copied)).toMatch(/60 min[\s\S]*09:00–10:00[\s\S]*Red[\s\S]*Guests: 2/);
+  await expect(page.locator('#booking-modal')).not.toContainText(/[а-яіїє]/i);
+  await page.click('#booking-submit');
+  await expect(page.locator('#form-status')).toContainText('no longer available');
+  await expect(page.locator('#booking-time')).toHaveValue('');
 });
-
-test('English payment results distinguish expired, cancelled and missing bookings',async({page})=>{
-  await page.route('**/api/booking/manage',route=>route.fulfill({status:404}));
-  const url='**/api/booking/orders/sample/status';
-  for(const [status,expected] of [['expired','has expired'],['cancelled','has been cancelled'],['missing','Booking not found']]){
-    await page.route(url,route=>route.fulfill(status==='missing'?
-      {status:404,json:{error:'Бронювання не знайдено.'}}:{json:{status}}),{times:1});
-    await page.goto('/en?order=sample');
-    await expect(page.locator('.visit')).toContainText(expected);
-    await expect(page.locator('.visit')).not.toContainText(/[а-яіїє]/i);
-  }
+test('owner saves free and busy windows, published times reflect duration',async({page},info)=>{
+  const {today}=await (await page.request.get('/api/booking/config')).json();
+  const date=new Date(Date.parse(today)+(3+['desktop','iphone','android'].indexOf(info.project.name))*86400000).toISOString().slice(0,10);
+  await page.goto('/admin');
+  await page.fill('#admin-token','test-only');
+  await page.click('#admin-connect');
+  await expect(page.locator('#schedule-date')).toBeEnabled();
+  await page.fill('#schedule-date',date);
+  await page.locator('#schedule-date').blur();
+  const cell=time=>page.locator('#schedule-grid button[data-time="'+time+'"]');
+  for(const time of ['09:00','09:30','10:00','10:00'])await cell(time).click();
+  await page.click('#schedule-save');
+  await expect(page.locator('#schedule-status')).toContainText('Розклад збережено');
+  const result=await page.request.get('/api/booking/availability?packageId=60&date='+date);
+  expect(await result.json()).toEqual({date,slots:['09:00'],busy:['09:30','10:00']});
 });

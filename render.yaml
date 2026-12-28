@@ -10,10 +10,6 @@ services:
         value: /var/data/bookings.db
       - key: PUBLIC_URL
         sync: false
-      - key: LIQPAY_PUBLIC_KEY
-        sync: false
-      - key: LIQPAY_PRIVATE_KEY
-        sync: false
       - key: ADMIN_TOKEN
         generateValue: true
     disk:

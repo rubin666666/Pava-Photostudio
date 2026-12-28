@@ -65,7 +65,10 @@
       +(recipient?(en?'. Recipient: ':'. Отримувач: ')+recipient:'')
       +(en?'. Design: ':'. Дизайн: ')+design
       +(note?(en?'. Message: ':'. Побажання: ')+note:'');
-    dialog.querySelector('#gift-order').href='https://t.me/pavaphoto?text='+encodeURIComponent(message);
+    dialog.querySelector('#gift-order').href=telegramURL(message);
+    const text=dialog.querySelector('#gift-text');
+    text.value=message;
+    dialog.querySelector('#copy-gift').onclick=()=>copyRequest(text);
     dialog.querySelector('#gift-counter').textContent=wish.value.length+' / '+wish.maxLength;
     preview.setAttribute('aria-label',[title,design,who,time,note,sample].filter(Boolean).join(' · '));
     envelope.dataset.design=tone;

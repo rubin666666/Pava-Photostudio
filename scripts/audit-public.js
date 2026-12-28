@@ -5,7 +5,7 @@ const port = 31173;
 const baseURL = 'http://127.0.0.1:' + port;
 Object.assign(process.env, {
   PORT:String(port), PUBLIC_URL:baseURL, DB_PATH:':memory:', ADMIN_TOKEN:'test-only',
-  NODE_ENV:'test', SMTP_URL:'', LIQPAY_PRIVATE_KEY:'', LIQPAY_PUBLIC_KEY:''
+  NODE_ENV:'test'
 });
 const {server,db} = require('../server');
 const browsers = {

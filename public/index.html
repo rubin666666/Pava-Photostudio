@@ -657,7 +657,7 @@
       <section id="experience" class="info-card">
         <h2>Як проходить фотосесія</h2>
         <div class="journey">
-          <article><svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="21" rx="4"/><path d="M10 4v6m12-6v6M4 14h24M11 21l3 3 7-7"/></svg><h3>Обери час</h3><p>Від пів години до двох. Після оплати час закріплюється за тобою.</p></article>
+          <article><svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="21" rx="4"/><path d="M10 4v6m12-6v6M4 14h24M11 21l3 3 7-7"/></svg><h3>Обери час</h3><p>Від пів години до двох. Підтвердимо запис у Telegram.</p></article>
           <article><svg viewBox="0 0 32 32"><path d="M3 10h7l3-4h6l3 4h7v17H3z"/><circle cx="16" cy="18" r="6"/></svg><h3>Знімай у своєму ритмі</h3><p>Стань перед дзеркалом, увімкни музику й натисни на пульт. Змінюй пози та образи, коли захочеш.</p></article>
           <article><svg viewBox="0 0 32 32"><path d="M3 7h10l3 4h13v16H3zM16 14v9m-4-4 4 4 4-4"/></svg><h3>Забери всі кадри</h3><p>Протягом доби отримаєш посилання на приватну папку. Фото передаємо без ретуші.</p></article>
         </div>
@@ -740,6 +740,8 @@
             <textarea id="gift-wish" rows="2" maxlength="120" placeholder="Напиши кілька теплих слів…"></textarea>
           </label>
           <a class="cta-btn" id="gift-order" href="https://t.me/pavaphoto" target="_blank" rel="noopener">Замовити в Telegram ↗</a>
+          <button type="button" class="copy-request" id="copy-gift">Скопіювати повідомлення</button>
+          <textarea id="gift-text" aria-label="Ваше повідомлення" readonly hidden></textarea>
           <button id="gift-download" type="button">
             <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
             Завантажити зразок
@@ -870,7 +872,7 @@
         <div class="booking-modal-grid">
           <section>
             <h2>Забронювати фотосесію</h2>
-            <p class="section-text">Оберіть тариф, дату й вільний час. Слот резервується на 15 хвилин для оплати.</p>
+            <p class="section-text">Оберіть час і надішліть запит у Telegram. Запис підтвердить студія.</p>
 
             <form id="booking-form" class="booking-form">
               <label>
@@ -880,42 +882,23 @@
                 </select>
               </label>
 
-              <label>
-                Імʼя *
-                <input type="text" name="name" required maxlength="100" autocomplete="name" />
-              </label>
-
-              <label>
-                Телефон *
-                <input type="tel" name="phone" required maxlength="30" autocomplete="tel" placeholder="+380…" />
-              </label>
-
-              <label>
-                Email
-                <input type="email" name="email" maxlength="150" autocomplete="email" placeholder="Для підтвердження бронювання" />
-              </label>
-
-              <div class="inline-fields">
-                <label>
-                  Дата *
-                  <input type="date" name="date" id="booking-date" required />
-                </label>
-
-                <label>
-                  Час *
-                  <select name="time" id="booking-time" required disabled>
-                    <option value="">Спочатку оберіть тариф і дату</option>
-                  </select>
-                </label>
+              <input type="hidden" id="booking-date" name="date">
+              <input type="hidden" id="booking-time" name="time">
+              <div id="session-details" hidden>
+                <label>Фон<select id="session-tone">
+                  <option value="">Підкажіть із вибором</option>
+                  <option value="white">Білий</option><option value="black">Чорний</option>
+                  <option value="red">Червоний</option><option value="brown">Коричневий</option>
+                  <option value="several">Кілька фонів</option>
+                </select></label>
+                <label>Кількість людей<input type="number" id="party-size" min="1" step="1" value="1" required></label>
+                <div id="session-reference" hidden><img alt="" width="50" height="64"><button type="button">Прибрати фото</button></div>
+                <label>Коментар<textarea name="notes" rows="2" maxlength="280" placeholder="Побажання щодо залу або реквізиту"></textarea></label>
+                <a href="/rules" data-open-rules>Правила студії</a>
+                <label>Ваше повідомлення<textarea id="session-message" readonly rows="6"></textarea></label>
+                <button type="submit" id="booking-submit">Забронювати в Telegram ↗</button>
+                <button type="button" class="copy-request" id="copy-session">Скопіювати повідомлення</button>
               </div>
-
-              <label>
-                Коментар
-                <textarea name="notes" rows="3" maxlength="500" placeholder="Побажання щодо залу або реквізиту"></textarea>
-              </label>
-
-              <p class="booking-rules-notice">Переходячи до оплати, ви підтверджуєте, що ознайомилися з <a href="/rules" data-open-rules>правилами студії</a>.</p>
-              <button type="submit" id="booking-submit">Перейти до оплати</button>
               <p id="form-status" class="status" aria-live="polite"></p>
             </form>
           </section>
@@ -924,12 +907,8 @@
             <p class="intro-kicker">ВАШЕ БРОНЮВАННЯ</p>
             <h3 id="booking-summary-title">Оберіть тариф</h3>
             <p id="booking-summary-price" class="price-line">—</p>
-            <ul class="booking-summary-list">
-              <li>Показуємо лише доступні години</li>
-              <li>Інших зйомок у цей час не буде</li>
-              <li>Запис підтверджується після оплати</li>
-            </ul>
-            <p class="section-text booking-setup-note" id="booking-setup-note" hidden>Оплату ще не підключено. Форма працює у режимі підготовки.</p>
+            <p class="booking-help">Вибір часу не резервує його автоматично. Надішліть повідомлення й дочекайтеся відповіді студії.</p>
+            <a href="https://t.me/pavaphoto" target="_blank" rel="noopener noreferrer">@pavaphoto</a>
           </section>
         </div>
       </div>
@@ -954,9 +933,9 @@
       <a href="#services" aria-label="Студія"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></a>
       <a href="#pricing">Прайс</a><a href="#booking" data-open-booking>Запис</a>
     </nav>
-    <script src="app.js?v=4"></script>
-    <script src="schedule.js?v=4"></script>
-    <script src="gallery.js?v=17"></script>
+    <script src="app.js?v=5"></script>
+    <script src="schedule.js?v=5"></script>
+    <script src="gallery.js?v=18"></script>
     <script src="interactions.js?v=10"></script>
     <script src="studio.js?v=8"></script>
     <script src="/edition.js"></script>

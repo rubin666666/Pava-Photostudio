@@ -353,6 +353,19 @@ dialog:is(.sheet,.studio-dialog),.booking-modal-dialog{
     background:var(--border-strong);pointer-events:none
   }
 }
+#session-details:not([hidden]){display:grid;gap:.85rem;min-width:0;grid-column:1/-1}
+#session-details :is(input,select,textarea),#gift-text{width:100%;min-width:0;font:inherit}
+#session-details button,.copy-request{min-height:44px;border-radius:40px;font:inherit;cursor:pointer;padding:.6rem 1rem}
+#session-details button:not([type=submit]),#gift-window .copy-request{color:var(--text);background:var(--control-hover);border:1px solid var(--border-strong)}
+#session-reference:not([hidden]){display:flex;align-items:center;gap:1rem}
+#session-reference img{object-fit:cover;border-radius:8px}
+#session-message,#gift-text{line-height:1.45;color:var(--text);background:var(--surface-2);resize:vertical;overflow-wrap:anywhere}
+#booking-modal .calendar .times button:disabled,.calendar .week .unavailable strong{text-decoration:line-through;opacity:.65}
+#booking-modal .booking-help{margin-block:1rem;color:var(--muted)}
+#booking-modal [hidden],#gift-text[hidden]{display:none}
+#booking-modal .booking-summary{background:var(--surface-2);mask:none}
+#booking-modal .booking-summary a{color:var(--text);text-decoration:underline}
+#booking-modal .booking-form button:disabled{cursor:not-allowed}
 @media(prefers-reduced-motion:no-preference){
   body .notice:not(:empty){animation:toast-in .24s ease-out}
   .booking-modal .booking-modal-dialog{transition:translate .24s cubic-bezier(.2,.75,.3,1)}

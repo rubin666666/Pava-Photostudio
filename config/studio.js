@@ -19,8 +19,6 @@ module.exports = function studio({ app, dbRun, dbGet, dbAll, dbPath, requireAdmi
     dbRun('CREATE TABLE IF NOT EXISTS studio (id INTEGER PRIMARY KEY, settings TEXT)'),
     dbRun('CREATE TABLE IF NOT EXISTS media (file TEXT PRIMARY KEY, kind TEXT, caption TEXT, tone TEXT, genre TEXT)'),
     dbRun('CREATE TABLE IF NOT EXISTS visits (day TEXT PRIMARY KEY, views INTEGER NOT NULL)'),
-    dbRun('CREATE TABLE IF NOT EXISTS vouchers (code TEXT PRIMARY KEY, category INTEGER, until TEXT)'),
-    dbRun('CREATE TABLE IF NOT EXISTS management (order_id TEXT PRIMARY KEY, secret TEXT UNIQUE, voucher TEXT UNIQUE)'),
   ]);
   async function settings() {
     await ready;
@@ -101,7 +99,7 @@ module.exports = function studio({ app, dbRun, dbGet, dbAll, dbPath, requireAdmi
     res.json({counts,history,promo});
   });
   app.use('/api/admin',(req,res,next)=>{
-    const action={'/gallery-order':'Порядок галереї','/studio':'Тарифи й відгуки','/media':'Медіа','/announcement':'Оголошення'}['/'+req.path.split('/')[1]];
+    const action={'/schedule':'Розклад','/gallery-order':'Порядок галереї','/studio':'Тарифи й відгуки','/media':'Медіа','/announcement':'Оголошення'}['/'+req.path.split('/')[1]];
     if(action&&req.method!=='GET')res.once('finish',()=>{
       if(res.statusCode>=200&&res.statusCode<300)dbRun('INSERT INTO changes(action) VALUES(?)',[req.method+' · '+action]).catch(()=>console.error('Activity log unavailable'));
     });
@@ -126,22 +124,6 @@ module.exports = function studio({ app, dbRun, dbGet, dbAll, dbPath, requireAdmi
     await dbRun('INSERT OR REPLACE INTO gallery_layout VALUES(1,?)',[JSON.stringify(order)]);
     res.sendStatus(204);
   });
-  app.get('/api/admin/dashboard',requireAdmin,async(req,res)=>{
-    const month=DateTime.fromFormat(String(req.query.month),'yyyy-MM',{zone:'Europe/Kyiv'});
-    if(!month.isValid)return res.status(400).json({error:'Неправильний місяць.'});
-    const start=month.startOf('month').toISODate(),end=month.endOf('month').toISODate();
-    const intervals=await dbAll(`SELECT booking_date AS day,start_minutes AS start,end_minutes AS finish,status
-      FROM booking_orders WHERE booking_date BETWEEN ? AND ? AND
-      (status='paid' OR (status='pending_payment' AND expires_at>datetime('now')))
-      UNION ALL SELECT booking_date,start_minutes,end_minutes,'blocked' FROM blocked_slots
-      WHERE booking_date BETWEEN ? AND ? ORDER BY day,start`,[start,end,start,end]);
-    const series=await dbAll(`SELECT date(created_at) AS day,COUNT(*) AS total,
-      SUM(CASE WHEN status='paid' THEN 1 ELSE 0 END) AS paid
-      FROM booking_orders WHERE created_at>=date('now','-29 days') GROUP BY day ORDER BY day`);
-    const plans=await dbAll(`SELECT package_id AS id, COUNT(*) AS total FROM booking_orders
-      WHERE created_at>=date('now','-29 days') AND status='paid' GROUP BY package_id`);
-    res.json({intervals,series,plans,today:DateTime.utc().toISODate()});
-  });
   app.post('/api/view',async (_,res)=>{
     await ready;
     await dbRun("INSERT INTO visits VALUES(date('now'),1) ON CONFLICT(day) DO UPDATE SET views=views+1");
@@ -149,9 +131,7 @@ module.exports = function studio({ app, dbRun, dbGet, dbAll, dbPath, requireAdmi
   });
   app.get('/api/admin/stats',requireAdmin,async (_,res)=>{
     await ready;
-    res.json(await dbGet(`SELECT COUNT(*) orders, COUNT(CASE WHEN status='paid' THEN 1 END) paid,
-      (SELECT COALESCE(SUM(views),0) FROM visits WHERE day>=date('now','-29 days')) views
-      FROM booking_orders WHERE created_at>=date('now','-29 days')`));
+    res.json(await dbGet("SELECT COALESCE(SUM(views),0) views FROM visits WHERE day>=date('now','-29 days')"));
   });
   app.put('/api/admin/studio',requireAdmin,async (req,res)=>{
     const {prices,discounts,reviews}=req.body;
@@ -162,13 +142,6 @@ module.exports = function studio({ app, dbRun, dbGet, dbAll, dbPath, requireAdmi
     await ready;
     await dbRun('INSERT OR REPLACE INTO studio VALUES(1,?)',[JSON.stringify({prices,discounts,reviews})]);
     res.sendStatus(204);
-  });
-  app.post('/api/admin/vouchers',requireAdmin,async(req,res)=>{
-    if(![0,1,2].includes(req.body.category)) return res.sendStatus(400);
-    const code=crypto.randomBytes(10).toString('hex');
-    await ready;
-    await dbRun("INSERT INTO vouchers VALUES(?,?,datetime('now','+7 days'))",[code,req.body.category]);
-    res.json({code});
   });
   app.post('/api/admin/media',requireAdmin,express.raw({type:['image/jpeg','image/png','image/webp','video/mp4'],limit:'40mb'}),async(req,res)=>{
     const {kind,tone,genre}=req.query;

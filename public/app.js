@@ -1,22 +1,4 @@
 const pavaEnglish=document.documentElement.lang==='en';
-function bookingMessage(message,fallback){
-  const messages={
-    'Перевірте тариф, імʼя, телефон, дату та час.':'Check your session, name, phone number, date and time.',
-    'Перевірте адресу електронної пошти.':'Check your email address.',
-    'Цей час не входить у графік роботи студії.':'That time is outside studio hours.',
-    'Перевірте код знижки або оновіть тариф.':'Check your discount code or refresh the price.',
-    'Цей час недоступний.':'This time is not available.',
-    'Час щойно зайняли.':'Someone just booked this slot. Choose another time.',
-    'Код уже використано.':'This code has already been used.',
-    'Забагато спроб. Спробуйте трохи пізніше.':'Too many attempts. Please try again later.',
-    'Не вдалося зарезервувати слот.':'Could not reserve your time. Please try again.',
-    'Бронювання не знайдено.':'Booking not found. Please contact the studio.',
-    'Не вдалося перевірити оплату.':'Could not verify your payment. Please check again later.',
-    'Перенесення недоступне або час зайнятий.':'Rescheduling is closed or the selected time is no longer available.'
-  };
-  if(typeof message!=='string'||!Object.hasOwn(messages,message))return fallback;
-  return pavaEnglish?messages[message]:message;
-}
 const form = document.getElementById('booking-form');
 const statusEl = document.getElementById('form-status');
 const packageSelect = document.getElementById('booking-package');
@@ -25,7 +7,6 @@ const timeSelect = document.getElementById('booking-time');
 const submitButton = document.getElementById('booking-submit');
 const summaryTitle = document.getElementById('booking-summary-title');
 const summaryPrice = document.getElementById('booking-summary-price');
-const setupNote = document.getElementById('booking-setup-note');
 const bookingModal = document.getElementById('booking-modal');
 const closeBookingModalButton = document.getElementById('close-booking-modal');
 const bookingOpeners = Array.from(document.querySelectorAll('[data-open-booking]'));
@@ -80,12 +61,6 @@ function updateBodyScrollState() {
   document.body.classList.toggle('no-scroll', isAnyOverlayOpen());
 }
 
-function localIsoDate() {
-  const now = new Date();
-  const offset = now.getTimezoneOffset() * 60 * 1000;
-  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
-}
-
 function updatePackageSummary() {
   const selected = packages.find((item) => item.id === packageSelect?.value);
   if (!selected) {
@@ -105,6 +80,7 @@ async function loadBookingConfig() {
     const config = await response.json();
     packages = config.packages.map(item=>pavaEnglish?{...item,label:item.durationMinutes+' min'}:item);
     dateInput.min=config.today;
+    dateInput.max=config.lastDate;
     packages.forEach(item=>{
       const card=document.querySelector('[data-package-id="'+item.id+'"]')?.closest('.price-item');
       if(card)card.querySelector('.price-line').textContent=item.priceUah.toLocaleString(pavaEnglish?'en-GB':'uk-UA')+(pavaEnglish?' UAH':' грн');
@@ -120,8 +96,7 @@ async function loadBookingConfig() {
       pendingPackageId = '';
     }
     updatePackageSummary();
-    if (dateInput?.value) loadAvailability();
-    if (setupNote) setupNote.hidden = config.paymentConfigured;
+    if(bookingModal.classList.contains('is-open'))loadAvailability();
   } catch (_) {
     statusEl.textContent = (pavaEnglish?'Unable to load prices. Refresh the page.':'Не вдалося завантажити тарифи. Оновіть сторінку.');
   }
@@ -137,60 +112,18 @@ function selectBookingPackage(packageId) {
   pendingPackageId = '';
   updatePackageSummary();
   if (statusEl) statusEl.textContent = '';
-  loadAvailability();
 }
 
 function loadAvailability(){
   return window.refreshSchedule?.();
 }
 
-function submitToLiqPay(payment) {
-  const paymentForm = document.createElement('form');
-  paymentForm.method = 'POST';
-  paymentForm.action = payment.url;
-  paymentForm.innerHTML = `
-    <input type="hidden" name="data" value="${payment.data}">
-    <input type="hidden" name="signature" value="${payment.signature}">
-  `;
-  document.body.appendChild(paymentForm);
-  paymentForm.submit();
-}
-
-if (dateInput) dateInput.min = localIsoDate();
 packageSelect?.addEventListener('change', () => {
   pendingPackageId = '';
   updatePackageSummary();
   loadAvailability();
 });
-dateInput?.addEventListener('change', loadAvailability);
-
-if (form && statusEl) {
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if(!timeSelect.value||!form.reportValidity())return;
-    submitButton.disabled = true;
-    statusEl.textContent = (pavaEnglish?'Holding your slot…':'Резервуємо слот…');
-    const values = Object.fromEntries(new FormData(form).entries());
-    try {
-      const response = await fetch('api/booking/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
-      });
-      const result = await response.json();
-      if (!response.ok) {
-        statusEl.textContent=bookingMessage(result?.error,pavaEnglish?'Could not create booking.':'Не вдалося створити бронювання.');
-        return;
-      }
-      showReservation(result);
-    } catch {
-      statusEl.textContent = pavaEnglish?'Could not confirm your reservation. Check your connection or contact the studio.':'Не вдалося підтвердити резерв. Перевірте з’єднання або зверніться до студії.';
-    } finally {
-      submitButton.disabled = !!document.querySelector('#reservation');
-    }
-  });
-  loadBookingConfig().then(()=>window.refreshSchedule?.());
-}
+loadBookingConfig();
 
 function closeBookingModal() {
   if (!bookingModal) return;
@@ -206,7 +139,7 @@ function closeBookingModal() {
 function openBookingModal() {
   if (!bookingModal) return;
   lastFocusedElement ??= document.activeElement;
-  if (!document.querySelector('#reservation') && window.refreshSchedule) {
+  if (window.refreshSchedule) {
     setStep(false);
     refreshSchedule();
   }
@@ -214,7 +147,7 @@ function openBookingModal() {
   bookingModal.setAttribute('aria-hidden', 'false');
   bookingModal.removeAttribute('inert');
   updateBodyScrollState();
-  (document.querySelector('#reservation button') || form?.querySelector('select, input, textarea, button'))?.focus();
+  packageSelect.focus();
 }
 
 if (bookingModal) {

@@ -16,8 +16,8 @@ test('gallery, calendar, menu, rotation and enlarged text',async({page})=>{
   await page.locator('#book-photo').click();
   await page.selectOption('#booking-package','60');
   await page.locator('.times button').first().click();
-  await page.getByText('Далі: контакти').click();
-  await expect(page.locator('[name=notes]')).toHaveValue(/webp/);
+  await page.getByText('Далі: деталі').click();
+  await expect(page.locator('#session-message')).toHaveValue(/\?photo=IMG_.*webp/);
   await page.locator('#booking-modal [data-open-rules]').click();
   await page.keyboard.press('Escape');
   await expect(page.locator('#booking-modal')).toHaveClass(/is-open/);
@@ -82,7 +82,7 @@ test('studio preferences, gift preview and minimalist gallery',async({page})=>{
   await page.locator('#art-options button').filter({hasText:'Чорно-білий'}).click();
   await page.click('#art-book');
   await expect(page.locator('#booking-modal')).toHaveClass(/is-open/);
-  await expect(page.locator('[name=notes]')).toHaveValue(/червоний.*бічне.*чорно-білий/);
+  await expect(page.locator('[name=notes]')).toHaveValue(/бічне.*чорно-білий/);
   await page.keyboard.press('Escape');
   await expect(page.locator('#booking-modal')).not.toHaveClass(/is-open/);
   await page.click('#pricing [data-panel=gift]');
@@ -107,8 +107,7 @@ test('dashboard, theme and gallery order',async({page})=>{
   await page.goto('/admin');
   await page.fill('#admin-token','test-only');
   await page.click('#admin-connect');
-  await expect(page.locator('#chart button')).toHaveCount(30);
-  await expect(page.locator('#month-grid button').first()).toBeVisible();
+  await expect(page.locator('#schedule-grid button')).toHaveCount(24);
   await page.click('#theme');
   await expect(page.locator('body')).toHaveClass(/light/);
   await page.getByText('Порядок фото галереї',{exact:true}).click();

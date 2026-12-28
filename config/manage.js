@@ -1,75 +1,117 @@
 const { DateTime } = require('luxon');
-const { TIME_ZONE } = require('./booking');
-const nodemailer = require('nodemailer');
+const { PACKAGES, kyivNow, OPEN, CLOSE, STEP, WINDOW_DAYS } = require('./booking');
 
-const instant = (date,time) => DateTime.fromISO(date+'T'+time,{zone:TIME_ZONE});
-const key = req => String(req.headers.authorization||'').replace(/^Bearer /,'');
-module.exports = function manage({app,dbGet,dbRun,catalog,isDateWithinBookingWindow,getAvailableSlots,minutesFromTime,bookingRateLimit,publicUrl}) {
-  const mail = process.env.SMTP_URL && process.env.MAIL_FROM && publicUrl ?
-    nodemailer.createTransport(process.env.SMTP_URL) : null;
-  const find = secret => dbGet(`SELECT b.* FROM booking_orders b JOIN management m ON b.public_id=m.order_id
-    WHERE m.secret=? AND b.status='paid'`,[secret]);
-  async function notify(orderId) {
-    if(!mail) return;
-    const row=await dbGet('SELECT secret FROM management WHERE order_id=?',[orderId]);
-    if(!row) return;
-    const order=await find(row.secret);
-    if(!order?.email) return;
-    await mail.sendMail({from:process.env.MAIL_FROM,to:{address:order.email},subject:'PAVA · Ваш запис підтверджено',
-      text:`Чекаємо на вас ${order.booking_date} о ${order.start_time} за Києвом. Тривалість: ${order.duration_minutes} хв. Дніпро, вул. Королеви Єлизавети II, 16.\nКалендар та перенесення: ${publicUrl}/#manage=${row.secret}\nНе передавайте це приватне посилання іншим.`});
+const grid = Array.from({ length: (CLOSE - OPEN) / STEP }, (_, i) => {
+  const start = OPEN + i * STEP;
+  const time = [Math.floor(start / 60), start % 60].map(n => String(n).padStart(2, '0')).join(':');
+  return { time, start };
+});
+
+function inWindow(date, now) {
+  return typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)
+    && date >= now.toISODate() && date <= now.plus({ days: WINDOW_DAYS }).toISODate()
+    && DateTime.fromISO(date, { zone: now.zone }).isValid;
+}
+
+function availability({ date, times }, duration) {
+  const slots = [], busy = [];
+  const length = duration / STEP;
+  for (const [i, { time, status }] of times.entries()) {
+    if (status === 'closed' || status === 'past') continue;
+    const span = times.slice(i, i + length);
+    if (span.length === length && span.every(cell => cell.status === 'free')) slots.push(time);
+    else busy.push(time);
   }
-  async function quote(item,code,discounts) {
-    if(!code) return item.priceUah;
-    await dbRun(`UPDATE management SET voucher=NULL WHERE voucher=? AND order_id IN
-      (SELECT public_id FROM booking_orders WHERE status='expired' OR (status='pending_payment' AND expires_at<=datetime('now')))`,[code]);
-    const row=await dbGet(`SELECT category FROM vouchers WHERE code=? AND until>datetime('now')
-      AND NOT EXISTS(SELECT 1 FROM management WHERE voucher=code)`,[code]);
-    return row ? Math.round(item.priceUah*(100-discounts[row.category])/100) : null;
-  }
-  app.post('/api/booking/quote',async(req,res)=>{
-    const data=await catalog();
-    const item=data.packages.find(p=>p.id===req.body.packageId);
-    if(!item) return res.sendStatus(400);
-    const price=await quote(item,String(req.body.code||'').trim(),data.discounts);
-    res.json({price});
-  });
-  app.get('/api/booking/week',async(req,res)=>{
-    const {date}=req.query;
-    const item=(await catalog()).packages.find(p=>p.id===req.query.package);
-    if(!item||!isDateWithinBookingWindow(date)) return res.sendStatus(400);
-    const days=[];
-    for(let i=0;i<7;i++){
-      const day=instant(date,'12:00').plus({days:i}).toISODate();
-      if(!isDateWithinBookingWindow(day)) break;
-      const slots=await getAvailableSlots(day,item.durationMinutes);
-      days.push({date:day,slots});
+  return { date, slots, busy };
+}
+
+module.exports = function manage({ app, dbGet, dbAll, dbRun, catalog, requireAdmin }) {
+  async function schedule(first, last, now) {
+    // Older databases may contain confirmed appointments. Only read occupied intervals.
+    const legacy = await dbGet("SELECT 1 FROM sqlite_master WHERE type='table' AND name='booking_orders'");
+    const locks = await dbAll(`
+      SELECT booking_date, start_minutes, end_minutes FROM blocked_slots WHERE booking_date BETWEEN ?1 AND ?2
+      ${legacy ? `UNION ALL SELECT booking_date, start_minutes, end_minutes FROM booking_orders
+        WHERE booking_date BETWEEN ?1 AND ?2 AND status='paid'` : ''}`, [first, last]);
+    const rows = await dbAll('SELECT * FROM schedule WHERE day BETWEEN ? AND ?', [first, last]);
+    const days = [];
+    for (let date = first; date <= last; date = DateTime.fromISO(date, { zone: now.zone }).plus({ days: 1 }).toISODate()) {
+      const row = rows.find(r => r.day === date);
+      const cells = row ? JSON.parse(row.cells) : {};
+      const ranges = locks.filter(l => l.booking_date === date);
+      const times = grid.map(({ time, start }) => {
+        let status = cells[time] || 'closed';
+        if (date === now.toISODate() && start <= now.hour * 60 + now.minute) status = 'past';
+        else if (ranges.some(r => start < r.end_minutes && start + STEP > r.start_minutes)) status = 'locked';
+        return { time, status };
+      });
+      days.push({ date, times, revision: row?.revision ?? 0 });
     }
-    res.json(days);
+    return days;
+  }
+
+  app.get('/api/admin/schedule', requireAdmin, async (req, res) => {
+    const { date } = req.query;
+    const now = kyivNow();
+    if (!inWindow(date, now)) return res.status(400).json({ error: 'Перевірте дату.' });
+    const [day] = await schedule(date, date, now);
+    res.json(day);
   });
-  const canMove=order=>instant(order.booking_date,order.start_time).diffNow('hours').hours>=10;
-  app.get('/api/booking/manage',async(req,res)=>{
-    const order=await find(key(req));
-    if(!order) return res.sendStatus(404);
-    const start=instant(order.booking_date,order.start_time);
-    res.set('Cache-Control','no-store').json({id:order.public_id,date:order.booking_date,time:order.start_time,
-      packageId:order.package_id,canMove:canMove(order),start:start.toUTC().toISO(),end:start.plus({minutes:order.duration_minutes}).toUTC().toISO()});
+
+  app.put('/api/admin/schedule', requireAdmin, async (req, res) => {
+    const { date, revision, free, busy } = req.body || {};
+    const now = kyivNow();
+    if (!inWindow(date, now) || !Number.isSafeInteger(revision) || revision < 0 ||
+        !Array.isArray(free) || !Array.isArray(busy) || free.length + busy.length > grid.length)
+      return res.status(400).json({ error: 'Перевірте дату й години.' });
+
+    const [day] = await schedule(date, date, now);
+    const stale = () => res.status(409).json({ error: 'Розклад змінився. Оновіть дані перед збереженням.' });
+    if (day.revision !== revision) return stale();
+    const editable = new Set(day.times.filter(t => !['past', 'locked'].includes(t.status)).map(t => t.time));
+    const cells = {};
+    for (const [status, list] of Object.entries({ free, busy })) {
+      for (const time of list) {
+        if (!editable.delete(time)) return res.status(400).json({ error: 'Час недоступний або дублюється.' });
+        cells[time] = status;
+      }
+    }
+
+    // One conditional write prevents two tabs from overwriting one another, even on the first edit.
+    const data = JSON.stringify(cells);
+    const result = revision === 0
+      ? await dbRun('INSERT INTO schedule(day,revision,cells) VALUES(?,1,?) ON CONFLICT(day) DO NOTHING', [date, data])
+      : await dbRun('UPDATE schedule SET revision=revision+1, cells=? WHERE day=? AND revision=?', [data, date, revision]);
+    if (!result.changes) return stale();
+    for (const cell of day.times) {
+      if (!['past', 'locked'].includes(cell.status)) cell.status = cells[cell.time] || 'closed';
+    }
+    res.json({ ...day, revision: revision + 1 });
   });
-  app.patch('/api/booking/manage',bookingRateLimit,async(req,res)=>{
-    const order=await find(key(req));
-    if(!order) return res.sendStatus(404);
-    const {date,time}=req.body;
-    if(!canMove(order)||!isDateWithinBookingWindow(date)||!(await getAvailableSlots(date,order.duration_minutes)).includes(time))
-      return res.status(409).json({error:'Перенесення недоступне або час зайнятий.'});
-    const start=minutesFromTime(time),end=start+order.duration_minutes;
-    const result=await dbRun(`UPDATE booking_orders SET booking_date=?,start_time=?,start_minutes=?,end_minutes=?
-      WHERE public_id=? AND status='paid' AND booking_date=? AND start_time=?
-      AND NOT EXISTS(SELECT 1 FROM booking_orders WHERE booking_date=? AND start_minutes<? AND end_minutes>?
-      AND (status='paid' OR (status='pending_payment' AND expires_at>datetime('now'))))
-      AND NOT EXISTS(SELECT 1 FROM blocked_slots WHERE booking_date=? AND start_minutes<? AND end_minutes>?)`,
-      [date,time,start,end,order.public_id,order.booking_date,order.start_time,date,end,start,date,end,start]);
-    if(!result.changes) return res.status(409).json({error:'Час щойно зайняли.'});
-    notify(order.public_id).catch(()=>console.error('Mail delivery failed'));
-    res.sendStatus(204);
+
+  app.get('/api/booking/config', async (_, res) => {
+    const now = kyivNow();
+    res.json({
+      packages: (await catalog()).packages,
+      today: now.toISODate(),
+      lastDate: now.plus({ days: WINDOW_DAYS }).toISODate(),
+    });
   });
-  return {notify,quote};
+
+  function publicSchedule(count) {
+    return async (req, res) => {
+      const { date, packageId } = req.query;
+      const item = Object.values(PACKAGES).find(p => p.id === packageId);
+      const now = kyivNow();
+      if (!item || !inWindow(date, now)) return res.status(400).json({ error: 'Перевірте дату й тариф.' });
+      const end = DateTime.fromISO(date, { zone: now.zone }).plus({ days: count - 1 });
+      const last = DateTime.min(end, now.plus({ days: WINDOW_DAYS })).toISODate();
+      const rows = await schedule(date, last, now);
+      const days = rows.map(row => availability(row, item.durationMinutes));
+      res.json(count === 1 ? days[0] : { days });
+    };
+  }
+
+  app.get('/api/booking/week', publicSchedule(7));
+  app.get('/api/booking/availability', publicSchedule(1));
 };

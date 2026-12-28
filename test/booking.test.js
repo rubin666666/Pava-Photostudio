@@ -1,5 +1,4 @@
 const assert = require('node:assert/strict');
-const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
@@ -7,11 +6,9 @@ const { before, after, test } = require('node:test');
 
 const port = 31991;
 const baseUrl = `http://127.0.0.1:${port}`;
-const privateKey = 'test_private_key';
 const adminToken = 'test_admin_token_123';
 const dbPath = path.join(__dirname, '..', 'data', 'automated-test.db');
 let server;
-let orderId,secret;
 const future=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10);
 
 async function request(route, options = {}) {
@@ -32,9 +29,6 @@ before(async () => {
       PORT: String(port),
       DB_PATH: dbPath,
       PUBLIC_URL: baseUrl,
-      LIQPAY_PUBLIC_KEY: 'test_public_key',
-      LIQPAY_PRIVATE_KEY: privateKey,
-      SMTP_URL: '',
       ADMIN_TOKEN: adminToken,
       NODE_ENV: 'test',
     },
@@ -70,7 +64,7 @@ test('public, admin and error pages serve their required assets', async () => {
   }
   const admin = await request('/admin');
   assert.equal(admin.response.status, 200);
-  assert.match(admin.body, /Керування записами/);
+  assert.match(admin.body, /Розклад студії/);
   assert.equal((await request('/missing-page')).response.status, 404);
 });
 
@@ -79,87 +73,23 @@ test('public API does not expose the old customer list', async () => {
   assert.equal(response.status, 404);
 });
 
-test('invalid and past booking data is rejected', async () => {
-  const { response } = await request('/api/booking/orders', {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ packageId: '60', name: 'A', phone: '123', date: '2020-01-01', time: '10:00' }),
-  });
-  assert.equal(response.status, 400);
-});
-
-test('booking reserves its complete duration and prevents overlap', async () => {
-  const first = await request('/api/booking/orders', {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ packageId: '60', name: 'Test Client', phone: '+380501234567', date: future(10), time: '10:00' }),
-  });
-  assert.equal(first.response.status, 201);
-  assert.equal(first.body.payment.mode, 'liqpay');
-  orderId = first.body.order.publicId;
-  secret = first.body.secret;
-
-  const overlap = await request('/api/booking/orders', {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ packageId: '30', name: 'Second Client', phone: '+380671234567', date: future(10), time: '10:30' }),
-  });
-  assert.equal(overlap.response.status, 409);
-});
-
-test('signed LiqPay callback is idempotent and confirms payment', async () => {
-  const payload = { order_id: orderId, payment_id: 777, amount: 1599, status: 'sandbox' };
-  const data = Buffer.from(JSON.stringify(payload)).toString('base64');
-  const signature = crypto.createHash('sha1').update(`${privateKey}${data}${privateKey}`).digest('base64');
-  const form = new URLSearchParams({ data, signature });
-  const invalid=await request('/api/payments/liqpay/callback',{method:'POST',body:new URLSearchParams({data,signature:'invalid'})});
-  assert.equal(invalid.response.status,400);
-  for(const change of [{amount:1},{currency:'USD'},{status:'failure'}]){
-    const sample=Buffer.from(JSON.stringify({...payload,...change})).toString('base64');
-    const signed=crypto.createHash('sha1').update(privateKey+sample+privateKey).digest('base64');
-    await request('/api/payments/liqpay/callback',{method:'POST',body:new URLSearchParams({data:sample,signature:signed})});
-    assert.equal((await request('/api/booking/orders/'+orderId+'/status')).body.status,'pending_payment');
-  }
-  for (let index = 0; index < 2; index += 1) {
-    const result = await request('/api/payments/liqpay/callback', {
-      method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: form,
-    });
-    assert.equal(result.response.status, 200);
-  }
-  const status = await request(`/api/booking/orders/${orderId}/status`);
-  assert.equal(status.body.status, 'paid');
-});
-
-test('admin API requires a token and blocks availability', async () => {
-  assert.equal((await request('/api/admin/bookings')).response.status, 401);
-  const headers = { 'content-type': 'application/json', authorization: `Bearer ${adminToken}` };
-  const block = await request('/api/admin/blocks', {
-    method: 'POST', headers,
-    body: JSON.stringify({ date: future(11), start: '12:00', end: '13:00', reason: 'Test block' }),
-  });
-  assert.equal(block.response.status, 201);
-  const availability = await request('/api/booking/availability?date='+future(11)+'&package=30');
-  assert.equal(availability.body.slots.includes('12:00'), false);
-  assert.equal(availability.body.slots.includes('12:30'), false);
-  const body=JSON.stringify({packageId:'30',name:'Test',phone:'+380501234567',date:future(11),time:'12:00'});
-  assert.equal((await request('/api/booking/orders',{method:'POST',headers,body})).response.status,409);
-});
-
-test('private management link and blocked move',async()=>{
-  assert.equal((await request('/api/booking/manage',{headers:{authorization:'Bearer '+orderId}})).response.status,404);
-  const headers={authorization:'Bearer '+secret,'content-type':'application/json'};
-  const move=time=>request('/api/booking/manage',{method:'PATCH',headers,body:JSON.stringify({date:future(11),time})});
-  assert.equal((await move('12:00')).response.status,409);
-  assert.equal((await move('14:00')).response.status,204);
-  assert.equal((await request('/api/booking/manage',{headers})).body.time,'14:00');
-});
-
-test('editable prices and one-use discount checked server side',async()=>{
+test('owner publishes availability, public cannot reserve or override it',async()=>{
+  const date=future(3);
+  const url='/api/admin/schedule';
   const headers={authorization:'Bearer '+adminToken,'content-type':'application/json'};
-  const settings={prices:[1000,1599,1999,2299],discounts:[20,15,10],reviews:[{name:'A',text:'Review'}]};
-  assert.equal((await request('/api/admin/studio',{method:'PUT',headers,body:JSON.stringify(settings)})).response.status,204);
-  const {code}=(await request('/api/admin/vouchers',{method:'POST',headers,body:'{"category":0}'})).body;
-  const order=time=>request('/api/booking/orders',{method:'POST',headers,body:JSON.stringify({code,packageId:'30',name:'Test',phone:'+380501234567',date:future(12),time})});
-  assert.equal((await order('11:00')).body.order.priceUah,800);
-  assert.equal((await order('12:00')).response.status,409);
-  assert.equal((await request('/api/studio')).body.reviews[0].text,'Review');
+  const read=async id=>(await request('/api/booking/availability?date='+date+'&packageId='+id)).body;
+  assert.equal((await request(url+'?date='+date)).response.status,401);
+  assert.deepEqual((await read(60)).slots,[]);
+  const save=async body=>(await request(url,{method:'PUT',headers,body:JSON.stringify({date,revision:0,busy:[],...body})})).response.status;
+  assert.equal(await save({free:['09:10']}),400);
+  assert.equal(await save({free:['09:00'],busy:['09:00']}),400);
+  assert.equal(await save({free:['09:00','09:30','10:30','20:30'],busy:['10:00']}),200);
+  assert.equal(await save({free:[]}),409);
+  assert.deepEqual(await read(60),{date,slots:['09:00'],busy:['09:30','10:00','10:30','20:30']});
+  assert.deepEqual((await read(30)).slots,['09:00','09:30','10:30','20:30']);
+  for(const id of [90,120])assert.deepEqual((await read(id)).slots,[]);
+  assert.equal((await request('/api/booking/orders',{method:'POST'})).response.status,404);
+  assert.equal((await request('/api/booking/week?date=2020-01-01&packageId=30')).response.status,400);
 });
 
 test('public journal, responsive photos and install assets',async()=>{
@@ -225,23 +155,6 @@ test('gallery viewer files cover the entire collection and slow connections use 
       assert.ok(width>0&&height>0,id);
     }
   }
-});
-
-test('all session lengths respect closing time; cancellation releases the slot',async()=>{
-  const date=future(15);
-  for(const [duration,last] of [[30,'20:30'],[60,'20:00'],[90,'19:30'],[120,'19:00']]){
-    const {body}=await request('/api/booking/week?date='+date+'&package='+duration);
-    assert.equal(body[0].slots.at(-1),last);
-  }
-  const slots=async()=> (await request('/api/booking/availability?date='+date+'&package=120')).body.slots;
-  const {body,response}=await request('/api/booking/orders',{method:'POST',headers:{'content-type':'application/json'},
-    body:JSON.stringify({date,time:'19:00',packageId:'120',name:'Test Client',phone:'+380501234567'})});
-  assert.equal(response.status,201);
-  assert.equal((await slots()).includes('19:00'),false);
-  const cancelled=await request('/api/admin/bookings/'+body.order.publicId+'/status',{method:'PATCH',
-    headers:{authorization:'Bearer '+adminToken,'content-type':'application/json'},body:JSON.stringify({status:'cancelled'})});
-  assert.equal(cancelled.response.status,200);
-  assert.ok((await slots()).includes('19:00'));
 });
 
 test('every indexed page has a title, localized metadata and symmetric language links',async()=>{

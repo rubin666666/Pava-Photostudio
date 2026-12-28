@@ -1053,8 +1053,8 @@ async function shareLink(btn,url){
   }catch(err){if(err.name!=='AbortError')studioDialog((pavaEnglish?'PAVA link':'Посилання PAVA'),url);}
 };
 document.querySelector('#book-photo').onclick=()=>{
-  const notes=document.querySelector('[name=notes]');
-  notes.value=(notes.value+(pavaEnglish?'\nReference: ':'\nПриклад: ')+photoId(galleryTiles[currentIndex])).trim().slice(0,500);
+  const tile=galleryTiles[currentIndex];
+  chooseExample(photoId(tile),tile.dataset.tone);
   closeLightbox();
   document.querySelector('.hero-actions a').click();
 };

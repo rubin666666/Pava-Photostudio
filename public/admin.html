@@ -5,21 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#120f11" />
-    <title>Керування записами — Pava Photostudio</title>
+    <title>Розклад студії — Pava Photostudio</title>
     <link rel="icon" href="images/logo.png?v=2" />
     <link rel="stylesheet" href="/fonts/manrope/index.css">
     <link rel="stylesheet" href="/fonts/cormorant-garamond/index.css">
     <link rel="stylesheet" href="/legacy.css?v=5">
     <link rel="stylesheet" href="/styles.css?v=76" />
-    <link rel="stylesheet" href="admin.css?v=6" />
+    <link rel="stylesheet" href="admin.css?v=7" />
     <link rel="stylesheet" href="/edition.css" />
-    <link rel="stylesheet" href="/dashboard.css" />
+    <link rel="stylesheet" href="/dashboard.css?v=7" />
   </head>
   <body class="admin-page">
     <main class="admin-shell">
       <header class="admin-header">
         <a href="./" aria-label="Повернутися на сайт"><img src="images/logo-white.png?v=2" alt="" width="64" height="64" /></a>
-        <div><p class="intro-kicker">PAVA PHOTOSTUDIO</p><h1>Керування записами</h1></div>
+        <div><p class="intro-kicker">PAVA PHOTOSTUDIO</p><h1>Розклад студії</h1></div>
         <button type="button" id="theme">Світла тема</button>
       </header>
 
@@ -30,33 +30,33 @@
       </section>
 
       <div id="admin-content" hidden>
-        <section class="admin-panel overview">
-          <h2>Огляд за 30 днів</h2>
-          <div id="totals"></div>
-          <div class="chart-layout">
-            <div><h3>Створені записи</h3><div id="chart"></div><p class="legend">Бордовий — оплачені · сірий — решта</p><output id="chart-info"></output></div>
-            <div><h3>Оплачені тарифи</h3><div id="plan-chart"></div></div>
+        <section class="admin-panel" id="schedule">
+          <div class="admin-panel-heading">
+            <h2>Доступність студії</h2>
+            <button id="admin-logout" class="admin-secondary">Вийти</button>
           </div>
-        </section>
-        <section class="admin-panel">
-          <div class="admin-panel-heading"><h2>Зайнятість студії</h2><input type="month" aria-label="Місяць" id="period"></div>
-          <div id="month-grid"></div>
-          <p id="day-info" role="status"></p>
-        </section>
-        <section class="admin-toolbar">
-          <label>Показати записи від <input id="admin-from" type="date" /></label>
-          <button id="admin-refresh" type="button">Оновити</button>
-          <button id="admin-logout" class="admin-secondary" type="button">Вийти</button>
-        </section>
-
-        <section class="admin-panel">
-          <div class="admin-panel-heading"><h2>Бронювання</h2><span id="admin-count"></span></div>
-          <div class="admin-table-wrap">
-            <table>
-              <thead><tr><th>Дата</th><th>Клієнт</th><th>Тариф</th><th>Оплата</th><th>Дії</th></tr></thead>
-              <tbody id="admin-bookings"></tbody>
-            </table>
-          </div>
+          <fieldset id="schedule-controls">
+            <div class="schedule-row">
+              <label>Дата · Київ<input type="date" required id="schedule-date"></label>
+              <button id="admin-refresh" class="admin-secondary">Оновити</button>
+            </div>
+            <p>Натискайте на час, щоб змінити стан: закрито → вільно → зайнято. Кожна позначка — 30 хвилин.</p>
+            <div class="schedule-row">
+              <span>Увесь день:</span>
+              <button data-bulk="free">Відкрити</button>
+              <button data-bulk="busy">Зайняти</button>
+              <button data-bulk="closed">Закрити</button>
+            </div>
+            <div id="schedule-grid"></div>
+            <div class="schedule-row">
+              <button id="schedule-save" disabled>Зберегти розклад</button>
+              <output id="schedule-status"></output>
+            </div>
+            <details>
+              <summary>Попередні блокування</summary>
+              <div id="admin-blocks" class="admin-blocks"></div>
+            </details>
+          </fieldset>
         </section>
 
         <section class="admin-panel">
@@ -82,13 +82,12 @@
           </details>
           <details>
             <summary>Переходи й помилки за 30 днів</summary>
-            <div id="site-counts"></div><button type="button" id="report">Експорт CSV для Excel</button>
+            <p id="metrics"></p><div id="site-counts"></div><button type="button" id="report">Експорт CSV для Excel</button>
           </details>
           <details>
             <summary>Журнал змін контенту</summary>
             <label>Пошук<input type="search" id="find-action"></label><ol id="audit-list"></ol>
           </details>
-          <p id="metrics" hidden></p>
           <details>
             <summary>Порядок фото галереї</summary>
             <p>Перетягніть фото або використайте стрілки. Перші шість зображень видно до розгортання.</p>
@@ -106,12 +105,6 @@
             </form>
           </details>
           <details>
-            <summary>Видати одноразовий код після перевірки</summary>
-            <select id="category"><option>Повторний візит</option><option>День народження</option><option>Військові</option></select>
-            <button id="issue">Створити на 7 днів</button>
-            <output id="voucher"></output>
-          </details>
-          <details>
             <summary>Фото та відео</summary>
             <form id="upload">
               <label>Розділ<select name="kind"><option value="gallery">Галерея</option><option value="tour">Відеоогляд MP4</option><option value="props">Реквізит</option><option value="entrance">Вхід і маршрут</option></select></label>
@@ -125,23 +118,12 @@
             <div id="media-list"></div>
           </details>
         </section>
-        <section class="admin-panel">
-          <h2>Заблокувати час</h2>
-          <form id="block-form" class="admin-block-form">
-            <label>Дата <input name="date" type="date" required /></label>
-            <label>Від <input name="start" type="time" step="1800" required /></label>
-            <label>До <input name="end" type="time" step="1800" required /></label>
-            <label>Причина <input name="reason" maxlength="200" placeholder="Вихідний або технічна перерва" /></label>
-            <button type="submit">Заблокувати</button>
-          </form>
-          <div id="admin-blocks" class="admin-blocks"></div>
-        </section>
       </div>
     </main>
     <script src="/feedback.js"></script>
-    <script src="admin.js?v=4"></script>
-    <script src="dashboard.js"></script>
-    <script src="editor.js?v=5"></script>
+    <script src="admin.js?v=7"></script>
+    <script src="dashboard.js?v=7"></script>
+    <script src="editor.js?v=7"></script>
   </body>
 </html>
 

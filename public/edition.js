@@ -170,7 +170,7 @@
       const card=plans[i];
       plans.forEach(p=>p.classList.toggle('recommended',p===card));
       const result=document.querySelector('.plan-result');
-      const select=makeButton((pavaEnglish?'Book now →':'Забронювати →'),()=>card.querySelector('a').click());
+      const select=makeButton((pavaEnglish?'Book now →':'Забронювати →'),()=>{if(byCount)el('party-size').value=el('people-count').value;card.querySelector('a').click();});
       const extra=byCount&&Number(el('people-count').value)>4?(pavaEnglish?' + extra charge for each guest beyond four.':' + доплата за учасників понад чотири.'):'';
       result.replaceChildren((pavaEnglish?'We recommend ':'Рекомендуємо ')+card.querySelector('h3').textContent+' · '+card.querySelector('.price-line').textContent+extra+' ',select);
       document.querySelectorAll('.plan-options button').forEach((b,j)=>b.setAttribute('aria-pressed',String(!byCount&&j===i)));
@@ -207,7 +207,7 @@
   const meter=document.createElement('ol');
   meter.className='stages';
   meter.setAttribute('aria-label',(pavaEnglish?'Booking steps':'Етапи бронювання'));
-  [(pavaEnglish?'Time':'Час'),(pavaEnglish?'Contact':'Контакти'),(pavaEnglish?'Payment':'Оплата')].forEach(label=>{
+  [(pavaEnglish?'Time':'Час'),(pavaEnglish?'Details & Telegram':'Деталі й Telegram')].forEach(label=>{
     const li=document.createElement('li');
     li.textContent=label;meter.append(li);
   });

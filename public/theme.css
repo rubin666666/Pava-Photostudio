@@ -182,8 +182,8 @@ body:has(dialog[open],.nav-open,.booking-modal.is-open) .dock.visible,.no-scroll
   #studio-gallery .tile-heart:active{scale:.9}
   ::view-transition-old(root){animation:fade-print .36s ease both}
   ::view-transition-new(root){animation:develop .42s ease-out both}
+  @view-transition{navigation:auto}
 }
-@view-transition{navigation:auto}
 @keyframes fade-print{to{opacity:0}}
 @keyframes develop{from{opacity:0;filter:brightness(1.12) saturate(.35)}to{opacity:1;filter:none}}
 @media(prefers-reduced-motion:reduce){
