@@ -18,7 +18,7 @@ const slotPeriod=slot=>slot<'12:00'?0:slot<'17:00'?1:2;
 const [previousWeek,weekHeading,nextWeek]=calendar.querySelector('.week-controls').children;
 const nearest=calendar.querySelector('.nearest');
 const details=el('session-details');
-const tone=el('session-tone'), party=el('party-size'), draft=el('session-message');
+const tone=el('session-tone'), draft=el('session-message');
 const reference=el('session-reference');
 let example='';
 function chooseExample(file='',color=''){
@@ -45,31 +45,42 @@ async function copyRequest(field){
     notifyUser(pavaEnglish?'Select and copy the message for @pavaphoto':'Скопіюйте виділений текст для @pavaphoto');
   }
 }
-el('copy-session').onclick=()=>copyRequest(draft);
+el('copy-session').onclick=()=>{if(refreshDraft())copyRequest(draft);};
 function refreshDraft(){
   const pkg=packages.find(p=>p.id===packageSelect.value);
   if(!pkg||!timeSelect.value)return;
+  const quote=updatePackageSummary();
+  el('copy-session').disabled=!quote;
+  if(!quote){
+    draft.value='';
+    el('session-total').textContent=pavaEnglish?'Check the guest count. Children must be included in the total.':'Перевірте кількість людей. Дітей потрібно включити в загальну кількість.';
+    return false;
+  }
+  el('session-total').textContent=quote.price;
   const time=timeSelect.value;
   const end=new Date('2000-01-01T'+time+':00Z');
   end.setUTCMinutes(end.getUTCMinutes()+pkg.durationMinutes);
   draft.value=[
     pavaEnglish?'Hello! I’d like to book a session at PAVA.':'Вітаю! Хочу забронювати фотосесію в PAVA.',
-    pkg.label+' · '+summaryPrice.textContent,
-    dateInput.value.split('-').reverse().join('.')+' · '+time+'–'+end.toISOString().slice(11,16)+(pavaEnglish?' (Dnipro)':' (Дніпро)'),
+    (pavaEnglish?'Duration: ':'Тривалість: ')+pkg.label,
+    (pavaEnglish?'Date: ':'Дата: ')+dateInput.value.split('-').reverse().join('.'),
+    (pavaEnglish?'Time: ':'Час: ')+time+'–'+end.toISOString().slice(11,16)+(pavaEnglish?' (Dnipro)':' (Дніпро)'),
     (pavaEnglish?'Backdrop: ':'Фон: ')+tone.selectedOptions[0].textContent,
-    (pavaEnglish?'Guests: ':'Кількість людей: ')+party.value,
+    (pavaEnglish?'Guests: ':'Кількість людей: ')+quote.count,
+    (pavaEnglish?'Including children under 3 (free): ':'З них дітей до 3 років (безкоштовно): ')+quote.free,
+    quote.price,
     example&&(pavaEnglish?'Reference: ':'Приклад: ')+location.origin+(pavaEnglish?'/en':'/')+'?photo='+encodeURIComponent(example),
-    form.elements.notes.value.trim(),
-    pavaEnglish?'Could you confirm this time?':'Підтвердите, будь ласка, цей час?'
+    form.elements.notes.value.trim()&&(pavaEnglish?'Notes: ':'Коментар: ')+form.elements.notes.value.trim(),
+    pavaEnglish?'Could you confirm the time and final price?':'Підтвердьте, будь ласка, час і остаточну вартість.'
   ].filter(Boolean).join('\n');
-  el('copy-session').disabled=!party.validity.valid;
+  return true;
 }
-details.addEventListener('input',refreshDraft);
+details.addEventListener('input',()=>{
+  statusEl.textContent='';
+  refreshDraft();
+});
 calendar.hidden=true;
 dateInput.before(calendar);
-const step=document.createElement('p');
-step.className='intro-kicker';
-form.before(step);
 const forward=makeButton(pavaEnglish?'Next: details →':'Далі: деталі →',()=>setStep(true));
 const back=makeButton(pavaEnglish?'← Change time':'← Змінити час',()=>{
   setStep(false);
@@ -81,42 +92,73 @@ summaryPrice.after(summarySlot);
 let firstDay='',requestId=0;
 function setStep(second){
   form.dataset.stage=second?'2':'1';
-  statusEl.textContent='';
+  if(packages.length)statusEl.textContent='';
   packageSelect.parentElement.hidden=forward.hidden=second;
   calendar.hidden=second||!packageSelect.value;
   back.hidden=details.hidden=!second;
   if(second){
     refreshDraft();
-    tone.focus();
+    bookingModal.querySelector('.booking-modal-dialog').scrollTop=0;
+    tone.focus({preventScroll:true});
   }else forward.disabled=!timeSelect.value;
 }
 setStep(false);
 form.onsubmit=async event=>{
   event.preventDefault();
   if(details.hidden||!timeSelect.value||submitButton.disabled)return;
+  if(!refreshDraft())return;
+  const requestedDraft=draft.value;
+  let transferred=false;
   const id=requestId;
+  const requestedTime=timeSelect.value;
+  const selected=packages.find(p=>p.id===packageSelect.value);
   const query=new URLSearchParams({date:dateInput.value,packageId:packageSelect.value});
   submitButton.disabled=true;
   statusEl.textContent=pavaEnglish?'Checking the time…':'Перевіряємо час…';
   try{
-    const res=await fetch('/api/booking/availability?'+query,{cache:'no-store',signal:AbortSignal.timeout(7000)});
+    const [res,config]=await Promise.all([
+      fetch('/api/booking/availability?'+query,{cache:'no-store',signal:AbortSignal.timeout(7000)}),
+      getBookingConfig()
+    ]);
     if(!res.ok)throw Error();
     const day=await res.json();
-    if(id!==requestId||details.hidden||!bookingModal.classList.contains('is-open'))return;
+    if(id!==requestId||details.hidden||timeSelect.value!==requestedTime||!bookingModal.classList.contains('is-open'))return;
     if(!day.slots.includes(timeSelect.value)){
       setStep(false);
       refreshSchedule();
       statusEl.textContent=pavaEnglish?'That time is no longer available. Choose another.':'Цей час уже недоступний. Оберіть інший.';
+      statusEl.scrollIntoView({block:'nearest'});
+      return;
+    }
+    const current=config.packages.find(p=>p.id===selected.id);
+    if(!current)throw Error('Missing package');
+    if(current.priceUah!==selected.priceUah){
+      applyBookingConfig(config);
+      refreshDraft();
+      statusEl.textContent=pavaEnglish?'The price has changed. Check the new total before continuing.':'Ціна змінилася. Перевірте нову суму перед переходом у Telegram.';
+      statusEl.scrollIntoView({block:'nearest'});
       return;
     }
     if(!form.reportValidity())return;
-    refreshDraft();
+    if(!refreshDraft())return;
+    if(draft.value!==requestedDraft){
+      statusEl.textContent=pavaEnglish?'Your details changed. Review the message and try again.':'Дані змінилися. Перевірте повідомлення та повторіть спробу.';
+      return;
+    }
     statusEl.textContent=pavaEnglish?'If Telegram does not open, copy the message for @pavaphoto.':'Якщо Telegram не відкрився, скопіюйте повідомлення для @pavaphoto.';
     document.dispatchEvent(new Event('pava:telegram-booking'));
     location.assign(telegramURL(draft.value));
+    transferred=true;
   }catch{
-    if(id===requestId)statusEl.textContent=pavaEnglish?'Could not check availability. Retry or message @pavaphoto.':'Не вдалося перевірити час. Повторіть спробу або напишіть @pavaphoto.';
-  }finally{submitButton.disabled=false;}
+    if(id===requestId && !details.hidden && bookingModal.classList.contains('is-open')){
+      statusEl.textContent=pavaEnglish?'Could not check availability. Retry or message @pavaphoto.':'Не вдалося перевірити час. Повторіть спробу або напишіть @pavaphoto.';
+      statusEl.scrollIntoView({block:'nearest'});
+    }
+  }finally{
+    // A deep link can leave the tab active while the OS opens Telegram.
+    if(transferred)setTimeout(()=>{submitButton.disabled=false;},1200);
+    else submitButton.disabled=false;
+  }
 };
 const plus=(date,n)=>new Date(Date.parse(date)+86400000*n).toISOString().slice(0,10);
 const dayLabel=date=>new Date(date+'T12:00Z').toLocaleDateString(pavaEnglish?'en-GB':'uk-UA',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Kyiv'});
@@ -126,6 +168,9 @@ previousWeek.onclick=()=>{firstDay=plus(firstDay,-7);refreshSchedule();};
 nextWeek.onclick=()=>{firstDay=plus(firstDay,7);refreshSchedule();};
 function clearTime(){
   timeSelect.value='';
+  draft.value='';
+  el('copy-session').disabled=true;
+  el('session-total').textContent='';
   forward.disabled=true;
   summarySlot.textContent='';
 }
@@ -168,7 +213,7 @@ function showDay(day,button){
   showPeriod(slotPeriod(day.slots[0]||starts[0]));
 }
 async function fetchWeek(date,id){
-  const response=await fetch('/api/booking/week?'+new URLSearchParams({date,packageId:id}));
+  const response=await fetch('/api/booking/week?'+new URLSearchParams({date,packageId:id}),{cache:'no-store',signal:AbortSignal.timeout(8000)});
   if(!response.ok)throw Error();
   return (await response.json()).days;
 }

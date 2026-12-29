@@ -9,12 +9,14 @@ test.beforeEach(async({page})=>{
   });
 });
 
-test('rapid gallery navigation starts immediately and ignores stale responses',async({page})=>{
+for(const slow of [false,true]){
+test((slow?'3G: ':'')+'rapid gallery navigation starts immediately and ignores stale responses',async({page})=>{
+  if(slow)await page.setExtraHTTPHeaders({ECT:'3g'});
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   let release;
   const hold=new Promise(resolve=>{release=resolve;});
-  await page.route('**/images/viewer/IMG_0243.*',async route=>{
+  await page.route(slow?'**/photo/640/IMG_0243.*':'**/images/viewer/IMG_0243.*',async route=>{
     await hold;
     await route.continue().catch(()=>{});
   });
@@ -24,7 +26,8 @@ test('rapid gallery navigation starts immediately and ignores stale responses',a
   await page.waitForFunction(()=>document.querySelector('#studio-gallery .tile:nth-child(2) img').naturalWidth);
   await frames.first().click();
   const picture=page.locator('#gallery-lightbox-image');
-  await expect.poll(()=>picture.evaluate(img=>img.naturalWidth)).toBeGreaterThan(1200);
+  await expect.poll(()=>picture.evaluate(img=>img.naturalWidth)).toBeGreaterThan(slow?0:1200);
+  if(slow)await expect(picture).toHaveAttribute('src',/photo\/640\//);
   const next=page.locator('.gallery-lightbox-next');
   try{
     const immediate=await next.evaluate(button=>{
@@ -46,6 +49,7 @@ test('rapid gallery navigation starts immediately and ignores stale responses',a
     expect(errors).toEqual([]);
   }finally{release();}
 });
+}
 
 test('gallery falls back from AVIF to WebP and lets visitors retry a failed frame',async({page})=>{
   let offline=true;

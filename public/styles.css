@@ -1378,7 +1378,6 @@ textarea:focus {
   .booking-form > label:nth-of-type(4),
   .booking-form > label:nth-of-type(5),
   .booking-form > .inline-fields,
-  .booking-form > .booking-rules-notice,
   .booking-form > button,
   .booking-form > .status {
     grid-column: 1 / -1;

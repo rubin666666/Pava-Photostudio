@@ -90,7 +90,7 @@ test('studio preferences, gift preview and minimalist gallery',async({page})=>{
   await page.fill('#gift-name','Марія');
   await page.selectOption('#gift-time','90 хв');
   await expect(page.locator('.envelope')).toHaveAttribute('aria-expanded','true');
-  expect(new URL(await page.getAttribute('#gift-order','href')).searchParams.get('text')).toContain('90 хв. Отримувач: Марія');
+  expect(new URL(await page.getAttribute('#gift-order','href')).searchParams.get('text')).toContain('Тривалість: 90 хв\nОтримувач: Марія');
   await page.keyboard.press('Escape');
   await page.click('[data-panel=layouts]');
   await page.getByRole('button',{name:'Мозаїка'}).click();

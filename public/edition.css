@@ -82,14 +82,9 @@
 .stages li{flex:1;border-top:3px solid var(--border-strong);padding-top:.45rem;font-size:.8rem;color:var(--muted)}
 .stages li.reached{color:var(--paper);border-color:var(--rose)}
 .stages li[aria-current=step]{color:var(--blush)}
-.stages+.intro-kicker{display:none}
 .booking-modal-grid .booking-summary{align-self:start;background:linear-gradient(150deg,#521827,#21151a 65%);mask:radial-gradient(circle at left 53%,transparent 10px,black 11px) left/51% 100%,radial-gradient(circle at right 53%,transparent 10px,black 11px) right/51% 100%;mask-repeat:no-repeat}
-.booking-summary-list{border-top:1px dashed var(--border-strong);padding-top:1rem;margin-top:1.35rem}
 .booking-summary .price-line{font-size:2.6rem}
 .calendar .week button[aria-pressed=true],.calendar .times button[aria-pressed=true]{background:linear-gradient(125deg,#ae344c,#671224);box-shadow:0 4px 15px #7b182b44;border-color:#da7186}
-.visit.confirmed{background:radial-gradient(ellipse at top,#6e2132,#21151a 72%);text-align:center;padding:clamp(1.5rem,5vw,3rem);font-size:1.16rem}
-.visit.confirmed:before{content:'✓';display:grid;place-items:center;width:64px;height:64px;margin:auto;border-radius:50%;border:1px solid var(--blush);font-size:2rem;animation:verified .65s ease-out}
-@keyframes verified{from{opacity:0;scale:.4;rotate:-20deg}}
 .notice:not(:empty),.studio-dialog{background:#2c1c21;color:var(--paper);border:1px solid #a35162;border-radius:var(--radius-md);box-shadow:0 18px 55px #0007;padding:1rem 1.4rem}
 .notice:not(:empty){position:fixed;bottom:5rem;left:50%;translate:-50%;max-width:90vw;z-index:4000;pointer-events:none}
 .studio-dialog{margin:auto;width:min(420px,92vw)}
@@ -182,5 +177,5 @@
   .nav-open #site-menu a:last-child{margin-top:.35rem;font-size:.95rem}
 }
 @media(prefers-reduced-motion:reduce){
-  .gallery-large .tile:not(.loaded),.visit.confirmed:before{animation:none}
+  .gallery-large .tile:not(.loaded){animation:none}
 }

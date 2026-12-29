@@ -5,6 +5,7 @@
   const fields=dialog.querySelector('.gift-fields');
   const name=dialog.querySelector('#gift-name');
   const duration=dialog.querySelector('#gift-time');
+  const format=dialog.querySelector('#gift-format');
   const wish=dialog.querySelector('#gift-wish');
   const download=dialog.querySelector('#gift-download');
   const ctx=preview.getContext('2d');
@@ -55,16 +56,21 @@
     const radio=fields.querySelector('input:checked');
     const tone=radio.value;
     const {base,light,ink,foil}=designs[tone];
-    const recipient=name.value.trim();
+    const recipient=name.value.trim().replace(/\s+/g,' ');
     const who=recipient || (en?'For you':'Для тебе');
     const note=wish.value.trim().replace(/\s+/g,' ');
     const design=radio.parentElement.textContent.trim();
     const title=en?'GIFT CERTIFICATE':'ПОДАРУНКОВИЙ СЕРТИФІКАТ';
     const time=duration.value;
-    const message=(en?'I’d like to order a PAVA gift certificate for ':'Хочу замовити сертифікат PAVA на ')+time
-      +(recipient?(en?'. Recipient: ':'. Отримувач: ')+recipient:'')
-      +(en?'. Design: ':'. Дизайн: ')+design
-      +(note?(en?'. Message: ':'. Побажання: ')+note:'');
+    const message=[
+      en?'Hello! I’d like to order a PAVA gift certificate.':'Вітаю! Хочу замовити подарунковий сертифікат PAVA.',
+      (en?'Format: ':'Формат: ')+format.selectedOptions[0].textContent,
+      (en?'Duration: ':'Тривалість: ')+time,
+      recipient&&(en?'Recipient: ':'Отримувач: ')+recipient,
+      (en?'Design: ':'Дизайн: ')+design,
+      note&&(en?'Message: ':'Побажання: ')+note,
+      en?'Could you confirm the price and delivery options?':'Підкажіть, будь ласка, вартість і як можна отримати сертифікат.'
+    ].filter(Boolean).join('\n');
     dialog.querySelector('#gift-order').href=telegramURL(message);
     const text=dialog.querySelector('#gift-text');
     text.value=message;

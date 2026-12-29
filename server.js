@@ -197,7 +197,7 @@ if (dbPath !== ':memory:' && process.env.NODE_ENV !== 'test') {
   setInterval(backup,3600000).unref();
   backup();
 }
-const server = app.listen(PORT, () => {
+const server = app.listen(PORT, process.env.PAVA_HOST || undefined, () => {
   console.log(`Pava Photostudio is running on http://localhost:${PORT}`);
 });
 

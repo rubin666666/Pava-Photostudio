@@ -16,6 +16,7 @@ const rulesModal = document.getElementById('rules-modal');
 const closeRulesModalButton = document.getElementById('close-rules-modal');
 const rulesOpeners = Array.from(document.querySelectorAll('[data-open-rules]'));
 let packages = [];
+let loadingPrices = false;
 let lastFocusedElement = null;
 let rulesTrigger = null;
 function returnFocus(trigger) {
@@ -61,6 +62,10 @@ function updateBodyScrollState() {
   document.body.classList.toggle('no-scroll', isAnyOverlayOpen());
 }
 
+function bookingAmount(value) {
+  return value.toLocaleString(pavaEnglish?'en-GB':'uk-UA')+(pavaEnglish?' UAH':' грн');
+}
+
 function updatePackageSummary() {
   const selected = packages.find((item) => item.id === packageSelect?.value);
   if (!selected) {
@@ -69,37 +74,59 @@ function updatePackageSummary() {
     return;
   }
   if (summaryTitle) summaryTitle.textContent = selected.label;
-  if (summaryPrice) summaryPrice.textContent = `${selected.priceUah.toLocaleString(pavaEnglish?'en-GB':'uk-UA')} ${pavaEnglish?'UAH':'грн'}`;
+  const guests = document.getElementById('party-size');
+  const children = document.getElementById('party-under-three');
+  const count = guests.valueAsNumber;
+  const free = children.valueAsNumber;
+  children.max = guests.validity.valid ? String(count) : '';
+  const extra = Math.max(0,count-free-4);
+  const total = selected.priceUah + extra*149;
+  const valid = guests.validity.valid && children.validity.valid && Number.isSafeInteger(total);
+  summaryPrice.textContent = valid ? bookingAmount(total) : '—';
+  if (!valid) return null;
+  const breakdown = extra ? bookingAmount(selected.priceUah)+' + '+extra+' × '+bookingAmount(149)+' = ' : '';
+  return {count,free,price:(pavaEnglish?'Total before discounts: ':'Разом без знижок: ')+breakdown+bookingAmount(total)};
+}
+
+async function getBookingConfig() {
+  const response = await fetch('/api/booking/config',{cache:'no-store',signal:AbortSignal.timeout(8000)});
+  if (!response.ok) throw Error('config');
+  return response.json();
+}
+
+function applyBookingConfig(config) {
+  const selected = pendingPackageId || packageSelect.value;
+  packages = config.packages.map(item=>pavaEnglish?{...item,label:item.durationMinutes+' min'}:item);
+  dateInput.min=config.today;
+  dateInput.max=config.lastDate;
+  packageSelect.replaceChildren(packageSelect.options[0]);
+  for(const item of packages){
+    const card=document.querySelector('[data-package-id="'+item.id+'"]')?.closest('.price-item');
+    const price=bookingAmount(item.priceUah);
+    if(card)card.querySelector('.price-line').textContent=price;
+    packageSelect.add(new Option(item.label+' — '+price,item.id));
+  }
+  if (packages.some(item=>item.id===selected)) packageSelect.value=selected;
+  pendingPackageId='';
+  updatePackageSummary();
 }
 
 async function loadBookingConfig() {
   if (document.documentElement.hasAttribute('data-preview')) return;
-  if (!packageSelect) return;
+  if (!packageSelect || loadingPrices) return;
+  loadingPrices=true;
+  const retry=document.getElementById('retry-prices');
+  retry.hidden=true;
+  statusEl.textContent=pavaEnglish?'Loading prices…':'Завантажуємо тарифи…';
   try {
-    const response = await fetch('api/booking/config');
-    if (!response.ok) throw new Error('config');
-    const config = await response.json();
-    packages = config.packages.map(item=>pavaEnglish?{...item,label:item.durationMinutes+' min'}:item);
-    dateInput.min=config.today;
-    dateInput.max=config.lastDate;
-    packages.forEach(item=>{
-      const card=document.querySelector('[data-package-id="'+item.id+'"]')?.closest('.price-item');
-      if(card)card.querySelector('.price-line').textContent=item.priceUah.toLocaleString(pavaEnglish?'en-GB':'uk-UA')+(pavaEnglish?' UAH':' грн');
-    });
-    packages.forEach((item) => {
-      const option = document.createElement('option');
-      option.value = item.id;
-      option.textContent = `${item.label} — ${item.priceUah.toLocaleString(pavaEnglish?'en-GB':'uk-UA')} ${pavaEnglish?'UAH':'грн'}`;
-      packageSelect.appendChild(option);
-    });
-    if (pendingPackageId && packages.some((item) => item.id === pendingPackageId)) {
-      packageSelect.value = pendingPackageId;
-      pendingPackageId = '';
-    }
-    updatePackageSummary();
+    applyBookingConfig(await getBookingConfig());
+    statusEl.textContent='';
     if(bookingModal.classList.contains('is-open'))loadAvailability();
   } catch (_) {
-    statusEl.textContent = (pavaEnglish?'Unable to load prices. Refresh the page.':'Не вдалося завантажити тарифи. Оновіть сторінку.');
+    statusEl.textContent=pavaEnglish?'Cannot load prices. Check your connection and try again.':'Не вдалося завантажити тарифи. Перевірте з’єднання та спробуйте ще раз.';
+    retry.hidden=false;
+  } finally {
+    loadingPrices=false;
   }
 }
 
@@ -124,6 +151,7 @@ packageSelect?.addEventListener('change', () => {
   updatePackageSummary();
   loadAvailability();
 });
+document.getElementById('retry-prices')?.addEventListener('click',loadBookingConfig);
 loadBookingConfig();
 
 function closeBookingModal() {
@@ -153,7 +181,8 @@ function openBookingModal() {
   bookingModal.setAttribute('aria-hidden', 'false');
   bookingModal.removeAttribute('inert');
   updateBodyScrollState();
-  packageSelect.focus();
+  bookingModal.querySelector('.booking-modal-dialog').scrollTop=0;
+  packageSelect.focus({preventScroll:true});
 }
 
 if (bookingModal) {
@@ -189,7 +218,8 @@ if (rulesModal) {
     rulesModal.setAttribute('aria-hidden', 'false');
     rulesModal.removeAttribute('inert');
     updateBodyScrollState();
-    rulesModal.querySelector('button')?.focus();
+    rulesModal.querySelector('.rules-modal-dialog').scrollTop=0;
+    rulesModal.querySelector('button')?.focus({preventScroll:true});
   };
   const closeRulesModal = () => {
     rulesModal.classList.remove('is-open');

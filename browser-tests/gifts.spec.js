@@ -16,6 +16,8 @@ for(const lang of ['uk','en']){
     const note=en?'May you always see the best in yourself!':'Нехай ці миті залишаться з тобою назавжди!';
     await gift.locator('#gift-name').fill(name);
     await gift.locator('#gift-wish').fill(note);
+    await expect(gift.locator('#gift-text')).toHaveValue(en?/Format: Digital certificate/:/Формат: Електронний сертифікат/);
+    await gift.locator('#gift-format').selectOption('card');
     const palette=new Set();
     for(const tone of ['burgundy','graphite','cream']){
       await gift.locator('[value='+tone+']').check();
@@ -26,6 +28,8 @@ for(const lang of ['uk','en']){
       const message=new URL(await gift.locator('#gift-order').getAttribute('href')).searchParams.get('text');
       expect(message).toContain(note);
       expect(message).toContain(name);
+      expect(message).toContain(en?'Format: Printed card':'Формат: Друкована листівка');
+      expect(await gift.locator('#gift-text').inputValue()).toBe(message);
     }
     expect(palette.size).toBe(3);
     const ready=page.waitForEvent('download');
@@ -39,6 +43,14 @@ for(const lang of ['uk','en']){
     if(!en)await page.screenshot({path:info.outputPath('gift.png'),scale:'css'});
     await gift.locator('#gift-name').fill('Щ'.repeat(40));
     await gift.locator('#gift-wish').fill('Ж'.repeat(120));
+    const longMessage=new URL(await gift.locator('#gift-order').getAttribute('href')).searchParams.get('text');
+    expect(longMessage).toContain('Щ'.repeat(40));
+    expect(longMessage).toContain('Ж'.repeat(120));
+    const longDownload=page.waitForEvent('download');
+    await gift.locator('#gift-download').click();
+    const longPng=await readFile(await (await longDownload).path());
+    expect(longPng.toString('base64')===await preview.evaluate(c=>c.toDataURL().split(',')[1])).toBe(true);
+    expect(longPng.equals(png)).toBe(false);
     for(const [width,height] of [[320,568],[568,320],[844,390],[900,640],[1440,900],[3840,2160]]){
       await page.setViewportSize({width,height});
       await expect.poll(()=>gift.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);

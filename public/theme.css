@@ -143,17 +143,17 @@
 [data-theme=light] .footer{background:var(--paper-grain),linear-gradient(var(--surface),var(--surface-2))}
 [data-theme=light] .footer::before{color:#744927;opacity:.055}
 [data-theme=light] .dock a.current{background:var(--surface-2)}
-[data-theme=light] :is(.main-page,.sheet,.booking-modal,.journal-page) :is(h1,h2,h3,h4,summary,.section-text,.intro-lead,.feature-list,.faq-list p,.price-line,.rules-modal-content,.booking-summary-list){color:var(--text)}
+[data-theme=light] :is(.main-page,.sheet,.booking-modal,.journal-page) :is(h1,h2,h3,h4,summary,.section-text,.intro-lead,.feature-list,.faq-list p,.price-line,.rules-modal-content){color:var(--text)}
 [data-theme=light] #pricing .links button:hover{color:white}
 [data-theme=light] :is(#pricing .price-item:not(.price-popular) .price-cta,#services .links button,.gallery-bar button,.gallery-actions button,.footer-socials a):is(:hover,:focus-visible){color:var(--text)}
 [data-theme=light] .gallery-bar button[aria-pressed=true]{background:var(--text);color:var(--bg)}
 [data-theme=light] :is(.sheet,.sheet select,.sheet input,.booking-modal input,.booking-modal select,.booking-modal textarea){background:var(--surface);color:var(--text);color-scheme:light}
 [data-theme=light] .sheet :is(.equipment-card,.journey article,.intro-point,.guide,.faq-list details){background:var(--surface-3);border-color:var(--border)}
-[data-theme=light] :is(#match-plan,.plan-result button,#reservation button,.booking-form>button[type=button]:first-of-type,.studio-dialog button[value=ok]){color:white}
+[data-theme=light] :is(#match-plan,.plan-result button,.booking-form>button[type=button]:first-of-type,.studio-dialog button[value=ok]){color:white}
 [data-theme=light] .journal-page{background-image:var(--paper-grain)}
 [data-theme=light] #atelier .intro-kicker{color:var(--rose)}
 [data-theme=light] .split-frame span{color:white}
-[data-theme=light] :is(.booking-summary,.visit,.notice:not(.error),.studio-dialog){background:var(--surface-2);color:var(--text)}
+[data-theme=light] :is(.booking-summary,.notice:not(.error),.studio-dialog){background:var(--surface-2);color:var(--text)}
 [data-theme=light] :is(.booking-modal,.sheet) a:not(.cta-btn){color:var(--rose)}
 [data-theme=light] .journal-page a.story-card{color:var(--text)}
 

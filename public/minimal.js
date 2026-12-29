@@ -185,6 +185,13 @@
       if(layer.tagName==='DIALOG')layer.close();
       else dismiss.get(layer)();
     }
+    // Restoring a fragment can discard the focus restored by dialog.close().
+    if(layer?.tagName==='DIALOG' && !layer.open){
+      const trigger=document.querySelector('[data-panel][aria-controls="'+layer.id+'"]');
+      requestAnimationFrame(()=>{
+        if(trigger?.offsetWidth && !visible().length)trigger.focus({preventScroll:true});
+      });
+    }
     pending=false;
     scheduleSync();
   });

@@ -4,6 +4,13 @@
 !server.js
 !config/
 !public/
+# Retired slideshow exports. Gallery files are separate, keep those.
+public/images/main/hero-mobile.webp
+public/images/main/hero-wide.webp
+public/images/main/IMG_1184.webp
+public/images/main/IMG_1305.webp
+public/images/main/IMG_3964.webp
+public/images/main/IMG_4463.webp
 !scripts/
 scripts/*
 !scripts/backup.js

@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="/theme.css" />
     <link rel="stylesheet" href="/hero.css?v=3">
     <link rel="stylesheet" href="/gallery-enhancements.css">
-    <link rel="stylesheet" href="/details.css">
+    <link rel="stylesheet" href="/details.css?v=2">
     <link rel="manifest" href="/site.webmanifest">
     <link rel="apple-touch-icon" href="/icon/192.png">
     <link rel="alternate" hreflang="uk" href="__BASE__/">
@@ -120,8 +120,8 @@
           <a class="cta-btn cta-btn-ghost" href="#gallery">Перейти в галерею</a>
         </div>
       </div>
-      <a class="hero-scroll" href="#about" aria-label="Прогорнути далі">
-        Прогорнути далі
+      <a class="hero-scroll" href="#about" aria-label="Прокрутити вниз">
+        Прокрутити вниз
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="6 9 12 15 18 9"/>
         </svg>
@@ -622,7 +622,7 @@
             </article>
             <article class="intro-point">
               <h3>Камера за дзеркалом</h3>
-              <p>Схована камера та пульт допомагають розслабитись і не думати про фотографа.</p>
+              <p>Камера за дзеркалом спрацьовує, коли ти натискаєш кнопку на пульті.</p>
             </article>
             <article class="intro-point">
               <h3>Твоя історія</h3>
@@ -736,6 +736,10 @@
             <label><input type="radio" name="gift-design" value="cream" checked>Кремовий</label>
             <label><input type="radio" name="gift-design" value="burgundy">Бордовий</label>
           </fieldset>
+          <label class="gift-format">Формат сертифіката<select id="gift-format">
+            <option value="digital">Електронний сертифікат</option>
+            <option value="card">Друкована листівка</option>
+          </select></label>
           <label>Для кого<input id="gift-name" maxlength="40" placeholder="Ім’я отримувача"></label>
           <label>Тривалість<select id="gift-time"><option>30 хв</option><option selected>60 хв</option><option>90 хв</option><option>120 хв</option></select></label>
           <label class="gift-message">Особисте побажання<small id="gift-counter">0 / 120</small>
@@ -765,18 +769,18 @@
             <p class="intro-kicker">ОБЛАДНАННЯ</p>
             <ul class="feature-list">
               <li>Canon EOS RP</li>
-              <li>Пульт-клікер для дистанційного керування камерою</li>
+              <li>Пульт для керування камерою</li>
               <li>Снут / прожектор</li>
-              <li>Софтбокси — 2 шт</li>
+              <li>Два софтбокси</li>
               <li>Соти для софтбоксів</li>
-              <li>Рефлектори — 2 шт</li>
+              <li>Два рефлектори</li>
               <li>Bluetooth-колонка</li>
               <li>Штатив для телефону</li>
             </ul>
           </article>
           <article class="equipment-card">
             <p class="intro-kicker">РЕКВІЗИТ</p>
-            <p class="section-text">У фотопросторі доступна велика кількість реквізиту для творчих зйомок.</p>
+            <p class="section-text">Для зйомки можна взяти реквізит у студії.</p>
             <ul class="feature-list">
               <li>Вентилятор для ефекту руху волосся та одягу</li>
               <li>Дзеркала</li>
@@ -837,7 +841,7 @@
           </details>
           <details>
             <summary>Чи можна прийти компанією?</summary>
-            <p class="section-text">Так. Якщо вас більше ніж четверо, попередь нас заздалегідь. Доплата за кожну додаткову людину — 149 грн. Дітям до трьох років — безкоштовно.</p>
+            <p class="section-text">Так. Якщо вас більше ніж четверо, попередьте нас заздалегідь. Перші чотири гості віком від 3 років входять у вартість. За кожного наступного — 149 грн. Діти до 3 років — безкоштовно.</p>
           </details>
           <details>
             <summary>Чи обробляєте ви фото?</summary>
@@ -849,7 +853,7 @@
           </details>
           <details>
             <summary>У вас є подарунковий сертифікат?</summary>
-            <p class="section-text">Так. На листівці PAVA можна вказати, хто дарує зйомку й кому. Забрати її можна в студії в робочі дні або замовити електронний сертифікат.</p>
+            <p class="section-text">Так. Обери дизайн і тривалість зйомки, додай ім’я та побажання. Електронний сертифікат або листівку можна замовити в Telegram. Завантажений зразок не є сертифікатом.</p>
           </details>
         </div>
       </section>
@@ -893,15 +897,22 @@
                   <option value="red">Червоний</option><option value="brown">Коричневий</option>
                   <option value="several">Кілька фонів</option>
                 </select></label>
-                <label>Кількість людей<input type="number" id="party-size" min="1" step="1" value="1" required></label>
+                <div class="guest-counts">
+                  <label>Усього людей<input type="number" inputmode="numeric" id="party-size" min="1" step="1" value="1" required></label>
+                  <label>З них дітей до 3 років<input type="number" inputmode="numeric" id="party-under-three" min="0" step="1" value="0" required></label>
+                </div>
+                <small>Тариф охоплює до 4 гостей віком від 3 років. За кожного наступного — 149 грн. Діти до 3 років — безкоштовно.</small>
+                <p id="session-total" role="status"></p>
                 <div id="session-reference" hidden><img alt="" width="50" height="64"><button type="button">Прибрати фото</button></div>
                 <label>Коментар<textarea name="notes" rows="2" maxlength="280" placeholder="Побажання щодо залу або реквізиту"></textarea></label>
                 <a href="/rules" data-open-rules>Правила студії</a>
                 <label>Ваше повідомлення<textarea id="session-message" readonly rows="6"></textarea></label>
-                <button type="submit" id="booking-submit">Забронювати в Telegram ↗</button>
+                <small>У Telegram відкриється чернетка. Надішліть її власниці, щоб узгодити знижки й 100% передоплату. На сайті оплату не приймаємо.</small>
+                <button type="submit" id="booking-submit">Відкрити Telegram ↗</button>
                 <button type="button" class="copy-request" id="copy-session">Скопіювати повідомлення</button>
               </div>
               <p id="form-status" class="status" aria-live="polite"></p>
+              <button id="retry-prices" type="button" hidden>Завантажити тарифи ще раз</button>
             </form>
           </section>
 
@@ -935,8 +946,8 @@
       <a href="#services" aria-label="Студія"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></a>
       <a href="#pricing">Прайс</a><a href="#booking" data-open-booking>Запис</a>
     </nav>
-    <script src="app.js?v=5"></script>
-    <script src="schedule.js?v=6"></script>
+    <script src="app.js?v=7"></script>
+    <script src="schedule.js?v=8"></script>
     <script src="gallery.js?v=18"></script>
     <script src="interactions.js?v=10"></script>
     <script src="studio.js?v=10"></script>

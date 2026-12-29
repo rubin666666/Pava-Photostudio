@@ -206,19 +206,6 @@ section[id] {
   transform: translateY(-7px) rotate(-45deg);
 }
 
-.booking-rules-notice {
-  font-size: 0.8rem;
-  color: var(--muted);
-  margin: 0;
-  text-align: center;
-}
-
-.booking-rules-notice a {
-  color: var(--purple);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 .hero {
   border-bottom: 1px solid var(--border);
   position: relative;
@@ -1343,21 +1330,6 @@ button:active {
 
 .booking-summary {
   align-content: start;
-}
-
-.booking-summary-list {
-  display: grid;
-  gap: 0.75rem;
-  margin: 1rem 0;
-  padding-left: 1.2rem;
-  color: var(--muted);
-}
-
-.booking-setup-note {
-  padding: 0.8rem;
-  border: 1px solid var(--purple);
-  border-radius: 8px;
-  background: var(--purple-glow);
 }
 
 button:disabled,

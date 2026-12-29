@@ -15,7 +15,7 @@
   background:var(--control);border:1px solid var(--control-border);color:var(--text)
 }
 #gift-window textarea{resize:vertical;min-height:4.5rem;max-height:10rem}
-#gift-window :is(.gift-designs,.gift-message,#gift-download){grid-column:1/-1;min-width:0}
+#gift-window :is(.gift-designs,.gift-format,.gift-message,#gift-download){grid-column:1/-1;min-width:0}
 #gift-window .gift-designs{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;
   margin:0;padding:0;border:0
@@ -354,6 +354,9 @@ dialog:is(.sheet,.studio-dialog),.booking-modal-dialog{
   }
 }
 #session-details:not([hidden]){display:grid;gap:.85rem;min-width:0;grid-column:1/-1}
+.guest-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.75rem;align-items:end}
+#session-details small{color:var(--muted);line-height:1.45}
+#session-total{margin:0;font-weight:700;overflow-wrap:anywhere}
 #session-details :is(input,select,textarea),#gift-text{width:100%;min-width:0;font:inherit}
 #session-details button,.copy-request{min-height:44px;border-radius:40px;font:inherit;cursor:pointer;padding:.6rem 1rem}
 #session-details button:not([type=submit]),#gift-window .copy-request{color:var(--text);background:var(--control-hover);border:1px solid var(--border-strong)}
@@ -365,6 +368,22 @@ dialog:is(.sheet,.studio-dialog),.booking-modal-dialog{
 #booking-modal [hidden],#gift-text[hidden]{display:none}
 #booking-modal .booking-summary{background:var(--surface-2);mask:none}
 #booking-modal .booking-summary a{color:var(--text);text-decoration:underline}
+#booking-modal .booking-summary .price-line{margin:0;padding:.25rem 0;overflow-wrap:anywhere}
+#booking-modal .booking-summary h3{margin:0}
+#booking-modal #form-status:empty{display:none}
+#booking-modal #form-status:not(:empty){background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong)}
+.rules-modal-dialog>h2{padding-right:48px}
+@media(max-width:900px){
+  #booking-modal .booking-modal-grid{gap:1rem}
+  #booking-modal h2{padding-right:48px;margin-bottom:.6rem}
+  #booking-modal .booking-summary{padding:1rem!important}
+  #booking-modal .booking-help{margin:.35rem 0}
+  #booking-modal .booking-summary .price-line{font-size:1.65rem}
+  #booking-modal .booking-summary .intro-kicker{display:none}
+  #booking-modal .booking-modal-grid:has([data-stage="2"]) .booking-summary :is(h3,.price-line){display:none}
+  #booking-modal .booking-form{gap:.7rem}
+  #session-details :is(input,select,textarea){font-size:1rem;letter-spacing:normal}
+}
 #booking-modal .booking-form button:disabled{cursor:not-allowed}
 @media(prefers-reduced-motion:no-preference){
   body .notice:not(:empty){animation:toast-in .24s ease-out}

@@ -3,7 +3,7 @@
   .main-page .reveal-on-scroll {transition:opacity .55s,transform .55s}
 }
 .journey,.poses {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem}
-.journey article,.guide,.visit {border:1px solid var(--border);border-radius:18px;padding:clamp(1rem,2vw,1.75rem);background:linear-gradient(130deg,#2c191f99,#191517)}
+.journey article,.guide {border:1px solid var(--border);border-radius:18px;padding:clamp(1rem,2vw,1.75rem);background:linear-gradient(130deg,#2c191f99,#191517)}
 .journey svg {width:32px;stroke:var(--rose);fill:none;stroke-width:1.6;stroke-linejoin:round;margin-bottom:1rem}
 .journey p,.guide p,figcaption,.nearest {color:var(--muted);font-size:.94rem;margin-top:.7rem}
 .guide {margin-top:.75rem;padding-block:1rem}
@@ -29,13 +29,13 @@
 #thumbs button {border:2px solid transparent;padding:0;flex:none;overflow:hidden;border-radius:7px}
 #thumbs img {display:block;width:39px;height:48px;object-fit:cover}
 #thumbs button[aria-pressed=true] {border-color:var(--rose)}
-.viewer-tools button,.calendar button,.visit button,#reservation button,.booking-form>button[type=button] {
+.viewer-tools button,.calendar button,.booking-form>button[type=button] {
   border:1px solid var(--border-strong);border-radius:12px;min-height:42px;padding:.5rem .85rem;
   font-size:.88rem;background:var(--surface-2);color:var(--text);cursor:pointer;
 }
-.viewer-tools #book-photo,.calendar button[aria-pressed=true],#reservation button,.booking-form>button[type=button]:first-of-type {background:var(--purple-hover)}
+.viewer-tools #book-photo,.calendar button[aria-pressed=true],.booking-form>button[type=button]:first-of-type {background:var(--purple-hover)}
 button:not(:disabled):hover {border-color:var(--rose)}
-.calendar,.booking-form>button[type=button],.booking-form>label,.booking-form>.booking-rules-notice {grid-column:1/-1;min-width:0}
+.calendar,.booking-form>button[type=button],.booking-form>label {grid-column:1/-1;min-width:0}
 .booking-form {grid-template-columns:minmax(0,1fr)}
 .booking-modal-grid>* {min-width:0}
 .week-controls {justify-content:space-between;font-size:.9rem;flex-wrap:nowrap}
@@ -53,9 +53,6 @@ button:not(:disabled):hover {border-color:var(--rose)}
   .nav-links a {font-size:clamp(12px,1.2vw,14px)}
 }
 .calendar button:disabled,.booking-form button:disabled {opacity:.45;cursor:not-allowed}
-#reservation,.visit {display:grid;gap:1rem}
-.visit {width:min(650px,94%);margin:7rem auto 1rem}
-.visit a {color:var(--rose)}
 @media(max-width:900px){
   .footer-bottom {padding-bottom:5rem}
 }
