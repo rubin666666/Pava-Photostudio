@@ -51,6 +51,7 @@ test('uploaded portrait is oriented, scaled, stripped of metadata and removed fr
   assert.match(file,/^[a-f0-9-]{36}\.webp$/);
   for(const [url,w,h] of [['/media/',1100,2200],['/photo/320/',320,640],['/thumb/',96,120]]){
     const image=await fetch(base+url+file);
+    assert.equal(image.headers.get('cache-control'),'no-cache');
     const {width,height,format,exif}=await sharp(Buffer.from(await image.arrayBuffer())).metadata();
     assert.deepEqual([width,height,format,exif],[w,h,'webp',undefined]);
   }
@@ -61,6 +62,7 @@ test('uploaded portrait is oriented, scaled, stripped of metadata and removed fr
   const data=await read('/api/studio');
   assert.deepEqual(data.order,[]);
   assert.deepEqual(data.media,[]);
+  assert.equal((await fetch(base+'/photo/320/'+file)).status,404);
   assert.equal((await fetch(base+'/thumb/'+file)).status,404);
   assert.equal((await fetch(base+'/media/'+file)).status,404);
 });

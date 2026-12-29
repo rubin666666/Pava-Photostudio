@@ -38,7 +38,7 @@ test((slow?'3G: ':'')+'rapid gallery navigation starts immediately and ignores s
     await expect(page.locator('.viewer-placeholder')).toBeVisible();
     await next.evaluate(button=>{button.click();button.click();button.click();});
     await page.keyboard.press('ArrowLeft');
-    await expect(page.locator('#gallery-lightbox-count')).toHaveText('4 / 36');
+    await expect(page.locator('#gallery-lightbox-count')).toHaveText('4 / 40');
     const id=await frames.nth(3).evaluate(el=>el.parentElement.querySelector('img').src.split('/').pop().split('.')[0]);
     await expect.poll(()=>picture.evaluate(img=>img.naturalWidth>0?img.currentSrc:'')).toContain(id);
     release();
@@ -66,6 +66,44 @@ test('gallery falls back from AVIF to WebP and lets visitors retry a failed fram
   await retry.click();
   await expect.poll(()=>photo.evaluate(img=>img.naturalWidth?img.currentSrc:'')).toContain('viewer/IMG_0243');
   await expect(retry).toBeHidden();
+});
+
+test('new portraits, wheel and pinch zoom, panning and reset',async({page},info)=>{
+  await page.goto('/?photo=IMG_9679.webp');
+  const image=page.locator('#gallery-lightbox-image');
+  await expect.poll(()=>image.evaluate(i=>i.naturalWidth)).toBeGreaterThan(1200);
+  const preview=page.locator('#gallery-lightbox-preview');
+  const box=await image.boundingBox();
+  const x=box.x+box.width/2,y=box.y+box.height/2;
+  if(info.project.name==='desktop'){
+    await page.mouse.move(x,y);
+    await page.mouse.wheel(0,-500);
+    await expect(preview).toHaveClass(/zoomed/);
+    await page.mouse.down();
+    await page.mouse.move(x+50,y);
+    await page.mouse.up();
+  }else{
+    await preview.evaluate((el,{x,y})=>{
+      const send=(type,points)=>{
+        const event=new Event(type,{bubbles:true,cancelable:true});
+        event.touches=points.map(dx=>({clientX:x+dx,clientY:y}));
+        el.dispatchEvent(event);
+      };
+      send('touchstart',[-20,20]);
+      send('touchmove',[-100,100]);
+      send('touchend',[100]);
+      send('touchmove',[150]);
+      send('touchend',[]);
+    },{x,y});
+  }
+  const enlarged=await image.boundingBox();
+  expect(enlarged.width).toBeGreaterThan(box.width*4);
+  expect(enlarged.x+enlarged.width/2).toBeCloseTo(x+50,0);
+  for(const id of ['8421','9680','8423']){
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(()=>image.evaluate(i=>i.naturalWidth?i.currentSrc:'')).toContain('IMG_'+id);
+    await expect(preview).not.toHaveClass(/zoomed/);
+  }
 });
 
 test('3G limits the cover and avoids speculative gallery downloads',async({page})=>{

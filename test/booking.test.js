@@ -149,7 +149,7 @@ test('gallery viewer files cover the entire collection and slow connections use 
   const page=(await request('/',{headers:{ECT:'2g'}})).body;
   assert.match(page,/data-hero data-saving/);
   const photos=new Set([...page.matchAll(/<source srcset="\/photo\/320\/(IMG_[\d-]+)\.webp">/g)].map(m=>m[1]));
-  assert.equal(photos.size,36);
+  assert.equal(photos.size,40);
   for(const id of photos){
     for(const ext of ['avif','webp']){
       const {width,height}=await require('sharp')(path.join(__dirname,'../public/images/viewer',id+'.'+ext)).metadata();

@@ -113,6 +113,9 @@
 }
 [data-theme=dark] .hero { --cover-offset:min(1.6vw,40px) }
 [data-theme=dark] .hero[data-frame="cover"] { --veil:.52 }
+.hero-film[data-portrait="classic"] { --subject:36%; --eyes:20% }
+.hero-film[data-portrait="1305"] { --subject:51%; --eyes:23%; --portrait-width:min(65vw,112svh,1440px) }
+.hero[data-frame="classic"],.hero[data-frame="1305"] { --veil:.48 }
 .hero[data-frame="8421"] { --veil:.40 }
 .hero[data-frame="9680"] { --veil:.28 }
 .hero[data-frame="8423"] { --veil:.48 }
@@ -191,6 +194,8 @@
   }
   .hero::before { width: 123%;background-position:48% 0% }
   [data-theme=light] .hero::before {width:102%;background-position:54% 20%}
+  .hero-film[data-portrait="classic"] { --portrait-width:123%; --eyes:23%; --portrait-center:76% }
+  .hero-film[data-portrait="1305"] { --portrait-width:100%; --eyes:24%; --portrait-center:73% }
   .hero-film[data-portrait="8421"] { --portrait-width:118%; --eyes:28%; --portrait-center:75% }
   .hero-film[data-portrait="9680"] { --portrait-width:100%; --eyes:20%; --portrait-center:74% }
   .hero-film[data-portrait="8423"] { --portrait-width:100%; --eyes:0%; --portrait-center:73% }

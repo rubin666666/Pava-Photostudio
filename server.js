@@ -82,7 +82,16 @@ const template = file => fs.readFileSync(path.join(__dirname,'public',file),'utf
 const verification = process.env.GOOGLE_SITE_VERIFICATION || '';
 const siteMeta = /^[a-zA-Z0-9_-]{8,256}$/.test(verification)
   ? '<meta name="google-site-verification" content="'+verification+'">' : '';
-const homepage = template('index.html').replace('<!-- studio rules -->',rules)
+// Keep individual stylesheets in the static preview. Serve one versioned file
+// from Express so mobile browsers don't wait for eleven blocking requests.
+const homepage = template('index.html').replace(/<!-- begin home styles -->([^]*?)<!-- end home styles -->/,(_,links)=>{
+  const css=Array.from(links.matchAll(/href="\/?([\w.-]+\.css)(?:\?[^"]*)?"/g),
+    match=>template(match[1])).join('\n');
+  const version=crypto.createHash('sha256').update(css).digest('hex').slice(0,16);
+  const href='/home-'+version+'.css';
+  app.get(href,(_,res)=>res.type('css').set('Cache-Control','public, max-age=31536000, immutable').send(css));
+  return '<link rel="stylesheet" href="'+href+'">';
+}).replace('<!-- studio rules -->',rules)
   .replace('</head>',siteMeta+'</head>');
 const englishHomepage = translate(homepage,base);
 const englishOffline = translate(template('offline.html'),base);
@@ -112,7 +121,7 @@ app.get(['/','/index.html','/en'],(req,res)=>{
     ? template.replace('og:url" content="'+canonical+'"','og:url" content="'+canonical+'?photo='+photo+'"')
       .replace('/preview.jpg"', '/preview.jpg?photo='+photo+'"')
     : template;
-  res.vary('Save-Data').vary('ECT').type('html').send(page.replace(
+  res.set('Cache-Control','no-cache').vary('Save-Data').vary('ECT').type('html').send(page.replace(
     /<source srcset="images\/gallery\/(IMG_[\d-]+\.webp)" type="image\/webp" \/>/g,
     (_,file)=>saving ? `<source srcset="/photo/320/${file}">`
       : `<source sizes="auto, (max-width:900px) 49vw, (min-width:2100px) 500px, min(33vw, 385px)" srcset="/photo/320/${file} 320w, /photo/640/${file} 640w, /photo/960/${file} 960w, /images/gallery/${file} 1200w">`
@@ -197,8 +206,9 @@ if (dbPath !== ':memory:' && process.env.NODE_ENV !== 'test') {
   setInterval(backup,3600000).unref();
   backup();
 }
-const server = app.listen(PORT, process.env.PAVA_HOST || undefined, () => {
-  console.log(`Pava Photostudio is running on http://localhost:${PORT}`);
+const host=process.env.NODE_ENV==='test'?'127.0.0.1':process.env.PAVA_HOST||undefined;
+const server = app.listen(PORT, host, () => {
+  console.log(`Pava Photostudio is running on http://localhost:${server.address().port}`);
 });
 
 function shutdown() {
@@ -206,4 +216,8 @@ function shutdown() {
 }
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
+if(require.main===module && process.env.NODE_ENV==='test' && process.send){
+  server.once('listening',()=>process.send(server.address().port));
+  process.once('disconnect',shutdown);
+}
 module.exports = {server,db};

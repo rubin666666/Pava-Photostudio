@@ -206,6 +206,10 @@ body:has(#studio-gallery) :is(.sheet,.studio-dialog,.booking-modal-dialog){
 .sheet .chip-row button:not([aria-pressed=true]):hover,.sheet .plan-options button:not([aria-pressed=true]):hover{background:var(--control-hover);border-color:var(--blush)}
 .sheet .intro-kicker,.sheet .guide[open] summary{color:var(--blush)}
 .sheet-body{padding:0 var(--modal-padding) var(--modal-padding)}
+#privacy-window .sheet-body{line-height:1.65;overflow-wrap:anywhere}
+#privacy-window h3{font-family:inherit;font-size:1rem;line-height:1.4;margin:1.25rem 0 .4rem}
+#privacy-window p{margin:.4rem 0;color:var(--muted)}
+#privacy-window a{color:var(--text);text-decoration:underline;text-underline-offset:.2em}
 .sheet .sheet-body>section{width:100%;min-height:0;padding:0;margin:0;background:none;border:0}
 .sheet h2,.sheet #quiz h2,.booking-modal-dialog h2{font:600 clamp(2rem,3vw,2.8rem)/1.06 var(--font-heading);margin:0 0 1.3rem;text-wrap:balance;letter-spacing:-.02em;color:var(--paper)}
 .sheet .sheet-body>section .intro-kicker{margin:0 0 .65rem}

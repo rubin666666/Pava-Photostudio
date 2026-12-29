@@ -153,7 +153,7 @@ test('rate comparison, photo links, slideshow and responsive widths',async({page
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content',/preview.jpg\?photo=IMG_4103.webp/);
   await expect(page.locator('#gallery-lightbox-image')).toHaveAttribute('src',/4103/);
   await page.click('.play-slides');
-  await expect(page.locator('#gallery-lightbox-count')).toHaveText('2 / 36',{timeout:8500});
+  await expect(page.locator('#gallery-lightbox-count')).toHaveText('2 / 40',{timeout:8500});
   await page.click('.play-slides');
   await page.click('.gallery-lightbox-close');
   await page.click('[data-panel=plans]');
@@ -212,7 +212,11 @@ test('public fallback works offline',async({page,context,browserName})=>{
     await expect(page.locator('h1')).toHaveText('Немає з’єднання');
     await page.goto('/en/ideas/movement');
     await expect(page.locator('h1')).toHaveText('You’re offline');
+    await page.goto('/en?photo=IMG_9679.webp');
+    await expect(page.locator('h1')).toHaveText('You’re offline');
   }finally{await context.setOffline(false);}
+  await page.click('#retry');
+  await expect(page.locator('#gallery-lightbox-image')).toHaveAttribute('src',/IMG_9679/);
 });
 test('light hero, high-resolution photo and four-backdrop comparison',async({page})=>{
   await page.goto('/');

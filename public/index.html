@@ -11,12 +11,13 @@
     <meta property="og:site_name" content="PAVA Photostudio" />
     <meta property="og:locale" content="uk_UA" />
     <meta name="theme-color" content="#111214" />
+    <script src="/theme.js?v=3" data-hero></script>
     <link rel="icon" type="image/png" href="images/logo.png?v=2" />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/manrope/files/manrope-cyrillic-wght-normal.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="/fonts/cormorant-garamond/files/cormorant-garamond-cyrillic-wght-normal.woff2" crossorigin>
     <link rel="stylesheet" href="/fonts/manrope/index.css">
     <link rel="stylesheet" href="/fonts/cormorant-garamond/index.css">
-    <script src="/theme.js?v=3" data-hero></script>
+    <!-- begin home styles -->
     <link rel="stylesheet" href="/legacy.css?v=5">
     <link rel="stylesheet" href="styles.css?v=76" />
     <link rel="stylesheet" href="/studio.css" />
@@ -28,11 +29,12 @@
     <link rel="stylesheet" href="/hero.css?v=3">
     <link rel="stylesheet" href="/gallery-enhancements.css">
     <link rel="stylesheet" href="/details.css?v=2">
+    <!-- end home styles -->
     <link rel="manifest" href="/site.webmanifest">
     <link rel="apple-touch-icon" href="/icon/192.png">
     <link rel="alternate" hreflang="uk" href="__BASE__/">
     <link rel="alternate" hreflang="en" href="__BASE__/en">
-    <script src="/experience.js" defer></script>
+    <script src="/experience.js" defer fetchpriority="low"></script>
     <link rel="alternate" hreflang="x-default" href="__BASE__/">
     <link rel="canonical" href="__BASE__/" />
     <meta property="og:url" content="__BASE__/" />
@@ -233,13 +235,37 @@
                 <img src="images/gallery/IMG_1298.webp" alt="Портрет у смугастому светрі та джинсах на теплому тлі" loading="lazy" decoding="async" />
               </picture>
               </div>
-            <div class="tile tile-5 photo-tile">
+            <div class="tile tile-5 photo-tile" data-tone="red" data-genre="solo">
+              <picture>
+                <source srcset="images/gallery/IMG_9679.webp" type="image/webp" />
+                <img src="images/gallery/IMG_9679.webp" alt="Портрет у кремовому вбранні на бордовому фоні" loading="lazy" decoding="async" />
+              </picture>
+            </div>
+            <div class="tile tile-6 photo-tile" data-tone="brown" data-genre="solo">
+              <picture>
+                <source srcset="images/gallery/IMG_8421.webp" type="image/webp" />
+                <img src="images/gallery/IMG_8421.webp" alt="Портрет у червоній сукні на стільці" loading="lazy" decoding="async" />
+              </picture>
+            </div>
+            <div class="tile tile-1 tile-hidden photo-tile" data-tone="red" data-genre="solo">
+              <picture>
+                <source srcset="images/gallery/IMG_9680.webp" type="image/webp" />
+                <img src="images/gallery/IMG_9680.webp" alt="Портрет у світлій сукні та мереживних рукавичках" loading="lazy" decoding="async" />
+              </picture>
+            </div>
+            <div class="tile tile-2 tile-hidden photo-tile" data-tone="brown" data-genre="solo">
+              <picture>
+                <source srcset="images/gallery/IMG_8423.webp" type="image/webp" />
+                <img src="images/gallery/IMG_8423.webp" alt="Автопортрет із телефоном на теплому коричневому фоні" loading="lazy" decoding="async" />
+              </picture>
+            </div>
+            <div class="tile tile-5 tile-hidden photo-tile">
               <picture>
                 <source srcset="images/gallery/IMG_9583.webp" type="image/webp" />
                 <img src="images/gallery/IMG_9583.webp" alt="Портрет у світлій пухнастій накидці на бордовому тлі" loading="lazy" decoding="async" />
               </picture>
               </div>
-            <div class="tile tile-6 photo-tile">
+            <div class="tile tile-6 tile-hidden photo-tile">
               <picture>
                 <source srcset="images/gallery/IMG_1488.webp" type="image/webp" />
                 <img src="images/gallery/IMG_1488.webp" alt="Портрет із драматичним світлом і тінню на темному тлі" loading="lazy" decoding="async" />
@@ -590,11 +616,27 @@
 
       <!-- Нижня полоска -->
       <div class="footer-bottom">
-        <div class="links"><button type="button" data-open-rules>Правила</button><button type="button" data-panel="faq">Часті запитання</button><a href="/ideas">Ідеї для зйомки</a></div>
+        <div class="links"><button type="button" data-open-rules>Правила</button><button type="button" data-panel="faq">Часті запитання</button><a href="/ideas">Ідеї для зйомки</a><button type="button" data-panel="privacy">Конфіденційність</button></div>
         <p>© 2026 Pava Photostudio. Усі права захищені.</p>
       </div>
 
     </footer>
+    <dialog class="sheet" id="privacy-window" aria-labelledby="privacy-title">
+      <header><h2 id="privacy-title">Політика конфіденційності</h2><button type="button" data-dismiss aria-label="Закрити">×</button></header>
+      <div class="sheet-body">
+        <p>Ця інформація стосується сайту PAVA Photostudio у Дніпрі.</p>
+        <h3>Бронювання та сертифікати</h3>
+        <p>Щоб перевірити доступність, сайт передає серверу дату й тариф. Текст запиту, ім’я отримувача та побажання формуються у вашому браузері. Сайт не зберігає ці чернетки в базі даних і не приймає оплату.</p>
+        <p>Коли ви відкриваєте Telegram, текст чернетки передається в посиланні й може залишитися в історії браузера. Студія бачить повідомлення після того, як ви його надішлете. Не додавайте платіжні дані. У Telegram діє політика цього сервісу.</p>
+        <h3>На вашому пристрої</h3>
+        <p>Браузер запам’ятовує тему, обрані фото, фільтри й останній переглянутий кадр. Щоб видалити ці налаштування, очистьте дані сайту в браузері. Кожен, хто має посилання на вашу добірку, може її переглянути.</p>
+        <h3>Статистика сайту</h3>
+        <p>Для оцінки роботи сайту ми рахуємо перегляди, переходи й помилки за днями без імен, текстів повідомлень і контактів. Якщо браузер надсилає сигнал Do Not Track, сайт не додає ці події до статистики.</p>
+        <h3>Зв’язок зі студією</h3>
+        <p>Щодо ваших даних або видалення фото з галереї напишіть нам:</p>
+        <a href="mailto:pavaphoto6@gmail.com">pavaphoto6@gmail.com</a>
+      </div>
+    </dialog>
     <dialog class="sheet" id="more-window" aria-label="Ще">
       <header><button type="button" data-dismiss aria-label="Закрити">×</button></header>
       <div class="sheet-body">
@@ -938,22 +980,22 @@
     </div>
 
     <button id="to-top" type="button" aria-label="Повернутися нагору" hidden></button>
-    <script src="/feedback.js"></script>
+    <script src="/feedback.js" fetchpriority="low"></script>
     <nav class="dock" aria-label="Швидкі переходи">
       <a href="#top" aria-label="Нагору"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-7 7 7M12 5v15"/></svg></a>
       <a href="#gallery" aria-label="Галерея"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="M4 18l5-5 3 3 4-5 5 6"/></svg></a>
       <a href="#services" aria-label="Студія"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></a>
       <a href="#pricing">Прайс</a><a href="#booking" data-open-booking>Запис</a>
     </nav>
-    <script src="app.js?v=7"></script>
-    <script src="schedule.js?v=8"></script>
-    <script src="gallery.js?v=18"></script>
-    <script src="interactions.js?v=10"></script>
-    <script src="studio.js?v=10"></script>
-    <script src="/edition.js"></script>
-    <script src="/atelier.js"></script>
-    <script src="/gift.js"></script>
-    <script src="/minimal.js"></script>
+    <script src="app.js?v=7" fetchpriority="low"></script>
+    <script src="schedule.js?v=8" fetchpriority="low"></script>
+    <script src="gallery.js?v=18" fetchpriority="low"></script>
+    <script src="interactions.js?v=10" fetchpriority="low"></script>
+    <script src="studio.js?v=10" fetchpriority="low"></script>
+    <script src="/edition.js" fetchpriority="low"></script>
+    <script src="/atelier.js" fetchpriority="low"></script>
+    <script src="/gift.js" fetchpriority="low"></script>
+    <script src="/minimal.js" fetchpriority="low"></script>
   </body>
 </html>
 

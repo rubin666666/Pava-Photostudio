@@ -1,5 +1,5 @@
 module.exports = async function setup(){
-  Object.assign(process.env,{PORT:'31172',DB_PATH:':memory:',ADMIN_TOKEN:'test-only',NODE_ENV:'test'});
+  Object.assign(process.env,{PORT:'31172',PAVA_HOST:'127.0.0.1',DB_PATH:':memory:',ADMIN_TOKEN:'test-only',NODE_ENV:'test'});
   const {server,db}=require('../server');
   await new Promise(resolve=>server.listening?resolve():server.once('listening',resolve));
   const base='http://127.0.0.1:31172/api/';

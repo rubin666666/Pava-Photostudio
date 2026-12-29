@@ -117,10 +117,17 @@ $env:PORT="3010"; npm start
 
 ```bash
 npm test
-npx playwright install webkit
+npx playwright install firefox webkit
 npm run test:browser
 npm run test:widths
+npm run test:pages
+npm run test:links
+npm run test:local
 ```
+
+Для браузерних перевірок потрібні також установлені Chrome та Edge. `test:pages` перевіряє сторінки у двох темах і чотирьох браузерах, `test:links` — локальні ресурси й посилання. Перевірка зовнішніх адрес вмикається окремо: `npm run test:links -- --external`.
+
+`test:local` створює тимчасову базу і тестовий ключ, перевіряє мобільну адмінку, зміни після перезапуску, останні години для чотирьох тарифів і час відповіді на 150 локальних запитів. Параметр `npm run test:local -- --guide` оновлює знімки екрана в [інструкції власниці](docs/owner.md). Перед запуском звірте [питання для власниці](docs/owner-questions.md) і перевірте доставку повідомлень на реальних телефонах: тести не надсилають їх у Telegram.
 
 `npm run test:widths` перевіряє головну сторінку в Chrome на кожній цілій ширині від 320 до 3840 px. Додатково перевіряє 16 розмірів вікна для головної, журналу, статті та правил обома мовами.
 

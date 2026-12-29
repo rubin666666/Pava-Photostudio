@@ -110,6 +110,38 @@ test('editing a slot clears stale details and repeated taps open one draft',asyn
   expect(sent).toEqual([draft]);
 });
 
+test('closing time booking and manual copy when the Telegram app is unavailable',async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{
+    writeText:async()=>{throw new Error('Clipboard unavailable');}
+  }}));
+  const drafts=[];
+  await page.route('https://t.me/**',r=>{
+    drafts.push(new URL(r.request().url()).searchParams.get('text'));
+    return r.fulfill({status:204});
+  });
+  await page.goto('/en');
+  await page.locator('[data-package-id="120"]').first().click();
+  await page.locator('.week button').nth(1).click();
+  // Desktop shows the entire day; only narrow calendars have period filters.
+  const evening=page.getByRole('button',{name:'Evening',exact:true});
+  if(await evening.isVisible())await evening.click();
+  await page.locator('.times button:visible:enabled').last().click();
+  await page.getByRole('button',{name:/Next: details/}).click();
+  await page.click('#booking-submit');
+  await expect.poll(()=>drafts.length).toBe(1);
+  expect(drafts[0]).toContain('19:00–21:00 (Dnipro)');
+  await page.click('#copy-session');
+  const selected=field=>field.value.slice(field.selectionStart,field.selectionEnd);
+  expect(await page.locator('#session-message').evaluate(selected)).toEqual(drafts[0]);
+  await page.keyboard.press('Escape');
+  await page.locator('#pricing [data-panel=gift]').click();
+  await page.fill('#gift-name','Alex');
+  await page.click('#copy-gift');
+  const gift=await page.locator('#gift-text').evaluate(selected);
+  expect(gift).toContain('Recipient: Alex');
+  expect(gift).toBe(new URL(await page.getAttribute('#gift-order','href')).searchParams.get('text'));
+});
+
 test('two visitors can request the same slot, but neither reserves it',async({page,context})=>{
   const other=await context.newPage();
   const handoffs=[];

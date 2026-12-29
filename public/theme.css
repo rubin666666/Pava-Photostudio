@@ -50,7 +50,8 @@
   #studio-gallery.filmstrip{overscroll-behavior-inline:contain;scrollbar-width:thin;background:none;padding-block:.3rem}
 }
 @media(hover:hover) and (pointer:fine){
-  #studio-gallery:not(.filmstrip) .open-frame,#services .open-tone{
+  #services .open-tone{cursor:pointer}
+  #studio-gallery:not(.filmstrip) .open-frame{
     cursor:url('/images/pava-cursor.svg') 18 18,zoom-in
   }
 }
@@ -128,9 +129,20 @@
 .footer-map-directions.arrow-ne::after{margin-inline-start:0}
 .footer .footer-map-directions{background:none;border:none;padding:0;border-radius:0;color:var(--rose);justify-content:end;text-decoration:none;box-shadow:none}
 .footer .footer-map-directions:hover{background:none;color:var(--text)}
+.top-nav :is(.theme-switch,.nav-burger){border:1px solid var(--border-strong);box-shadow:none}
 .footer .footer-bottom{border-top:1px solid var(--border)}
-@media(min-width:901px) and (max-width:1340px){
-  .footer .footer-bottom{padding-right:64px;flex-wrap:wrap}
+@media(min-width:901px){
+  .footer .footer-bottom{flex-wrap:wrap}
+  .footer .footer-contacts-list{margin:0;gap:0}
+  .footer .footer-contacts-list li{min-height:44px}
+  .footer .footer-location-card{gap:0}
+  .footer .footer-location-info{flex-direction:row-reverse}
+  .footer .footer-location-info .copy-contact{margin:0 4px 0 0;align-self:start}
+  .footer .footer-location-info address{line-height:44px}
+  .footer .footer-contacts-bar{padding-block:1rem}
+  .footer .footer-bottom .links{justify-content:start}
+  .footer .footer-bottom p{text-align:right}
+  .footer .footer-map-directions{margin:0}
 }
 [data-theme=light] #to-top{background:var(--surface-2);color:var(--text)}
 .footer .footer-tagline{color:var(--text)}

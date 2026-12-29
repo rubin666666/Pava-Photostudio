@@ -5,6 +5,8 @@
   const home=nav.querySelector('.nav-brand');
   const mark=home.querySelector('.nav-logo');
   const topButton=el('to-top');
+  const footer=document.querySelector('.footer');
+  const narrowDesktop=matchMedia('(min-width:901px) and (max-width:1340px)');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const studioPhoto=document.querySelector('.intro-photo');
   const reduced=()=>motion.matches||document.documentElement.classList.contains('light-effects');
@@ -66,6 +68,8 @@
     }
     nav.classList.toggle('compact',y>(reduced()?70:distance));
     topButton.hidden=y<innerHeight;
+    topButton.style.bottom=narrowDesktop.matches
+      ? Math.max(24,innerHeight-footer.getBoundingClientRect().top+12)+'px' : '';
     hero.style.setProperty('--shift',reduced()?'0px':fraction*48+'px');
     hero.style.setProperty('--dim',reduced()?0:fraction*.68);
   }

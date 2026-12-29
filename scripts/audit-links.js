@@ -78,6 +78,7 @@ async function checkResource([path,{from,image}]){
     }else if(path.split('?')[0]==='/studio.js'){
       const sequence=body.toString().match(/const sequences\s*=\s*\{([^}]+)\}/)?.[1];
       if(!sequence)throw Error('hero sequence not found; update audit');
+      if(sequence.includes("'classic'"))for(const size of ['wide','mobile'])record('/images/main/hero-'+size+'.webp',path);
       for(const [,theme,frames] of sequence.matchAll(/(light|dark):\s*\[([^\]]+)\]/g)){
         for(const [,id] of frames.matchAll(/['"](\d+(?:-\d+)?)['"]/g)){
           record('/images/main/IMG_'+id+'.webp',path);

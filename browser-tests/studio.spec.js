@@ -4,7 +4,7 @@ test('gallery, calendar, menu, rotation and enlarged text',async({page})=>{
   page.on('pageerror',err=>errors.push(err.message));
   await page.goto('/');
   await page.evaluate(()=>document.fonts.ready);
-  await expect(page.locator('#matches')).toContainText('36');
+  await expect(page.locator('#matches')).toContainText('40');
   await page.click('[data-panel=filters]');
   await page.getByRole('button',{name:'З тваринами',exact:true}).click();
   await expect(page.locator('#studio-gallery .tile:visible')).toHaveCount(1);
@@ -12,7 +12,7 @@ test('gallery, calendar, menu, rotation and enlarged text',async({page})=>{
   await page.keyboard.press('Escape');
   await page.locator('#studio-gallery .tile').first().click();
   await page.locator('.gallery-lightbox-prev').click();
-  await expect(page.locator('#gallery-lightbox-count')).toHaveText('36 / 36');
+  await expect(page.locator('#gallery-lightbox-count')).toHaveText('40 / 40');
   await page.locator('#book-photo').click();
   await page.selectOption('#booking-package','60');
   await page.locator('.times button').first().click();
@@ -62,7 +62,7 @@ test('favorites survive reload, filmstrip, comparison and plan recommendation',a
   await favorites.click();
   await page.click('[data-panel=layouts]');
   await page.getByRole('button',{name:'Фотоплівка'}).click();
-  await expect(photos).toHaveCount(36);
+  await expect(photos).toHaveCount(40);
   await page.click('[data-panel=compare]');
   await page.getByLabel('Лівий фон').selectOption('1');
   await expect(page.locator('.split-frame img').first()).toHaveAttribute('alt','Чорний фон');
@@ -112,7 +112,7 @@ test('dashboard, theme and gallery order',async({page})=>{
   await page.click('#theme');
   await expect(page.locator('body')).toHaveClass(/light/);
   await page.getByText('Порядок фото галереї',{exact:true}).click();
-  await expect(page.locator('#photo-sort img')).toHaveCount(36);
+  await expect(page.locator('#photo-sort img')).toHaveCount(40);
   const original=await page.locator('#photo-sort div').evaluateAll(items=>items.map(i=>i.dataset.file));
   await page.locator('#photo-sort button').nth(1).click();
   await page.click('#save-order');

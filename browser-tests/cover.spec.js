@@ -38,8 +38,8 @@ for(const path of ['/','/en']){
       await page.mouse.click(x+width/2,y+height/2);
       expect(await page.evaluate(()=>scrollY)).toBe(0);
     };
-    await expect(steps).toHaveCount(4);
-    await expect(steps.nth(1)).toHaveAccessibleName(path==='/'?'Показати фото 2 з 4':'Show photo 2 of 4');
+    await expect(steps).toHaveCount(6);
+    await expect(steps.nth(1)).toHaveAccessibleName(path==='/'?'Показати фото 2 з 6':'Show photo 2 of 6');
     await click(steps.nth(1));
     await expect(hero).toHaveAttribute('data-frame','8421');
     await click(hero.locator('.film-toggle'));
@@ -62,10 +62,15 @@ for(const path of ['/','/en']){
     await expect(hero.locator('.show-frame img')).toHaveAttribute('src',/IMG_8423\.webp$/);
     await expect(steps.nth(3)).toHaveAttribute('aria-current','true');
     await expect(hero).toHaveClass(/paused/);
+    for(const [index,id] of [[4,'classic'],[5,'1305']]){
+      await click(steps.nth(index));
+      await expect(hero).toHaveAttribute('data-frame',id);
+    }
 
     await click(page.locator('.theme-switch'));
     await click(page.locator('#theme-options [data-mode=light]'));
     await expect(hero).toHaveAttribute('data-frame','cover');
+    await expect(steps).toHaveCount(4);
     await expect(steps.first()).toHaveAttribute('aria-current','true');
     await expect(hero.locator('.hero-film img')).toHaveCount(0);
     await expect(controls).toBeVisible();

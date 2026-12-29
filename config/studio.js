@@ -50,7 +50,10 @@ module.exports = function studio({ app, dbRun, dbGet, dbAll, dbPath, requireAdmi
     const data = await settings();
     return { ...data, packages: Object.values(PACKAGES).map((p,i)=>({...p, priceUah:data.prices[i]})) };
   }
-  app.use('/media', express.static(folder, { index:false, immutable:true, maxAge:'1y' }));
+  // Owner uploads can be withdrawn. Revalidate before reusing a cached copy.
+  const photoCache=src=>path.dirname(src)===folder?'no-cache':'public, max-age=86400';
+  app.use('/media', express.static(folder, { index:false,
+    setHeaders:res=>res.setHeader('Cache-Control','no-cache') }));
   const previews = new Map();
   // Read uploads into memory so libvips cannot keep deleted photos locked on Windows.
   async function openPhoto(src) {
@@ -73,7 +76,7 @@ module.exports = function studio({ app, dbRun, dbGet, dbAll, dbPath, requireAdmi
       if(previews.size>=96)previews.delete(previews.keys().next().value);
       previews.set(key,openPhoto(src).then(image=>image.resize({width,withoutEnlargement:true}).webp({quality:width===320?69:80}).toBuffer()));
     }
-    try{res.type('webp').set('Cache-Control','public, max-age=86400').send(await previews.get(key));}
+    try{res.type('webp').set('Cache-Control',photoCache(src)).send(await previews.get(key));}
     catch{previews.delete(key);res.sendStatus(404);}
   });
   app.get('/thumb/:file',async(req,res)=>{
@@ -86,7 +89,7 @@ module.exports = function studio({ app, dbRun, dbGet, dbAll, dbPath, requireAdmi
       if(previews.size>=128)previews.delete(previews.keys().next().value);
       previews.set(file,openPhoto(src).then(image=>image.resize(96,120).webp({quality:70}).toBuffer()));
     }
-    try{res.type('webp').set('Cache-Control','public, max-age=86400').send(await previews.get(file));}
+    try{res.type('webp').set('Cache-Control',photoCache(src)).send(await previews.get(file));}
     catch{previews.delete(file);res.sendStatus(404);}
   });
   app.get('/preview.jpg',async(req,res)=>{
@@ -99,7 +102,7 @@ module.exports = function studio({ app, dbRun, dbGet, dbAll, dbPath, requireAdmi
     }
     const image=await (await openPhoto(src))
       .resize(1200,630,{position:src===cover?'north':'attention'}).jpeg({quality:86}).toBuffer();
-    res.type('jpg').set('Cache-Control','public, max-age=86400').send(image);
+    res.type('jpg').set('Cache-Control',photoCache(src)).send(image);
   });
   for (const font of ['manrope','cormorant-garamond']) {
     app.use('/fonts/'+font, express.static(path.join(__dirname,'../node_modules/@fontsource-variable',font)));

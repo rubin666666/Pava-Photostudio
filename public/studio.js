@@ -6,12 +6,12 @@
   const word = hero.querySelector('#typed-word');
   const words = pavaEnglish ? ['freedom','magic','emotion','story'] : ['свобода','магія','емоція','історія'];
   const sequences = {
-    dark: ['', '8421', '9680', '8423'],
+    dark: ['', '8421', '9680', '8423', 'classic', '1305'],
     light: ['', '4037', '4029', '0884']
   };
   const mobile = matchMedia('(max-width:760px)');
   const sequence = () => sequences[document.documentElement.dataset.theme] || sequences.dark;
-  const steps = sequence().map((_, i, frames) => {
+  const createSteps = () => sequence().map((_, i, frames) => {
     const button = makeButton('', () => selectFrame(i));
     button.className = 'film-step';
     button.setAttribute('aria-label', pavaEnglish
@@ -19,6 +19,7 @@
     pause.before(button);
     return button;
   });
+  let steps = createSteps();
   const alternate = film.cloneNode(false);
   film.after(alternate);
   const glow = document.createElement('span');
@@ -93,7 +94,9 @@
       image = new Image();
       image.fetchPriority = manual ? 'auto' : 'low';
       image.alt = '';
-      if (sequence() === sequences.dark) {
+      if (id === 'classic') {
+        image.src = mobile.matches ? '/images/main/hero-mobile.webp' : '/images/main/hero-wide.webp';
+      } else if (sequence() === sequences.dark) {
         const size = mobile.matches && id === '9680' ? '-mobile' : '';
         image.src = '/images/main/IMG_' + id + size + '.webp';
       } else {
@@ -129,6 +132,10 @@
   }
 
   function restart() {
+    if(steps.length !== sequence().length){
+      steps.forEach(step=>step.remove());
+      steps=createSteps();
+    }
     markFrame(0);
     visible = null;
     for (const layer of [film,alternate]) {

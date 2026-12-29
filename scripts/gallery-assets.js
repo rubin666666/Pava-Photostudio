@@ -11,8 +11,12 @@ const revision = 'ead2a3a811dfda634e3b2da2cc86fae1ccb6fd45';
 const git = (...args) => execFileSync('git', args, { cwd: root, maxBuffer: 32 * 1024 * 1024 });
 const files = fs.readdirSync(path.join(root, folder));
 const archived = git('ls-tree', '-r', '--name-only', revision, folder).toString().split('\n');
+const portraits = ['9679.JPG','8421.PNG','9680.JPG','8423.PNG'];
 
 function original(id) {
+  const portrait=portraits.find(file=>'IMG_'+path.parse(file).name===id);
+  if(portrait && process.argv[2] && !process.argv[2].startsWith('--'))return path.join(process.argv[2],'IMG_'+portrait);
+  if(portrait)return path.join(root,'public/images/main',id==='IMG_9679'?'hero-9679-hd.webp':id+'.webp');
   const matches = name => path.parse(name).name === id && /\.(jpe?g|png)$/i.test(name);
   const local = files.find(matches);
   if (local) return path.join(root, folder, local);
@@ -25,8 +29,14 @@ function original(id) {
 
 async function build() {
   fs.mkdirSync(output, { recursive: true });
-  for (const file of files.filter(name => /^IMG_[\d-]+\.webp$/.test(name))) {
+  const recent=portraits.map(file=>'IMG_'+path.parse(file).name+'.webp');
+  const targets=process.argv.includes('--portraits-only')?recent:files.filter(name=>/^IMG_[\d-]+\.webp$/.test(name));
+  for (const file of targets) {
     const id = path.parse(file).name;
+    if(recent.includes(file)){
+      await sharp(original(id)).rotate().resize({width:1200,withoutEnlargement:true})
+        .webp({quality:86}).toFile(path.join(root,folder,file));
+    }
     const frame = sharp(original(id)).rotate().resize({ width: 1920, withoutEnlargement: true });
     const avif = await frame.clone().avif({ quality: 60, effort: 3 }).toFile(path.join(output, id + '.avif'));
     const webp = await frame.webp({ quality: 88, smartSubsample: true }).toFile(path.join(output, file));

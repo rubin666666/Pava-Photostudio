@@ -11,6 +11,7 @@ after(async () => {
 });
 
 test('copy opens only free half-hours, atomically skipping protected days', async () => {
+  if(!server.listening)await require('node:events').once(server,'listening');
   const now = kyivNow();
   const date = days => now.plus({days}).toISODate();
   const url = 'http://127.0.0.1:' + server.address().port + '/api/admin/schedule';
