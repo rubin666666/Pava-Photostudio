@@ -17,8 +17,8 @@ function setIcon(button,name){
 }
 for(const [selector,name] of Object.entries({
   'header [data-dismiss],.booking-modal-close':'close',
-  '[data-reviews-prev],.week-controls button:first-child':'prev',
-  '[data-reviews-next],.week-controls button:last-child':'next',
+  '.art-preview button:first-of-type,[data-reviews-prev],.week-controls button:first-child':'prev',
+  '.art-preview button:last-of-type,[data-reviews-next],.week-controls button:last-child':'next',
   '#to-top':'up','[data-panel="layouts"]':'grid','.film-toggle':'pause'
 }))document.querySelectorAll(selector).forEach(button=>setIcon(button,name));
 // Focal height stays with the original photograph across reordering and filters.
@@ -387,7 +387,7 @@ const lightboxNext = lightbox.querySelector('.gallery-lightbox-next');
 lightboxClose.title=lightboxClose.getAttribute('aria-label')+' (Esc)';
 lightboxClose.setAttribute('aria-keyshortcuts','Escape');
 for(const [arrow,dir] of [[lightboxPrev,-1],[lightboxNext,1]]){
-  arrow.title=arrow.getAttribute('aria-label')+(dir<0?' (←)':' (→)');
+  arrow.title=arrow.getAttribute('aria-label');
   arrow.setAttribute('aria-keyshortcuts',dir<0?'ArrowLeft':'ArrowRight');
   const peek=new Image();
   peek.alt='';
@@ -810,7 +810,8 @@ function setupAlbum(){
       img.alt=tile.querySelector('img').alt;
       framePhoto(img);
       const arrow=step=>{
-        const button=makeButton(step<0?'←':'→',()=>move(i,i+step));
+        const button=makeButton('',()=>move(i,i+step));
+        setIcon(button,step<0?'prev':'next');
         button.disabled=!tiles[i+step];
         button.setAttribute('aria-label',(step<0?(pavaEnglish?'Move earlier':'Пересунути раніше'):(pavaEnglish?'Move later':'Пересунути далі'))+' · '+(i+1));
         return button;
@@ -1022,7 +1023,7 @@ document.querySelectorAll('.bg-item').forEach((el,i)=>{
     clearExtras();toneFilter.value=palette[i];genreFilter.value='';applyFilters();
     location.hash='gallery';filterButton.focus({preventScroll:true});
   });
-  open.setAttribute('aria-label',(pavaEnglish?'View → ':'Переглянути → ')+name);
+  open.setAttribute('aria-label',(pavaEnglish?'View: ':'Переглянути: ')+name);
   open.className='open-tone';
   const next=makeButton('',()=>{
     const frames=allTiles.filter(tile=>tile.dataset.tone===palette[i]);

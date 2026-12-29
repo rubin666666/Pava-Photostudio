@@ -170,7 +170,7 @@
       const card=plans[i];
       plans.forEach(p=>p.classList.toggle('recommended',p===card));
       const result=document.querySelector('.plan-result');
-      const select=makeButton((pavaEnglish?'Book now →':'Забронювати →'),()=>{
+      const select=makeButton((pavaEnglish?'Book now':'Забронювати'),()=>{
         if(byCount){
           el('party-size').value=el('people-count').value;
           el('party-under-three').value='0';
@@ -178,6 +178,7 @@
         card.querySelector('a').click();
       });
       const extra=byCount&&Number(el('people-count').value)>4?(pavaEnglish?' + 149 UAH per guest beyond four. Children under 3 are free.':' + 149 грн за кожного гостя понад чотирьох. Діти до 3 років — безкоштовно.'):'';
+      select.classList.add('arrow-right');
       result.replaceChildren((pavaEnglish?'We recommend ':'Рекомендуємо ')+card.querySelector('h3').textContent+' · '+card.querySelector('.price-line').textContent+extra+' ',select);
       document.querySelectorAll('.plan-options button').forEach((b,j)=>b.setAttribute('aria-pressed',String(!byCount&&j===i)));
   }

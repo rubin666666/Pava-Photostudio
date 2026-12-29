@@ -172,7 +172,7 @@
 [data-theme=light] .hero :is(.brand-trace,.hero-title,.subtitle,.hero-scroll) { color: var(--text) }
 [data-theme=light] .hero .hero-actions .cta-btn:not(.cta-btn-ghost) { background: var(--wine); color: white }
 [data-theme=light] .hero .hero-actions .cta-btn:not(.cta-btn-ghost):hover { background: var(--purple-hover) }
-[data-theme=light] .hero .hero-actions .cta-btn:not(.cta-btn-ghost)::after { background: #ffffff29; color: white }
+[data-theme=light] .hero .hero-actions .cta-btn:not(.cta-btn-ghost) .hero-arrow { background: #ffffff29; color: white }
 [data-theme=light] .hero .hero-actions .cta-btn-ghost { background: #f8f1e7ad; color: var(--text); border-color: #302b2777 }
 [data-theme=light] .hero .hero-actions .cta-btn-ghost:hover { background: #f8f1e7 }
 [data-theme=light] .hero .film-toggle { background: #302b27d9 }
@@ -261,7 +261,7 @@
   .hero .hero-actions .cta-btn{
     min-inline-size:0;width:100%;min-height:46px;padding:.55rem .72rem;gap:.45rem;font-size:.81rem
   }
-  .hero .hero-actions .cta-btn:after{width:1.35rem;height:1.35rem}
+  .hero .hero-actions .hero-arrow{width:1.35rem;height:1.35rem}
   .hero .film-step{width:25px}
   .hero .film-toggle{margin-left:4px}
   .hero .film-controls:not([hidden]){right:max(.65rem,env(safe-area-inset-right))}
@@ -269,7 +269,7 @@
 @media (orientation:landscape) and (max-height:500px) and (max-width:615px){
   .hero .hero-actions{width:min(21rem,100%)}
   .hero .hero-actions .cta-btn{display:flex;justify-content:center;line-height:1.3}
-  .hero .hero-actions .cta-btn:after{display:none}
+  .hero .hero-actions .hero-arrow{display:none}
 }
 @media (orientation:landscape) and (max-height:500px) and (max-width:539px){
   .hero .film-controls:not([hidden]){top:5rem;bottom:auto;flex-direction:column;gap:.15rem}

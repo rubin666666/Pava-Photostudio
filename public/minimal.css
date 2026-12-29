@@ -20,7 +20,7 @@
   font:600 .91rem/1.35 var(--font-body);background:none;color:var(--paper);box-shadow:none;text-decoration:none
 }
 .links :is(button,a):hover,[data-panel]:hover,.extra-links a:hover{color:var(--blush)}
-.links [data-panel]:after,.section-row>[data-panel]:after{content:'↗';margin-left:.45rem;color:var(--blush)}
+.links [data-panel]:after,.section-row>[data-panel]:after{margin-left:.45rem;color:var(--blush)}
 .nav-links [data-panel]{font-size:.87rem;padding-inline:.65rem}
 .extra-links{display:grid}
 .extra-links>*{padding:.85rem 0;font-size:1.05rem}

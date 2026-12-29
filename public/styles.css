@@ -328,8 +328,8 @@ h3 {
   transform: translateX(120%);
 }
 
-.hero .hero-actions .cta-btn::after {
-  content: '→';
+.hero .hero-actions .hero-arrow {
+  padding:.35rem;
   width: 1.72rem;
   height: 1.72rem;
   display: inline-grid;
@@ -343,7 +343,7 @@ h3 {
   transition: transform 0.2s ease, background 0.2s ease;
 }
 
-.hero .hero-actions .cta-btn:hover::after {
+.hero .hero-actions .cta-btn:hover .hero-arrow {
   transform: translateX(2px);
   background: rgba(255, 255, 255, 0.2);
 }

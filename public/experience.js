@@ -71,7 +71,11 @@
       panel.append(sample,button((pavaEnglish?'Try again':'Спробувати ще раз'),()=>{answers.length=0;draw(true);}));
       signal('quiz');
     }
-    if(index)panel.append(button((pavaEnglish?'← Back':'← Назад'),()=>{answers.pop();draw(true);}));
+    if(index){
+      const back=button(pavaEnglish?'Back':'Назад',()=>{answers.pop();draw(true);});
+      back.classList.add('arrow-left');
+      panel.append(back);
+    }
     if(focus)title.focus();
   }
   draw(false);

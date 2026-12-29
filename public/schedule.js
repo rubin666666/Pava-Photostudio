@@ -6,7 +6,7 @@ const makeButton=(label,action)=>{
 };
 const calendar=document.createElement('div');
 calendar.className='calendar';
-calendar.innerHTML=`<div class="week-controls"><button type="button" aria-label="${pavaEnglish?'Previous week':'Попередній тиждень'}">‹</button><strong></strong><button type="button" aria-label="${pavaEnglish?'Next week':'Наступний тиждень'}">›</button></div>
+calendar.innerHTML=`<div class="week-controls"><button type="button" aria-label="${pavaEnglish?'Previous week':'Попередній тиждень'}"></button><strong></strong><button type="button" aria-label="${pavaEnglish?'Next week':'Наступний тиждень'}"></button></div>
 <div class="week" role="group" aria-label="${pavaEnglish?'Choose a day':'Обери день'}"></div>
 <p class="nearest" role="status"></p>
 <div class="day-periods" role="group" aria-label="${pavaEnglish?'Time of day':'Частина дня'}"></div>
@@ -81,11 +81,13 @@ details.addEventListener('input',()=>{
 });
 calendar.hidden=true;
 dateInput.before(calendar);
-const forward=makeButton(pavaEnglish?'Next: details →':'Далі: деталі →',()=>setStep(true));
-const back=makeButton(pavaEnglish?'← Change time':'← Змінити час',()=>{
+const forward=makeButton(pavaEnglish?'Next: details':'Далі: деталі',()=>setStep(true));
+const back=makeButton(pavaEnglish?'Change time':'Змінити час',()=>{
   setStep(false);
   times.querySelector('[aria-pressed=true]')?.focus();
 });
+forward.classList.add('arrow-right');
+back.classList.add('arrow-left');
 calendar.after(forward,back);
 const summarySlot=document.createElement('p');
 summaryPrice.after(summarySlot);

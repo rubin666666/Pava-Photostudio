@@ -116,8 +116,8 @@
           Твій простір, твоя <span id="typed-word" class="typed-word">свобода</span>
         </p>
         <div class="hero-actions hero-anim" style="--d:3">
-          <a class="cta-btn" href="#booking" data-open-booking>Забронювати слот</a>
-          <a class="cta-btn cta-btn-ghost" href="#gallery">Перейти в галерею</a>
+          <a class="cta-btn" href="#booking" data-open-booking>Забронювати слот<svg class="hero-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+          <a class="cta-btn cta-btn-ghost" href="#gallery">Перейти в галерею<svg class="hero-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
         </div>
       </div>
       <a class="hero-scroll" href="#about" aria-label="Прокрутити вниз">
@@ -471,7 +471,7 @@
       <section class="info-card" id="reviews">
         <h2>Відгуки клієнтів</h2>
         <div class="reviews-carousel" data-reviews-carousel>
-          <button class="reviews-nav" type="button" data-reviews-prev aria-label="Попередній відгук">‹</button>
+          <button class="reviews-nav" type="button" data-reviews-prev aria-label="Попередній відгук"></button>
           <div class="reviews-viewport">
             <div class="reviews-track" data-reviews-track>
               <article class="review-card">
@@ -524,7 +524,7 @@
               </article>
             </div>
           </div>
-          <button class="reviews-nav" type="button" data-reviews-next aria-label="Наступний відгук">›</button>
+          <button class="reviews-nav" type="button" data-reviews-next aria-label="Наступний відгук"></button>
         </div>
         <div class="reviews-dots" data-reviews-dots></div>
       </section>
@@ -581,9 +581,8 @@
               <strong>Pava Photostudio</strong>
               <address>вул. Королеви Єлизавети II, 16<br />Дніпро, Україна</address>
             </div>
-            <a class="footer-map-directions" href="https://www.google.com/maps/dir/?api=1&amp;destination=вул.+Королеви+Єлизавети+II,+16,+Дніпро,+Україна" target="_blank" rel="noopener">
+            <a class="footer-map-directions arrow-ne" href="https://www.google.com/maps/dir/?api=1&amp;destination=вул.+Королеви+Єлизавети+II,+16,+Дніпро,+Україна" target="_blank" rel="noopener">
               Прокласти маршрут
-              <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
@@ -702,7 +701,7 @@
           <div class="plan-inputs">
             <label>Учасників<select id="people-count"><option>1</option><option>2</option><option>3</option><option>4</option><option value="5">5 і більше</option></select></label>
             <label>Образів<select id="look-count"><option>1</option><option>2</option><option>3</option><option value="4">4 і більше</option></select></label>
-            <button type="button" id="match-plan">Підібрати час →</button>
+            <button type="button" id="match-plan" class="arrow-right">Підібрати час</button>
           </div>
           <p>Що хочеш встигнути за сеанс?</p>
           <div class="plan-options">
@@ -745,7 +744,7 @@
           <label class="gift-message">Особисте побажання<small id="gift-counter">0 / 120</small>
             <textarea id="gift-wish" rows="2" maxlength="120" placeholder="Напиши кілька теплих слів…"></textarea>
           </label>
-          <a class="cta-btn" id="gift-order" href="https://t.me/pavaphoto" target="_blank" rel="noopener">Замовити в Telegram ↗</a>
+          <a class="cta-btn arrow-ne" id="gift-order" href="https://t.me/pavaphoto" target="_blank" rel="noopener">Замовити в Telegram</a>
           <button type="button" class="copy-request" id="copy-gift">Скопіювати повідомлення</button>
           <textarea id="gift-text" aria-label="Ваше повідомлення" readonly hidden></textarea>
           <button id="gift-download" type="button">
@@ -800,7 +799,7 @@
         <div class="art-preview">
           <img loading="lazy" alt="" id="art-image">
           <span id="art-index"></span>
-          <div><button type="button" aria-label="Попередній приклад">←</button><button type="button" aria-label="Наступний приклад">→</button></div>
+          <div><button type="button" aria-label="Попередній приклад"></button><button type="button" aria-label="Наступний приклад"></button></div>
         </div>
         <div>
           <p class="intro-kicker">PAVA / ВІРТУАЛЬНА СТУДІЯ</p>
@@ -808,7 +807,7 @@
           <p class="section-text">Обери настрій зйомки. Додамо побажання до запису.</p>
           <div id="art-options"></div>
           <p class="art-hint">Світло й чорно-білий ефект змодельовані для перегляду. Готові фото можуть відрізнятися.</p>
-          <button type="button" class="cta-btn" id="art-book">Забронювати цей образ →</button>
+          <button type="button" class="cta-btn arrow-right" id="art-book">Забронювати цей образ</button>
         </div>
       </section>
       </div>
@@ -823,7 +822,7 @@
         <div class="split-frame">
           <img loading="lazy" alt="Перший фон">
           <img loading="lazy" alt="Другий фон">
-          <span aria-hidden="true">↔</span>
+          <span aria-hidden="true"><svg class="line-icon" viewBox="0 0 24 24"><path d="M2 12h20M8 6l-6 6 6 6m8-12 6 6-6 6"/></svg></span>
           <input type="range" min="0" max="100" value="50" aria-label="Межа між фотографіями">
         </div>
       </section>
@@ -908,7 +907,7 @@
                 <a href="/rules" data-open-rules>Правила студії</a>
                 <label>Ваше повідомлення<textarea id="session-message" readonly rows="6"></textarea></label>
                 <small>У Telegram відкриється чернетка. Надішліть її власниці, щоб узгодити знижки й 100% передоплату. На сайті оплату не приймаємо.</small>
-                <button type="submit" id="booking-submit">Відкрити Telegram ↗</button>
+                <button type="submit" class="arrow-ne" id="booking-submit">Відкрити Telegram</button>
                 <button type="button" class="copy-request" id="copy-session">Скопіювати повідомлення</button>
               </div>
               <p id="form-status" class="status" aria-live="polite"></p>
@@ -938,7 +937,7 @@
       </div>
     </div>
 
-    <button id="to-top" type="button" aria-label="Повернутися нагору" hidden>↑</button>
+    <button id="to-top" type="button" aria-label="Повернутися нагору" hidden></button>
     <script src="/feedback.js"></script>
     <nav class="dock" aria-label="Швидкі переходи">
       <a href="#top" aria-label="Нагору"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-7 7 7M12 5v15"/></svg></a>

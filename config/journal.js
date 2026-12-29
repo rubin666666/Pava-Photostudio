@@ -47,7 +47,7 @@ function journal(app,base){
     const description=post?.[3]||(en?'Tips from PAVA on poses, outfits, lighting and backdrops.':'Практичні поради від PAVA: образи, пози, світло та фони для фотосесії без фотографа.');
     const id=post?.[1]||'4103';
     const ideas=en?'/en/ideas':'/ideas';
-    const cards=list.filter(p=>p!==post).map(([slug,image,heading,lead])=>`<a class="story-card" href="${ideas}/${slug}">${photo(image,'')}<h3>${heading}</h3><p>${lead}</p>${en?'Read':'Читати'} →</a>`).join('');
+    const cards=list.filter(p=>p!==post).map(([slug,image,heading,lead])=>`<a class="story-card arrow-right" href="${ideas}/${slug}">${photo(image,'')}<h3>${heading}</h3><p>${lead}</p>${en?'Read':'Читати'}</a>`).join('');
     res.type('html').send(`<!doctype html><html lang="${en?'en':'uk'}"><head>
       <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
       <title>${title} | PAVA</title><meta name="description" content="${description}">
@@ -71,12 +71,12 @@ function journal(app,base){
       <nav class="journal-nav"><a href="${home}"><img src="/images/logo-white.png" alt="PAVA"></a>
         <a href="${en?route:'/en'+route}" lang="${en?'uk':'en'}">${en?'UA':'EN'}</a>
         <a href="${ideas}">${en?'Ideas':'Ідеї'}</a><a href="${home}#quiz">${en?'Find a session':'Підібрати зйомку'}</a>
-        <a href="${home}#gallery">${en?'Gallery':'Галерея'} ↗</a></nav>
+        <a class="arrow-ne" href="${home}#gallery">${en?'Gallery':'Галерея'}</a></nav>
       <main><article>
         <div class="story-lead"><div><p class="intro-kicker">PAVA / ${en?'JOURNAL':'ЖУРНАЛ'}</p>
         <h1>${title}</h1><p>${description}</p>
-        <a class="pill" href="${home}#atelier">${en?'Try different backdrops':'Спробувати різні фони'} ↓</a></div>${photo(id,title)}</div>
-        ${post?`<div class="prose"><h2>${post[4]}</h2><p>${post[5]}</p><h2>${post[6]}</h2><p>${post[7]}</p><a href="${home}#pricing">${en?'Studio prices':'Тарифи студії'} →</a></div>`:''}
+        <a class="pill arrow-down" href="${home}#atelier">${en?'Try different backdrops':'Спробувати різні фони'}</a></div>${photo(id,title)}</div>
+        ${post?`<div class="prose"><h2>${post[4]}</h2><p>${post[5]}</p><h2>${post[6]}</h2><p>${post[7]}</p><a class="arrow-right" href="${home}#pricing">${en?'Studio prices':'Тарифи студії'}</a></div>`:''}
       </article>
       <h2>${post?(en?'More ideas':'Ще ідеї'):(en?'Where to start':'З чого почати')}</h2><div class="story-grid">${cards}</div>
       </main></body></html>`);
