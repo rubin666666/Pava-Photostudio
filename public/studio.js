@@ -227,7 +227,7 @@ async function loadStudio(){
     galleryHost.append(...allTiles);
   }
   if((data.order?.length||data.media.length)&&!lightbox.classList.contains('is-open')){
-    filterGallery(less.style.display==='inline-flex');
+    filterGallery(less.style.display==='inline-flex',null);
     sharedPhoto();
   }
 }

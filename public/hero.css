@@ -287,6 +287,17 @@
   .hero::before { background-image: url('/images/main/hero-9679-mobile.webp') }
   [data-theme=light] .hero::before { background-image: url('/images/main/hero-light-mobile.webp') }
 }
-.light-effects .hero::before { background-image: url('/images/main/hero-9679-mobile.webp'); animation:none }
+.hero {
+  --compact-cover:url('/images/main/hero-9679-compact.webp');
+}
+@supports (background-image:image-set(url('/images/main/hero-9679-compact.avif') type("image/avif"))) {
+  .hero {
+    --compact-cover:image-set(url('/images/main/hero-9679-compact.avif') type('image/avif'),url('/images/main/hero-9679-compact.webp') type('image/webp'));
+  }
+}
+@media (max-width:600px) and (max-resolution:2.5dppx) {
+  [data-theme=dark] .hero::before { background-image:var(--compact-cover) }
+}
+.light-effects .hero::before { background-image:var(--compact-cover); animation:none }
 .light-effects[data-theme=light] .hero::before { background-image: url('/images/main/hero-light-mobile.webp') }
 .light-effects .hero .grain::before { display:none }

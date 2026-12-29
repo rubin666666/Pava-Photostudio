@@ -45,7 +45,7 @@ app.use((req, res, next) => {
     'Cross-Origin-Opener-Policy': 'same-origin',
     'Content-Security-Policy': [
       "default-src 'self'",
-      "script-src 'self'",
+      "script-src 'self' 'sha256-"+themeHash+"'",
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self'",
       "img-src 'self' data: blob:",
@@ -82,18 +82,29 @@ const template = file => fs.readFileSync(path.join(__dirname,'public',file),'utf
 const verification = process.env.GOOGLE_SITE_VERIFICATION || '';
 const siteMeta = /^[a-zA-Z0-9_-]{8,256}$/.test(verification)
   ? '<meta name="google-site-verification" content="'+verification+'">' : '';
+// Resolve the saved theme and preload its portrait without a blocking round trip.
+// Only this exact local script is allowed inline, including on Windows checkouts.
+const themeCode=template('theme.js').replace(/\r\n?/g,'\n');
+const themeHash=crypto.createHash('sha256').update(themeCode).digest('base64');
+const inlineTheme=html=>html.replace(/<script src="\/theme\.js[^"]*" data-hero><\/script>/,
+  ()=>'<script data-hero>'+themeCode+'</script>');
 // Keep individual stylesheets in the static preview. Serve one versioned file
 // from Express so mobile browsers don't wait for eleven blocking requests.
-const homepage = template('index.html').replace(/<!-- begin home styles -->([^]*?)<!-- end home styles -->/,(_,links)=>{
-  const css=Array.from(links.matchAll(/href="\/?([\w.-]+\.css)(?:\?[^"]*)?"/g),
-    match=>template(match[1])).join('\n');
+const homeTemplate = template('index.html').replace(/<!-- begin home styles -->([^]*?)<!-- end home styles -->/,(_,links)=>{
+  const css=Array.from(links.matchAll(/href="\/?([\w./-]+\.css)(?:\?[^"]*)?"/g),([,file])=>{
+    if(!file.startsWith('fonts/'))return template(file);
+    const font=file.split('/')[1];
+    return fs.readFileSync(require.resolve('@fontsource-variable/'+font+'/index.css'),'utf8')
+      .replaceAll('./files/', '/fonts/'+font+'/files/');
+  }).join('\n');
   const version=crypto.createHash('sha256').update(css).digest('hex').slice(0,16);
   const href='/home-'+version+'.css';
   app.get(href,(_,res)=>res.type('css').set('Cache-Control','public, max-age=31536000, immutable').send(css));
   return '<link rel="stylesheet" href="'+href+'">';
 }).replace('<!-- studio rules -->',rules)
   .replace('</head>',siteMeta+'</head>');
-const englishHomepage = translate(homepage,base);
+const homepage=inlineTheme(homeTemplate);
+const englishHomepage=inlineTheme(translate(homeTemplate,base));
 const englishOffline = translate(template('offline.html'),base);
 app.get('/en/offline.html',(_,res)=>res.type('html').send(englishOffline));
 const rulesPage = template('rules.html').replace('<!-- studio rules -->',rules.replaceAll('h3>', 'h2>'));

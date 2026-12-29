@@ -1137,7 +1137,9 @@ function bindTile(tile){
 }
 allTiles.forEach(bindTile);
 restoreFilters();
-filterGallery();
+// Nothing to animate on first paint. Measuring every unfiltered tile here
+// forces synchronous layout before the six visible portraits are selected.
+filterGallery(false,null);
 function sharedPhoto(){
   if(location.hash.startsWith('#set=')){
     if(lightbox.classList.contains('is-open'))closeLightbox();

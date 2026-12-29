@@ -62,12 +62,15 @@
   window.addEventListener('storage',e=>{ if (e.key===key || e.key===null) apply(e.newValue); });
   if (document.currentScript?.hasAttribute('data-hero')) {
     const photo = document.createElement('link');
-    const size = saveData || matchMedia('(max-width:760px)').matches ? 'mobile' :
+    const compact = root.dataset.theme==='dark' && (saveData || matchMedia('(max-width:600px) and (max-resolution:2.5dppx)').matches);
+    const size = compact ? 'compact' : saveData || matchMedia('(max-width:760px)').matches ? 'mobile' :
       root.dataset.theme==='dark' && matchMedia('(min-width:1601px), (min-resolution:1.25dppx)').matches ? 'hd' : 'wide';
     photo.rel = 'preload';
     photo.as = 'image';
     photo.fetchPriority = 'high';
-    photo.href = `/images/main/hero-${root.dataset.theme==='light' ? 'light-' : '9679-'}${size}.webp`;
+    const avif=compact && CSS.supports('background-image','image-set(url("a") type("image/avif"))');
+    photo.type=avif?'image/avif':'image/webp';
+    photo.href = `/images/main/hero-${root.dataset.theme==='light' ? 'light-' : '9679-'}${size}.${avif?'avif':'webp'}`;
     document.head.append(photo);
   }
   function close(restore=false) {
