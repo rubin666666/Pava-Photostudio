@@ -69,7 +69,8 @@ module.exports = function studio({ app, dbRun, dbGet, dbAll, dbPath, requireAdmi
   app.get('/photo/:width/:file',async(req,res)=>{
     const {file}=req.params,width=Number(req.params.width);
     if(![320,640,960].includes(width)||!/^(IMG_[0-9-]+|[a-f0-9-]{36})\.webp$/.test(file))return res.sendStatus(404);
-    const src=path.join(file.startsWith('IMG_')?path.join(__dirname,'../public/images/gallery'):folder,file);
+    const builtIn=/^IMG_420[89]\.webp$/.test(file)?'background':'gallery';
+    const src=path.join(file.startsWith('IMG_')?path.join(__dirname,'../public/images',builtIn):folder,file);
     if(!fs.existsSync(src))return res.sendStatus(404);
     const key=width+'/'+file;
     if(!previews.has(key)){

@@ -95,6 +95,7 @@ const canAnimate = () => !lightEffects && !motionPreference.matches;
   const about = sections.find(item => item.section.id === 'about');
   let heroHeight, footerTop, pageHeight, currentNav, currentDock;
   let pending = false, layoutChanged = true, resized = false;
+  let atStart = true;
   // A fragment jump or quick swipe can precede the first animation frame.
   let previousY = 0, resizedAt = 0, anchorY = 0, lastFraction = 0;
 
@@ -136,6 +137,13 @@ const canAnimate = () => !lightEffects && !motionPreference.matches;
   function paint() {
     pending = false;
     const scroll = window.scrollY;
+    // The landing view only needs the logo state. Let the browser lay out
+    // below-fold sections normally until the first scroll or fragment jump.
+    if(atStart && scroll===0){
+      nav.classList.toggle('at-cover',canAnimate());
+      return;
+    }
+    atStart=false;
     const y = Math.max(scroll, 0);
     const height = window.innerHeight;
     const animate = canAnimate();
@@ -265,7 +273,7 @@ if (canAnimate() && revealTargets.length) {
   revealTargets.forEach((element) => revealObserver.observe(element));
   const brand=document.querySelector('.hero-brand');
   try{
-    if(brand && !sessionStorage.getItem('pava-intro')){
+    if(brand && matchMedia('(min-width:761px)').matches && !sessionStorage.getItem('pava-intro')){
       brand.classList.add('drawing');
       const logo=brand.querySelector('img');
       const finish=()=>brand.classList.remove('loading-brand');

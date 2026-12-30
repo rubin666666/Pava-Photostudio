@@ -9,6 +9,74 @@ async function openSlot(page,route='/',minutes=60) {
   await page.getByRole('button',{name:/Next: details|Далі: деталі/}).click();
 }
 
+test('all guest splits up to 20 people in both languages, invalid counts and free children',async({page},info)=>{
+  test.skip(info.project.name!=='desktop','Same arithmetic on every device');
+  for(const path of ['/','/en']){
+    await openSlot(page,path);
+    for(const [duration,base] of [[30,959],[60,1599],[90,1999],[120,2299]]){
+      if(await page.inputValue('#booking-package')!==String(duration)){
+        await page.getByRole('button',{name:/Change time|Змінити час/}).click();
+        await page.selectOption('#booking-package',String(duration));
+        await page.locator('.times button:visible:enabled').first().click();
+        await page.getByRole('button',{name:/Next: details|Далі: деталі/}).click();
+      }
+      const mismatches=await page.evaluate(base=>{
+        const field=id=>document.getElementById(id);
+        const guests=field('party-size'),children=field('party-under-three');
+        const errors=[];
+        function check(count,free,expected){
+          guests.value=count;
+          children.value=free;
+          guests.dispatchEvent(new Event('input',{bubbles:true}));
+          const total=field('booking-summary-price').textContent;
+          const text=field('session-message').value;
+          const valid=!field('copy-session').disabled;
+          if(expected==null ? valid||text : !valid||Number(total.replace(/\D/g,''))!==expected||!text.includes(total))
+            errors.push([count,free,expected,total]);
+        }
+        for(let n=1;n<=20;n++){
+          for(let k=0;k<=n;k++)check(n,k,base+149*Math.max(0,n-4-k));
+          check(n,n+1,null);
+        }
+        for(const [n,k] of [[0,0],[-1,0],[2,-1],[1.5,0],[3,1.5],['',0],[3,''],[1e16,1e16]])check(n,k,null);
+        check(1,0,base);
+        return errors.slice(0,5);
+      },base);
+      expect(mismatches,path+' '+duration).toEqual([]);
+    }
+  }
+});
+
+test('owner changes hours while the visitor is offline, notes survive and no link is sent',async({page,context,request},info)=>{
+  test.skip(info.project.name!=='desktop','Only one writer for the temporary schedule');
+  let links=0;
+  await page.route('https://t.me/**',route=>{links++;return route.abort();});
+  await openSlot(page,'/en');
+  await page.fill('[name=notes]','Keep this text');
+  const date=await page.inputValue('#booking-date');
+  const headers={Authorization:'Bearer test-only'};
+  const url='/api/admin/schedule';
+  const {revision,times}=await (await request.get(url+'?date='+date,{headers})).json();
+  const free=times.map(t=>t.time);
+  const set=async(revision,free,busy)=>{
+    const result=await request.put(url,{headers,data:{date,revision,free,busy}});
+    expect(result.ok()).toBe(true);
+  };
+  await context.setOffline(true);
+  await set(revision,free.slice(1),[free[0]]);
+  try{
+    await context.setOffline(false);
+    await expect(page.locator('#form-status')).toContainText('no longer available');
+    await expect(page.locator('#booking-time')).toHaveValue('');
+    await expect(page.locator('#session-message')).toHaveValue('');
+    await expect(page.locator('.times button').first()).toBeDisabled();
+    await page.locator('.times button:enabled').first().click();
+    await page.getByRole('button',{name:/Next: details/}).click();
+    await expect(page.locator('#session-message')).toHaveValue(/Keep this text/);
+    expect(links).toBe(0);
+  }finally{await set(revision+1,free,[]);}
+});
+
 test('totals for every duration, children and extra guests match the Telegram link', async({page})=>{
   const handoffs=[];
   await page.route('https://t.me/**',route=>{

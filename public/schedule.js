@@ -118,18 +118,15 @@ form.onsubmit=async event=>{
   submitButton.disabled=true;
   statusEl.textContent=pavaEnglish?'Checking the time…':'Перевіряємо час…';
   try{
-    const [res,config]=await Promise.all([
-      fetch('/api/booking/availability?'+query,{cache:'no-store',signal:AbortSignal.timeout(7000)}),
+    const [day,config]=await Promise.all([
+      readStudioJSON('/api/booking/availability?'+query),
       getBookingConfig()
     ]);
-    if(!res.ok)throw Error();
-    const day=await res.json();
     if(id!==requestId||details.hidden||timeSelect.value!==requestedTime||!bookingModal.classList.contains('is-open'))return;
     if(!day.slots.includes(timeSelect.value)){
       setStep(false);
       refreshSchedule();
-      statusEl.textContent=pavaEnglish?'That time is no longer available. Choose another.':'Цей час уже недоступний. Оберіть інший.';
-      statusEl.scrollIntoView({block:'nearest'});
+      warnUnavailable();
       return;
     }
     const current=config.packages.find(p=>p.id===selected.id);
@@ -215,28 +212,51 @@ function showDay(day,button){
   showPeriod(slotPeriod(day.slots[0]||starts[0]));
 }
 async function fetchWeek(date,id){
-  const response=await fetch('/api/booking/week?'+new URLSearchParams({date,packageId:id}),{cache:'no-store',signal:AbortSignal.timeout(8000)});
-  if(!response.ok)throw Error();
-  return (await response.json()).days;
+  const response=await readStudioJSON('/api/booking/week?'+new URLSearchParams({date,packageId:id}));
+  return response.days;
 }
-window.refreshSchedule=async()=>{
+function warnUnavailable(){
+  statusEl.textContent=pavaEnglish?'That time is no longer available. Choose another.':'Цей час уже недоступний. Оберіть інший.';
+  statusEl.scrollIntoView({block:'nearest'});
+}
+let displayedWeek='',refreshTimer;
+window.refreshSchedule=async({background=false}={})=>{
+  clearTimeout(refreshTimer);
   const id=++requestId;
   const pkg=packageSelect.value;
-  calendar.hidden=!pkg;
-  clearTime();
-  dateInput.value='';
-  if(!pkg)return;
-  firstDay=firstDay>=dateInput.min?firstDay:dateInput.min;
-  statusEl.textContent='';
-  week.replaceChildren();periods.replaceChildren();times.replaceChildren();
-  previousWeek.disabled=nextWeek.disabled=true;
-  weekHeading.textContent='';
-  nearest.textContent=(pavaEnglish?'Finding available times…':'Шукаємо вільні години…');
+  if(!background){
+    displayedWeek='';
+    calendar.hidden=!pkg;
+    clearTime();
+    dateInput.value='';
+    if(!pkg)return;
+    firstDay=firstDay>=dateInput.min?firstDay:dateInput.min;
+    statusEl.textContent='';
+    week.replaceChildren();periods.replaceChildren();times.replaceChildren();
+    previousWeek.disabled=nextWeek.disabled=true;
+    weekHeading.textContent='';
+    nearest.textContent=(pavaEnglish?'Finding available times…':'Шукаємо вільні години…');
+  }
   try{
     const days=await fetchWeek(firstDay,pkg);
     if(id!==requestId)return;
-    const first=days.find(day=>day.slots.length)||days.find(day=>day.busy.length);
-    weekHeading.textContent=weekRange.formatRange(new Date(firstDay),new Date(days.at(-1).date));
+    const snapshot=JSON.stringify(days);
+    const selectedDay=days.find(day=>day.date===dateInput.value);
+    const selectedTime=timeSelect.value;
+    const lostTime=selectedTime && !selectedDay?.slots.includes(selectedTime);
+    if(background){
+      if(!bookingModal.classList.contains('is-open')||submitButton.disabled||snapshot===displayedWeek)return;
+      if(!details.hidden && !lostTime)return;
+      if(lostTime)setStep(false);
+      week.replaceChildren();periods.replaceChildren();times.replaceChildren();
+      clearTime();
+      dateInput.value='';
+    }
+    displayedWeek=snapshot;
+    const first=(selectedDay?.slots.length||selectedDay?.busy.length) ? selectedDay :
+      days.find(day=>day.slots.length)||days.find(day=>day.busy.length);
+    const start=new Date(firstDay),end=new Date(days.at(-1).date);
+    weekHeading.textContent=weekRange.formatRange?weekRange.formatRange(start,end):weekRange.format(start)+' – '+weekRange.format(end);
     previousWeek.disabled=firstDay===dateInput.min;
     nextWeek.disabled=days.length<7||plus(firstDay,7)>dateInput.max;
     days.forEach(day=>{
@@ -255,5 +275,26 @@ window.refreshSchedule=async()=>{
     });
     if(first)showDay(first,week.children[days.indexOf(first)]);
     else nearest.textContent=pavaEnglish?'No times available. Choose another week.':'Немає місць. Обери інший тиждень.';
-  }catch{if(id===requestId)nearest.replaceChildren(makeButton((pavaEnglish?'Try again':'Повторити завантаження'),refreshSchedule));}
+    if(lostTime){
+      warnUnavailable();
+    }else if(selectedTime){
+      [...times.children].find(hour=>hour.textContent===selectedTime)?.click();
+    }
+  }catch{
+    if(id===requestId && !background)nearest.replaceChildren(makeButton((pavaEnglish?'Try again':'Повторити завантаження'),refreshSchedule));
+  }finally{
+    if(id===requestId && displayedWeek)refreshTimer=setTimeout(checkCalendar,60000);
+  }
 };
+// Refresh a visible calendar on return. Never resend a Telegram request.
+function checkCalendar(){
+  if(document.hidden||!bookingModal.classList.contains('is-open')||!packageSelect.value||navigator.onLine===false)return;
+  if(submitButton.disabled){
+    clearTimeout(refreshTimer);
+    refreshTimer=setTimeout(checkCalendar,60000);
+    return;
+  }
+  refreshSchedule({background:!!displayedWeek});
+}
+window.addEventListener('online',checkCalendar);
+document.addEventListener('visibilitychange',checkCalendar);

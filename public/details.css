@@ -387,15 +387,25 @@ dialog:is(.sheet,.studio-dialog),.booking-modal-dialog{
 #booking-modal .booking-form button:disabled{cursor:not-allowed}
 @media(prefers-reduced-motion:no-preference){
   body .notice:not(:empty){animation:toast-in .24s ease-out}
-  .booking-modal .booking-modal-dialog{transition:translate .24s cubic-bezier(.2,.75,.3,1)}
+  :root{--panel-motion:.24s cubic-bezier(.2,.75,.3,1);--control-motion:.2s ease}
+  .booking-modal .booking-modal-dialog{transition:translate var(--panel-motion)}
   .booking-modal:not(.is-open) .booking-modal-dialog{translate:0 18px}
-  .calendar button,#backdrop-grid button,.copy-contact{transition:border-color .16s,background-color .16s,color .16s}
+  .calendar button,#backdrop-grid button,.copy-contact,.gallery-bar button,.copy-request,
+  .sheet button:not(.gift-front),.booking-form>button,.cta-btn,.price-cta{
+    transition:background-color var(--control-motion),color var(--control-motion),
+      border-color var(--control-motion),transform var(--control-motion),box-shadow var(--control-motion)
+  }
+  /* Sections using content-visibility can first resolve the native button
+     colour on touch devices. Don't fade from it when revealing a section. */
+  @media (hover:hover) and (pointer:fine){
+    .links button{transition:background-color var(--control-motion),color var(--control-motion),border-color var(--control-motion)}
+  }
   @supports (transition-behavior:allow-discrete) and (overlay:auto){
     dialog:is(.sheet,.studio-dialog){
       animation:none;
       opacity:0;
       translate:0 16px;
-      transition:opacity .2s ease,translate .24s cubic-bezier(.2,.75,.3,1),
+      transition:opacity var(--control-motion),translate var(--panel-motion),
         display .24s allow-discrete,overlay .24s allow-discrete;
     }
     dialog:is(.sheet,.studio-dialog)::backdrop{
@@ -407,7 +417,7 @@ dialog:is(.sheet,.studio-dialog),.booking-modal-dialog{
     dialog:is(.sheet,.studio-dialog)[open]{animation:none;opacity:1;translate:0}
     dialog:is(.sheet,.studio-dialog)[open]::backdrop{opacity:1}
     @starting-style{
-      dialog:is(.sheet,.studio-dialog)[open]{opacity:0;translate:0 22px}
+      dialog:is(.sheet,.studio-dialog)[open]{opacity:0;translate:0 18px}
       dialog:is(.sheet,.studio-dialog)[open]::backdrop{opacity:0}
     }
   }

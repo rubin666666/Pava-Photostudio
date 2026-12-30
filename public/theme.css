@@ -99,7 +99,6 @@
 .hero .hero-actions .cta-btn-ghost:hover{background:#242527;color:white}
 .hero .hero-title,.journal-page .story-lead h1,.sheet h2,.sheet #quiz h2,.booking-modal-dialog h2{font-weight:500;letter-spacing:.005em}
 #studio-gallery .tile,#studio-gallery picture,#studio-gallery img,#services .bg-item,.story-card img,.story-lead>img{border-radius:var(--photo-radius)}
-.gallery-lightbox-preview.is-switching{filter:none;transform:none}
 .hero .hero-scroll svg,.hero .cta-btn:before{animation:none}
 .gallery-lightbox .viewer-tools #book-photo{color:white}
 .footer .footer-contacts-list .footer-hours{justify-content:start}

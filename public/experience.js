@@ -3,7 +3,9 @@
   const $=s=>document.querySelector(s);
   const home=!!$('#quiz-panel');
   const previewOnly=document.documentElement.hasAttribute('data-preview');
-  if(!previewOnly && 'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  if(!previewOnly && 'serviceWorker' in navigator){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}),{once:true});
+  }
   // Send only fixed event names. Never collect paths, inputs or exception strings.
   const sent=new Set();
   function signal(name){
@@ -20,6 +22,9 @@
   });
   if(!home){signal('ideas');return;}
   if(pavaEnglish)signal('english');
+  if(slow && !previewOnly)document.querySelectorAll('.intro-photo img').forEach(image=>{
+    image.srcset='/photo/320/'+image.src.split('/').pop();
+  });
   if(slow)document.querySelectorAll('#studio-gallery source').forEach(source=>{
     const id=source.nextElementSibling.getAttribute('src').split('/').pop();
     const compact='/photo/320/'+id;

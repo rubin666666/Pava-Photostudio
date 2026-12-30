@@ -1282,12 +1282,6 @@ textarea:focus {
   transition: opacity 0.24s ease, transform 0.24s ease, filter 0.24s ease;
 }
 
-.gallery-lightbox-preview.is-switching {
-  opacity: 0;
-  transform: scale(0.985);
-  filter: blur(2px) saturate(0.9);
-}
-
 .gallery-lightbox-count {
   min-height: 2.6rem;
   flex: 0 0 auto;
@@ -1455,11 +1449,6 @@ textarea:focus {
     padding: 0;
   }
 
-  .main-page > section,
-  .gallery-full {
-    padding-block: 5rem;
-  }
-
   .intro-points {
     grid-template-columns: 1fr;
     max-width: 620px;
@@ -1578,7 +1567,6 @@ textarea:focus {
 
   .main-page > section,
   .gallery-full {
-    padding: 4.25rem 0;
     border-radius: 0;
   }
 
@@ -1700,16 +1688,6 @@ textarea:focus {
 
 }
 
-/* Compact vertical rhythm: keeps the premium spacing, but removes empty dead zones. */
-.main-page > section,
-.gallery-full {
-  padding-block: 5.05rem;
-}
-
-.main-page > section + section {
-  margin-top: -0.6rem;
-}
-
 .intro-card > h2,
 .info-card > h2,
 .gallery-card h2 {
@@ -1725,20 +1703,12 @@ textarea:focus {
   margin-top: 2rem;
 }
 
-.gallery-full {
-  padding-block: 4.7rem;
-}
-
 .gallery-large {
   margin-bottom: 0.8rem;
 }
 
 .gallery-actions {
   margin-top: 1.2rem;
-}
-
-#services {
-  padding-top: 4.35rem;
 }
 
 .equipment-layout {
@@ -1753,10 +1723,6 @@ textarea:focus {
 .cta-strip {
   margin-block: 0.8rem;
   padding: clamp(1.8rem, 4vw, 3.1rem) !important;
-}
-
-#reviews {
-  padding-block: 4.55rem;
 }
 
 .review-card {
@@ -1779,15 +1745,6 @@ textarea:focus {
 }
 
 @media (max-width: 900px) {
-  .main-page > section,
-  .gallery-full {
-    padding-block: 4.2rem;
-  }
-
-  .main-page > section + section {
-    margin-top: -0.25rem;
-  }
-
   .intro-card > h2,
   .info-card > h2,
   .gallery-card h2 {
@@ -1796,10 +1753,6 @@ textarea:focus {
 
   .stats-section {
     padding-block: 3rem !important;
-  }
-
-  .gallery-full {
-    padding-block: 4rem;
   }
 
   .discount-block {
@@ -1817,18 +1770,6 @@ textarea:focus {
 }
 
 @media (max-width: 640px) {
-  .main-page > section,
-  .gallery-full {
-    padding-block: 3.4rem;
-  }
-
-  .gallery-full,
-  #services,
-  #reviews,
-  #faq {
-    padding-block: 3.3rem;
-  }
-
   .discount-grid {
     margin-top: 0.9rem;
   }
@@ -2007,7 +1948,6 @@ textarea:focus {
   .hero .hero-brand { width: min(65vw, 37svh, 290px); }
   .hero .hero-actions .cta-btn { width: 100%; min-inline-size: 0; }
   .hero .subtitle { font-size: 1rem; }
-  .main-page > section:not(.cta-strip) { padding-block: 2.15rem; }
   .main-page .stats-section { padding: .65rem 1.2rem !important; }
   .stats-grid .stat-row { padding: .8rem 0; }
   .stats-grid .stat-row .stat-item {

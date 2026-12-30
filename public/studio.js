@@ -176,8 +176,7 @@
 if(!document.documentElement.hasAttribute('data-preview') && window.self===window.top && navigator.doNotTrack!=='1')fetch('/api/view',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
 async function loadStudio(){
   if(document.documentElement.hasAttribute('data-preview'))return;
-  const response=await fetch('/api/studio',{signal:AbortSignal.timeout(8000)});
-  const data=await response.json();
+  const data=await readStudioJSON('/api/studio');
   if(data.announcement){
     el('announcement').textContent=data.announcement;
     el('announcement').hidden=false;

@@ -139,6 +139,9 @@ test('compressed public pages keep distinct network variants',async()=>{
     const vary=response.headers.get('vary').toLowerCase().split(/,\s*/);
     for(const key of ['accept-encoding','ect','save-data'])assert.ok(vary.includes(key));
     assert.match(body,/data-hero data-saving/);
+    for(const id of [4208,4209]){
+      assert.ok(body.includes('srcset="/photo/320/IMG_'+id+'.webp"'));
+    }
     const normal=await request(path,{headers:{'Accept-Encoding':'identity',ECT:'4g'}});
     assert.equal(normal.response.headers.get('content-encoding'),null);
     assert.doesNotMatch(normal.body,/data-hero data-saving/);
@@ -192,12 +195,23 @@ test('every indexed page has a title, localized metadata and symmetric language 
 
 test('canonical URLs, sitemap discovery and share images',async()=>{
   assert.ok((await request('/robots.txt')).body.includes('Sitemap: '+baseUrl+'/sitemap.xml'));
-  for(const route of ['/','/?photo=IMG_0485.webp','/ideas','/ideas/couple','/en']){
+  const routes=[...(await request('/sitemap.xml')).body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
+  const seen=new Set();
+  for(const route of [...routes,'/?photo=IMG_0485.webp','/en?photo=IMG_9679.webp']){
     const {body}=await request(route);
     assert.ok(body.includes('rel="canonical" href="'+baseUrl+route.split('?')[0]+'"'));
     assert.ok(body.includes('property="og:url" content="'+baseUrl+route+'"'));
+    for(const [attr,value] of [['name="twitter:card"','summary_large_image'],['property="og:image:width"','1200'],['property="og:image:height"','630']]){
+      assert.ok(body.includes(attr+' content="'+value+'"'),route+' '+attr);
+    }
+    const alt=body.match(/property="og:image:alt" content="([^"]+)"/)?.[1];
+    assert.ok(alt,route);
+    if(route.startsWith('/en'))assert.doesNotMatch(alt,/[а-яіїє]/i);
     const url=body.match(/property="og:image" content="([^"]+)"/)[1];
     assert.equal(new URL(url).origin,baseUrl);
+    if(route.includes('?photo='))assert.equal(new URL(url).search,new URL(baseUrl+route).search);
+    if(seen.has(url))continue;
+    seen.add(url);
     const image=await fetch(url);
     assert.equal(image.headers.get('content-type'),'image/jpeg');
     const {width,height}=await require('sharp')(Buffer.from(await image.arrayBuffer())).metadata();

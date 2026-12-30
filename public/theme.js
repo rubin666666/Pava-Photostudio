@@ -61,6 +61,12 @@
   system.addEventListener('change',()=>{ if (mode==='auto') apply(mode); });
   window.addEventListener('storage',e=>{ if (e.key===key || e.key===null) apply(e.newValue); });
   if (document.currentScript?.hasAttribute('data-hero')) {
+    // Set this before the browser lays out the first tiles, even when the
+    // deferred gallery script arrives late. Fail open if that script is lost.
+    if((saveData || matchMedia('(max-width:900px)').matches) && 'IntersectionObserver' in window){
+      root.classList.add('defer-portraits');
+      document.addEventListener('DOMContentLoaded',()=>root.classList.remove('defer-portraits'),{once:true});
+    }
     const photo = document.createElement('link');
     const compact = root.dataset.theme==='dark' && (saveData || matchMedia('(max-width:600px) and (max-resolution:2.5dppx)').matches);
     const size = compact ? 'compact' : saveData || matchMedia('(max-width:760px)').matches ? 'mobile' :

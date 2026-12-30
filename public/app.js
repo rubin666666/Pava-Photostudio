@@ -81,17 +81,29 @@ function updatePackageSummary() {
   children.max = guests.validity.valid ? String(count) : '';
   const extra = Math.max(0,count-free-4);
   const total = selected.priceUah + extra*149;
-  const valid = guests.validity.valid && children.validity.valid && Number.isSafeInteger(total);
+  const valid = guests.validity.valid && children.validity.valid
+    && Number.isSafeInteger(count) && Number.isSafeInteger(free) && Number.isSafeInteger(total);
   summaryPrice.textContent = valid ? bookingAmount(total) : '—';
   if (!valid) return null;
   const breakdown = extra ? bookingAmount(selected.priceUah)+' + '+extra+' × '+bookingAmount(149)+' = ' : '';
   return {count,free,price:(pavaEnglish?'Total before discounts: ':'Разом без знижок: ')+breakdown+bookingAmount(total)};
 }
 
-async function getBookingConfig() {
-  const response = await fetch('/api/booking/config',{cache:'no-store',signal:AbortSignal.timeout(8000)});
-  if (!response.ok) throw Error('config');
-  return response.json();
+// Some in-app browsers have AbortController but no AbortSignal.timeout.
+async function readStudioJSON(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(url,{cache:'no-store',signal:controller.signal});
+    if (!response.ok) throw Error('Studio request failed: '+response.status);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function getBookingConfig() {
+  return readStudioJSON('/api/booking/config');
 }
 
 function applyBookingConfig(config) {
@@ -152,6 +164,9 @@ packageSelect?.addEventListener('change', () => {
   loadAvailability();
 });
 document.getElementById('retry-prices')?.addEventListener('click',loadBookingConfig);
+window.addEventListener('online',()=>{
+  if (!packages.length) loadBookingConfig();
+});
 loadBookingConfig();
 
 function closeBookingModal() {

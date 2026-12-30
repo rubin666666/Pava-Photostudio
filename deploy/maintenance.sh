@@ -56,7 +56,9 @@ GIT_TERMINAL_PROMPT=0 git fetch --no-tags origin refs/heads/main
 target=$(git rev-parse FETCH_HEAD)
 [[ "$target" != "$(git rev-parse HEAD)" ]] || exit 0
 git merge-base --is-ancestor HEAD "$target"
-git diff --quiet HEAD "$target" -- deploy compose.yaml Dockerfile .dockerignore .gitattributes .env.example || {
+# Include Compose's auto-loaded overrides and Dockerfile-specific ignore rules.
+git diff --quiet HEAD "$target" -- deploy ':(top,glob)compose*.y*ml' ':(top,glob)docker-compose*.y*ml' \
+  Dockerfile Dockerfile.dockerignore .dockerignore .gitattributes .env .env.example || {
   echo 'Deployment configuration changed; review and deploy manually' >&2
   exit 1
 }

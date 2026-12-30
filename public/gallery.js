@@ -1,5 +1,16 @@
 const galleryHost=document.querySelector('#studio-gallery');
 const compactPhotos=document.documentElement.classList.contains('light-effects');
+// Native lazy loading may fetch several screens of portraits over a slow
+// connection. Keep the grid and its controls available during the first paint.
+if((compactPhotos || matchMedia('(max-width:900px)').matches) && 'IntersectionObserver' in window){
+  const nearby=new IntersectionObserver(entries=>{
+    if(!entries.some(entry=>entry.isIntersecting))return;
+    nearby.disconnect();
+    galleryHost.classList.remove('waiting-for-scroll');
+  },{rootMargin:'700px 0px'});
+  galleryHost.classList.add('waiting-for-scroll');
+  nearby.observe(galleryHost);
+}
 const galleryMotion=()=>!compactPhotos&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
 const iconPaths={
   filters:'M3 7H8M12 7H21M3 17H12M16 17H21M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M16 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
@@ -387,6 +398,13 @@ retryPhoto.onclick=e=>{
   lightboxClose.focus({preventScroll:true});
   renderLightboxTile(galleryTiles[currentIndex]);
 };
+window.addEventListener('online',()=>{
+  if(!retryPhoto.hidden && lightbox.classList.contains('is-open'))loadFrame(galleryTiles[currentIndex]);
+  // Only retry failed images; keep decoded photos and unopened tiles intact.
+  for(const img of document.querySelectorAll('#studio-gallery img,.intro-photo img,#services img')){
+    if(img.complete && !img.naturalWidth && img.hasAttribute('src'))img.src=img.src;
+  }
+});
 const lightboxClose = lightbox.querySelector('.gallery-lightbox-close');
 const lightboxPrev = lightbox.querySelector('.gallery-lightbox-prev');
 const lightboxNext = lightbox.querySelector('.gallery-lightbox-next');

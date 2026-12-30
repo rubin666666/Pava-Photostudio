@@ -34,6 +34,7 @@
 #about .intro-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% center}
 #about .intro-photo span+span img{object-position:32% center}
 .main-page>:is(#pricing,#services,#reviews){position:relative}
+.defer-portraits #studio-gallery .tile picture,#studio-gallery.waiting-for-scroll .tile picture{display:none}
 /* Remember measured sizes as sections leave the viewport. Only the default
    six-frame journal has a predictable grid: 16 mobile rows and 15 gaps. */
 @media screen and (max-width:900px) {
@@ -41,6 +42,7 @@
   #pricing {contain-intrinsic-block-size:auto 62rem}
   #services {contain-intrinsic-block-size:auto calc(120vw + 21rem)}
   #reviews {contain-intrinsic-block-size:auto 23rem}
+  .footer {content-visibility:auto;contain-intrinsic-block-size:auto 32rem}
   /* WebKit can skip scrolling to a tile inside an unpainted grid. Keep the
      whole grid laid out there and rely on native lazy loading for images. */
   @supports not ((-webkit-touch-callout:none) or (-webkit-nbsp-mode:space)) {
@@ -104,10 +106,10 @@
 #pricing .discount-item span{margin:0;color:var(--paper);font-size:.9rem}
 :is(#pricing,#services) .links{justify-content:center;gap:.7rem;margin-top:1.6rem}
 :is(#pricing,#services) .links button{
+  appearance:none;
   min-height:var(--action-height);padding:.75rem 1.25rem;border-radius:99px;
   border:1px solid var(--control-border);background:var(--control);color:var(--paper);
-  font-weight:700;justify-content:center;gap:.8rem;
-  transition:background-color .2s,border-color .2s
+  font-weight:700;justify-content:center;gap:.8rem
 }
 :is(#pricing,#services) .links button:after{margin:0;font-size:1.1rem;color:var(--blush)}
 #pricing .links button{background:var(--paper);border-color:var(--paper);color:var(--bg)}
