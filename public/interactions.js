@@ -69,33 +69,164 @@ const canAnimate = () => !lightEffects && !motionPreference.matches;
   window.matchMedia('(max-width: 900px)').addEventListener('change', closeMenu);
 })();
 
+// Measure each section once per layout change, not once per scroll event.
+// The header and mobile dock share positions but use different thresholds.
 {
-  const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
-  const trackedLinks = navLinks
-    .map((link) => ({ link, section: link.hash ? document.getElementById(link.hash.slice(1)) : null }))
-    .filter((item) => item.section);
+  const hero = document.querySelector('.hero');
+  const wordmark = hero.querySelector('.hero-logo');
+  const scrollBtn = hero.querySelector('.hero-scroll');
+  const nav = document.querySelector('.top-nav');
+  const home = nav.querySelector('.nav-brand');
+  const mark = home.querySelector('.nav-logo');
+  const dock = document.querySelector('.dock');
+  const topLink = dock.querySelector('a[href="#top"]');
+  const topButton = document.getElementById('to-top');
+  const studioPhoto = document.querySelector('.intro-photo');
+  const footer = document.querySelector('.footer');
+  const contacts = document.getElementById('footer-contacts');
+  const contactsLink = nav.querySelector('a[href="#footer-contacts"]');
+  const mobile = matchMedia('(max-width:900px), (pointer:coarse) and (orientation:landscape) and (max-height:500px)');
+  const narrowDesktop = matchMedia('(min-width:901px) and (max-width:1340px)');
+  const sections = Array.from(document.querySelectorAll('.main-page > section'), section => ({
+    section,
+    navLink: nav.querySelector('a[href="#'+section.id+'"]'),
+    dockLink: dock.querySelector('a[href="#'+section.id+'"]')
+  }));
+  const about = sections.find(item => item.section.id === 'about');
+  let heroHeight, footerTop, pageHeight, currentNav, currentDock;
+  let pending = false, layoutChanged = true, resized = false;
+  // A fragment jump or quick swipe can precede the first animation frame.
+  let previousY = 0, resizedAt = 0, anchorY = 0, lastFraction = 0;
 
-  if (trackedLinks.length) {
-    let scrollFrame = 0;
-    const updateActiveNavigation = () => {
-      scrollFrame = 0;
-      const atPageBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-      const current = atPageBottom
-        ? trackedLinks.find((item) => item.section.id === 'footer-contacts')
-        : [...trackedLinks].reverse().find((item) => item.section.getBoundingClientRect().top <= 220);
-      const previous = navLinks.find(link => link.hasAttribute('aria-current'));
-      if (previous === current?.link) return;
-      previous?.removeAttribute('aria-current');
-      current?.link.setAttribute('aria-current', 'location');
-    };
-    const scheduleNavigationUpdate = () => {
-      if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateActiveNavigation);
-    };
-
-    window.addEventListener('scroll', scheduleNavigationUpdate, { passive: true });
-    window.addEventListener('resize', scheduleNavigationUpdate);
-    updateActiveNavigation();
+  function measure(scroll) {
+    layoutChanged = false;
+    heroHeight = hero.offsetHeight;
+    footerTop = footer.getBoundingClientRect().top + scroll;
+    pageHeight = document.documentElement.scrollHeight;
+    for (const item of sections) {
+      const rect = item.section.getBoundingClientRect();
+      item.top = rect.top + scroll;
+      item.bottom = rect.bottom + scroll;
+    }
   }
+
+  function updateDock(y, visible, active) {
+    const entering = !dock.classList.contains('visible');
+    if (!visible) {
+      anchorY = y;
+      if (!entering) dock.classList.remove('visible', 'retracted');
+      return;
+    }
+    if (entering) dock.classList.add('visible');
+    // Measure travel from the last turning point. Retract on the way out
+    // of the hero without briefly flashing the dock.
+    const down = dock.classList.contains('retracted');
+    anchorY = down ? Math.max(anchorY,y) : Math.min(anchorY,y);
+    if (down ? anchorY-y >= 14 : y-anchorY >= (entering ? 1 : 36)) {
+      dock.classList.toggle('retracted', !down);
+      anchorY = y;
+    }
+    if (active !== currentDock) {
+      currentDock?.classList.remove('current');
+      active?.classList.add('current');
+      currentDock = active;
+    }
+  }
+
+  function paint() {
+    pending = false;
+    const scroll = window.scrollY;
+    const y = Math.max(scroll, 0);
+    const height = window.innerHeight;
+    const animate = canAnimate();
+    if (layoutChanged) measure(scroll);
+
+    let activeNav, activeDock = topLink;
+    for (const item of sections) {
+      if (item.top > y + 220) break;
+      if (item.navLink) activeNav = item.navLink;
+      if (item.dockLink && item.top <= y + 160) activeDock = item.dockLink;
+    }
+    if (y + height >= pageHeight - 4 || (footerTop <= y + 220 && contacts.getBoundingClientRect().top <= 220)) {
+      activeNav = contactsLink;
+    }
+    const showDock = mobile.matches && heroHeight - y < 80 && footerTop - y > height - 80;
+    const bottom = narrowDesktop.matches ? Math.max(24, height + y - footerTop + 12) + 'px' : '';
+    const photo = animate && about.top < y + height && about.bottom > y && studioPhoto.getBoundingClientRect();
+    const source = animate && y < heroHeight && wordmark.getBoundingClientRect();
+    const distance = source ? source.top + y + source.height * .45 : 0;
+    const moving = animate && y > 0 && y < distance;
+    const slot = moving && home.getBoundingClientRect();
+
+    // Keep all geometry reads above the first style or class change.
+    if (activeNav !== currentNav) {
+      currentNav?.removeAttribute('aria-current');
+      activeNav?.setAttribute('aria-current', 'location');
+      currentNav = activeNav;
+    }
+    updateDock(y, showDock, activeDock);
+    if (moving) {
+      const remaining = 1 - y / distance;
+      const dx = (source.left + source.width/2 - slot.left - slot.width/2) * remaining**1.5;
+      const dy = (source.top + y + source.height/2 - slot.top - slot.height/2) * remaining;
+      const scale = 1 + (source.width/slot.width - 1) * remaining**1.5;
+      mark.style.transform = `translate(${dx}px,${dy}px) scale(${scale})`;
+    } else if (mark.style.transform) {
+      mark.style.removeProperty('transform');
+    }
+    nav.classList.toggle('carrying-logo', moving);
+    nav.classList.toggle('at-cover', animate && y === 0);
+    nav.classList.toggle('brand-lands', animate && y >= distance);
+    nav.classList.toggle('compact', y > (animate ? distance : 70));
+    if (resized || !animate || y < distance + 100 || Math.abs(y - previousY) > 12) {
+      nav.classList.toggle('receding', animate && y > distance + 100 && y > previousY && performance.now() - resizedAt > 600);
+      previousY = y;
+      resized = false;
+    }
+    if (photo && photo.top < height && photo.bottom > 0) {
+      const progress = (height - photo.top) / (height + photo.height);
+      studioPhoto.style.setProperty('--float', (progress - .5) * 7 + '%');
+    }
+    if (topButton.hidden !== (y < height)) topButton.hidden = y < height;
+    if (topButton.style.bottom !== bottom) topButton.style.bottom = bottom;
+    scrollBtn.classList.toggle('hidden', y > 80);
+    const fraction = animate ? Math.min(1, y / heroHeight) : 0;
+    if (fraction !== lastFraction) {
+      hero.style.setProperty('--shift', fraction * 48 + 'px');
+      hero.style.setProperty('--dim', fraction * .68);
+      lastFraction = fraction;
+    }
+  }
+
+  function schedule() {
+    if (!pending) requestAnimationFrame(paint);
+    pending = true;
+  }
+  function invalidate() {
+    layoutChanged = true;
+    schedule();
+  }
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', () => {
+    resizedAt = performance.now();
+    resized = true;
+    invalidate();
+  });
+  const layout = new ResizeObserver(invalidate);
+  for (const element of [document.body, hero, footer, ...sections.map(item => item.section)]) layout.observe(element);
+  const logo = new ResizeObserver(schedule);
+  for (const element of [wordmark, home, nav]) logo.observe(element);
+  motionPreference.addEventListener('change', schedule);
+  schedule();
+
+  topButton.onclick = () => {
+    window.scrollTo({top:0, behavior:motionPreference.matches ? 'instant' : 'smooth'});
+    home.focus({preventScroll:true});
+  };
+  scrollBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    about.section.scrollIntoView({behavior:canAnimate() ? 'smooth' : 'instant'});
+  });
 }
 
 const revealPhotos = '.gallery .tile, .intro-photo span, .bg-item';
@@ -257,24 +388,5 @@ function initReviews() {
       });
     }, { threshold: 0.5 });
     statNums.forEach(el => counterObserver.observe(el));
-  }
-}
-
-// =====================================================
-// HIDE HERO-SCROLL WHEN PAST HERO
-// =====================================================
-{
-  const scrollBtn = document.querySelector('.hero-scroll');
-  if (scrollBtn) {
-    const onScroll = () => {
-      scrollBtn.classList.toggle('hidden', window.scrollY > 80);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-
-    scrollBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const target = document.querySelector('#about');
-      if (target) target.scrollIntoView({ behavior: canAnimate() ? 'smooth' : 'instant' });
-    });
   }
 }

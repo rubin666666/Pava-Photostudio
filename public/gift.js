@@ -1,4 +1,4 @@
-(() => {
+document.getElementById('gift-window').addEventListener('pava:prepare', () => {
   const dialog=document.querySelector('#gift-window');
   const envelope=dialog.querySelector('.envelope');
   const preview=dialog.querySelector('#gift-preview');
@@ -148,4 +148,4 @@
     link.download='PAVA-'+envelope.dataset.design+'-'+(en?'sample':'зразок')+'.png';
     link.click();
   };
-})();
+},{once:true});

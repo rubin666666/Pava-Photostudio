@@ -1,5 +1,38 @@
 const {test,expect}=require('@playwright/test');
 
+test('gallery creates controls as needed and remembers a favourite beyond the first six',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  const grid=page.locator('#studio-gallery');
+  await expect(grid.locator('.tile-heart')).toHaveCount(6);
+  await grid.locator('.open-frame').first().click();
+  await page.locator('.gallery-lightbox-prev').click();
+  await page.locator('.save-photo').click();
+  await page.locator('.gallery-lightbox-close').click();
+  await page.locator('#load-more-gallery').click();
+  const hearts=grid.locator('.tile-heart');
+  await expect(hearts).toHaveCount(await grid.locator('.tile').count());
+  await expect(hearts.last()).toHaveAttribute('aria-pressed','true');
+  await page.locator('#collapse-gallery').click();
+  await page.locator('#load-more-gallery').click();
+  await expect(grid.locator('.tile-heart[aria-pressed=true]')).toHaveCount(1);
+});
+
+test('optional tools build once on demand, including a direct link',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/en#compare');
+  await expect(page.locator('#compare-window')).toBeVisible();
+  const controls=page.locator('.compare-controls select');
+  await expect(controls).toHaveCount(2);
+  await controls.first().selectOption('1');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#art-options button,#quiz-panel button,#plan-from option')).toHaveCount(0);
+  await page.locator('[data-panel=compare]').click();
+  await expect(controls).toHaveCount(2);
+  await expect(controls.first()).toHaveValue('1');
+  await expect(page.locator('.split-frame img').first()).toHaveAttribute('alt','Black backdrop');
+});
+
 test('privacy notice is readable in both languages',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.setViewportSize({width:320,height:568});

@@ -197,17 +197,17 @@ async function loadStudio(){
   }
   for(const item of data.media){
     const media=document.createElement(item.kind==='tour'?'video':'img');
+    if(item.kind==='tour'){
+      media.controls=true;media.preload='none';media.playsInline=true;
+    }else{
+      media.loading='lazy';media.decoding='async';media.alt=item.caption;
+    }
     if(item.kind==='gallery'){
       media.sizes=galleryHost.querySelector('source[sizes]')?.sizes||'auto, 100vw';
       media.srcset=(lightEffects?[320]:[320,640,960])
         .map(w=>'/photo/'+w+'/'+item.file+' '+w+'w').join(',');
     }
     media.src='/media/'+item.file;
-    if(item.kind==='tour'){
-      media.controls=true;media.preload='none';media.playsInline=true;
-    }else{
-      media.loading='lazy';media.alt=item.caption;
-    }
     if(item.kind==='gallery'){
       const tile=document.createElement('div');
       tile.className='tile photo-tile tile-hidden';

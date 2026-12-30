@@ -4,6 +4,9 @@
     if (!sheet || sheet.open) return;
     document.querySelector('.sheet[open]')?.close();
     if (document.querySelector('.nav-open')) document.querySelector('.nav-burger').click();
+    // Build optional tools synchronously on first use, before native focus
+    // selection. Direct fragment links take the same path as a button.
+    sheet.dispatchEvent(new Event('pava:prepare'));
     sheet.showModal();
     sheet.scrollTop = 0;
   }

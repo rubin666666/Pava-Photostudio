@@ -129,7 +129,10 @@ function changeLayout(index){
   strip=index===3;
   if(!strip)previousLayout=index;
   const sizes=index===4?'min(24vw, 150px)':strip?'min(76vw, 375px)':'(max-width:900px) 49vw, (min-width:2100px) 500px, min(33vw, 385px)';
-  galleryHost.querySelectorAll('source[sizes], img[sizes]').forEach(img=>img.sizes='auto, '+sizes);
+  const target='auto, '+sizes;
+  galleryHost.querySelectorAll('source[sizes], img[sizes]').forEach(img=>{
+    if(img.sizes!==target)img.sizes=target;
+  });
   modes.forEach((mode,i)=>{
     galleryHost.classList.toggle(mode,i===index);
     layouts.children[i].setAttribute('aria-pressed',String(i===index));
@@ -244,7 +247,9 @@ function toggleFavorite(tile){
   const key=photoId(tile);
   const saved=favorites.has(key);
   if(saved)favorites.delete(key);else favorites.add(key);
-  updateHeart(tile.querySelector('.tile-heart'),tile);
+  // The viewer can advance beyond the tiles currently shown in the grid.
+  const heart=tile.querySelector('.tile-heart');
+  if(heart)updateHeart(heart,tile);
   updateFavouriteActions();
   try{
     localStorage.setItem('pava-favorites',JSON.stringify([...favorites]));
@@ -1038,7 +1043,10 @@ function filterGallery(expanded=false,before=tilePositions()){
   const full=strip||galleryHost.classList.contains('contact-sheet');
   expanded=full||(expanded&&galleryTiles.length>6);
   const visible=expanded?galleryTiles:galleryTiles.slice(0,6);
-  allTiles.forEach(t=>t.classList.toggle('tile-hidden',!visible.includes(t)));
+  galleryHost.classList.toggle('six-tiles',visible.length===6);
+  const shown=new Set(visible);
+  visible.forEach(ensureTileControls);
+  allTiles.forEach(t=>t.classList.toggle('tile-hidden',!shown.has(t)));
   const order=collection||onlySaved?[...galleryTiles,...allTiles.filter(t=>!galleryTiles.includes(t))]:allTiles;
   if(order.some((tile,i)=>galleryHost.children[i]!==tile))galleryHost.append(...order);
   more.style.display=galleryTiles.length>6&&!expanded?'inline-flex':'none';
@@ -1119,6 +1127,12 @@ function bindTile(tile){
   source.addEventListener('load',ready,{once:true});
   source.addEventListener('error',ready,{once:true});
   if(source.complete)ready();
+}
+// Keep every image available for sharing, but build the controls only once,
+// when filtering or expanding the gallery actually reveals its tile.
+function ensureTileControls(tile){
+  if(tile.querySelector('.open-frame'))return;
+  const source=tile.querySelector('img');
   const open=makeButton('',()=>openLightbox(tile));
   open.className='open-frame';
   open.setAttribute('aria-label',source.alt||(pavaEnglish?'Open gallery photo':'Відкрити фото галереї'));

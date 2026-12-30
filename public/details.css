@@ -413,6 +413,20 @@ dialog:is(.sheet,.studio-dialog),.booking-modal-dialog{
   }
 }
 @keyframes toast-in{from{opacity:0;transform:translateY(8px)}}
+/* A transparent, fixed overlay still lays out every field and every rule.
+   Drop closed overlays from layout and keep the fade where supported. */
+:is(.booking-modal,.gallery-lightbox):not(.is-open){display:none}
+@media(prefers-reduced-motion:no-preference){
+  @supports (transition-behavior:allow-discrete) {
+    .booking-modal,.gallery-lightbox {
+      transition:opacity .2s ease,display .2s allow-discrete;
+    }
+    @starting-style {
+      :is(.booking-modal,.gallery-lightbox).is-open{opacity:0}
+      .booking-modal.is-open .booking-modal-dialog{translate:0 18px}
+    }
+  }
+}
 @media(prefers-reduced-motion:reduce){
   .booking-modal,.sheet,.studio-dialog,#gift-window .envelope::after,#gift-window .gift-paper{
     animation:none;transition:none;
