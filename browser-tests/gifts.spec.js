@@ -1,6 +1,40 @@
 const {test,expect}=require('@playwright/test');
 const {readFile}=require('node:fs/promises');
 
+test('gift stays editable offline, then opens the updated message only on request',async({page,context},info)=>{
+  const handoffs=[];
+  await context.route('https://t.me/**',route=>{
+    handoffs.push(new URL(route.request().url()));
+    return route.fulfill({status:200,body:'Test only'});
+  });
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(info.project.name==='iphone'?'/':'/en');
+  await page.click('#pricing [data-panel=gift]');
+  await page.fill('#gift-name','Alex & Sam');
+  await page.selectOption('#gift-time',{index:2});
+  await page.selectOption('#gift-format','card');
+  await context.setOffline(true);
+  await page.waitForFunction(()=>!navigator.onLine);
+  await page.fill('#gift-wish','Enjoy + smile #1');
+  await page.click('#gift-order');
+  const draft=page.locator('#gift-text');
+  await expect(draft).toBeVisible();
+  await expect(draft).toHaveValue(/(Printed card|Друкована листівка)[\s\S]*90[\s\S]*Alex & Sam[\s\S]*Enjoy \+ smile #1/);
+  await page.fill('#gift-wish','Enjoy + smile #2');
+  await context.setOffline(false);
+  await page.waitForFunction(()=>navigator.onLine);
+  expect(handoffs).toHaveLength(0);
+  expect(context.pages()).toHaveLength(1);
+  const message=await draft.inputValue();
+  expect(message).toContain('Enjoy + smile #2');
+  await page.click('#gift-order');
+  await expect.poll(()=>handoffs.length).toBe(1);
+  expect(handoffs[0].pathname).toBe('/pavaphoto');
+  expect(handoffs[0].searchParams.get('text')).toBe(message);
+  expect(errors).toEqual([]);
+});
+
 for(const lang of ['uk','en']){
   test('gift certificate preview and sample download: '+lang,async({page},info)=>{
     const en=lang==='en';

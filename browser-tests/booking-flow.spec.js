@@ -210,6 +210,34 @@ test('closing time booking and manual copy when the Telegram app is unavailable'
   expect(gift).toBe(new URL(await page.getAttribute('#gift-order','href')).searchParams.get('text'));
 });
 
+test('closing just the last half-hour before submit stops an overlapping request',async({page,context,request},info)=>{
+  test.skip(info.project.name!=='desktop','One writer for the shared test calendar');
+  let handoffs=0;
+  await context.route('https://t.me/**',route=>{handoffs++;return route.abort();});
+  await openSlot(page,'/',120);
+  await page.fill('[name=notes]','Зберегти коментар');
+  const date=await page.inputValue('#booking-date');
+  const headers={Authorization:'Bearer test-only'};
+  const url='/api/admin/schedule';
+  const {revision,times}=await (await request.get(url+'?date='+date,{headers})).json();
+  const free=times.map(t=>t.time);
+  const set=async(revision,busy)=>{
+    const data={date,revision,free:free.filter(time=>!busy.includes(time)),busy};
+    expect((await request.put(url,{headers,data})).ok()).toBe(true);
+  };
+  await set(revision,['10:30']);
+  try{
+    await page.click('#booking-submit');
+    await expect(page.locator('#form-status')).toContainText('Цей час уже недоступний');
+    await expect(page.locator('#booking-time')).toHaveValue('');
+    await expect(page.locator('#session-message')).toHaveValue('');
+    await expect(page.locator('[name=notes]')).toHaveValue('Зберегти коментар');
+    const shorter=await request.get('/api/booking/availability?date='+date+'&packageId=90');
+    expect((await shorter.json()).slots).toContain('09:00');
+    expect(handoffs).toBe(0);
+  }finally{await set(revision+1,[]);}
+});
+
 test('two visitors can request the same slot, but neither reserves it',async({page,context})=>{
   const other=await context.newPage();
   const handoffs=[];

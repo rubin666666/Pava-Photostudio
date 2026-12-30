@@ -8,6 +8,20 @@ document.getElementById('gift-window').addEventListener('pava:prepare', () => {
   const format=dialog.querySelector('#gift-format');
   const wish=dialog.querySelector('#gift-wish');
   const download=dialog.querySelector('#gift-download');
+  const order=dialog.querySelector('#gift-order');
+  const text=dialog.querySelector('#gift-text');
+  dialog.querySelector('#copy-gift').onclick=()=>copyRequest(text);
+  order.onclick=event=>{
+    if(navigator.onLine!==false)return;
+    event.preventDefault();
+    // Keep the sheet open and don't count a handoff that did not happen.
+    event.stopPropagation();
+    text.hidden=false;
+    text.focus();
+    text.select();
+    notifyUser(en?'You’re offline. Copy the message or try again when connected.':
+      'Немає інтернету. Скопіюйте повідомлення або повторіть спробу після підключення.','info');
+  };
   const ctx=preview.getContext('2d');
   const en=pavaEnglish;
   const sample=en?'SAMPLE':'ЗРАЗОК';
@@ -71,10 +85,8 @@ document.getElementById('gift-window').addEventListener('pava:prepare', () => {
       note&&(en?'Message: ':'Побажання: ')+note,
       en?'Could you confirm the price and delivery options?':'Підкажіть, будь ласка, вартість і як можна отримати сертифікат.'
     ].filter(Boolean).join('\n');
-    dialog.querySelector('#gift-order').href=telegramURL(message);
-    const text=dialog.querySelector('#gift-text');
+    order.href=telegramURL(message);
     text.value=message;
-    dialog.querySelector('#copy-gift').onclick=()=>copyRequest(text);
     dialog.querySelector('#gift-counter').textContent=wish.value.length+' / '+wish.maxLength;
     preview.setAttribute('aria-label',[title,design,who,time,note,sample].filter(Boolean).join(' · '));
     envelope.dataset.design=tone;

@@ -75,3 +75,19 @@ test('rejected uploads leave no files or media records',async()=>{
   assert.deepEqual((await read('/api/studio')).media,[]);
   assert.deepEqual(await fs.readdir(path.join(folder,'media')),[]);
 });
+
+test('broken and oversized portraits do not alter existing media',async()=>{
+  const image=await sharp({create:{width:120,height:80,channels:3,background:'red'}}).jpeg().toBuffer();
+  const accepted=await upload(image,'image/jpeg');
+  assert.equal(accepted.status,200);
+  const {file}=await accepted.json();
+  const original=await read('/api/studio');
+  const broken=await upload(image.subarray(0,Math.floor(image.length/2)),'image/jpeg');
+  assert.equal(broken.status,400);
+  const large=await upload(Buffer.alloc(40*1024*1024+1),'image/jpeg');
+  assert.equal(large.status,413);
+  assert.match((await large.json()).error,/40 МБ/);
+  assert.deepEqual((await read('/api/studio')).media,original.media);
+  assert.deepEqual(await fs.readdir(path.join(folder,'media')),[file]);
+  assert.equal((await fetch(base+'/media/'+file)).status,200);
+});

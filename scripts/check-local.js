@@ -1,5 +1,6 @@
 // Exercise a disposable, loopback-only studio. Never read the live DB or owner key.
-const {fork}=require('node:child_process');
+const {fork,execFile}=require('node:child_process');
+const runFile=require('node:util').promisify(execFile);
 const fs=require('node:fs/promises');
 const os=require('node:os');
 const path=require('node:path');
@@ -79,19 +80,36 @@ async function owner(browser){
   await saved;
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'mobile admin overflow');
   await page.close();
-  return {order,date};
+  // Keep a second upload to verify the bytes, not just the row in SQLite.
+  const response=await fetch(base+'/api/admin/media?kind=gallery&tone=white&genre=solo&caption=Test',{
+    method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'image/webp'},
+    body:await fs.readFile(path.join(root,'public/images/gallery/IMG_4103.webp'))
+  });
+  assert.equal(response.status,200);
+  const portrait=(await response.json()).file;
+  const bytes=await photoBytes(portrait);
+  assert.ok(bytes.length>0);
+  return {order,date,portrait,bytes};
 }
-async function verify({order,date}){
+async function photoBytes(file){
+  const result=await fetch(base+'/media/'+file);
+  assert.equal(result.status,200);
+  return Buffer.from(await result.arrayBuffer());
+}
+async function verify({order,date,portrait,bytes}){
   const studio=await data('/api/studio');
   assert.deepEqual(studio.order,order);
   assert.equal(studio.reviews[0].text,'Тестовий відгук');
   assert.equal(studio.prices[0],1000);
-  assert.equal(studio.media.length,0);
+  assert.deepEqual(studio.media.map(item=>item.file),[portrait]);
+  assert.ok(bytes.equals(await photoBytes(portrait)),'stored portrait differs');
+  assert.equal((await data('/api/booking/config')).packages[0].priceUah,1000);
   for(const [duration,last] of [[30,'20:30'],[60,'20:00'],[90,'19:30'],[120,'19:00']]){
     const result=await data('/api/booking/availability?date='+date+'&packageId='+duration);
-    assert.equal(result.slots.at(-1),last);
+    assert.deepEqual(result.slots,['19:00','19:30','20:00','20:30'].filter(time=>time<=last));
   }
-  console.log('Mobile edits, upload/removal, restart and four closing times OK');
+}
+async function loadTest(date){
   const routes=['/api/studio','/api/booking/config','/api/booking/week?date='+date+'&packageId=60','/api/booking/availability?date='+date+'&packageId=120','/health'];
   const times=[];
   await Promise.all(Array.from({length:10},async()=>{
@@ -105,14 +123,27 @@ async function verify({order,date}){
 }
 async function run(){
   const dir=await fs.mkdtemp(path.join(os.tmpdir(),'pava-check-'));
+  const source=path.join(dir,'original'),target=path.join(dir,'restored');
+  const snapshotTool=(script,folder,...args)=>runFile(process.execPath,[path.join(__dirname,script),...args],{
+    env:{...process.env,DB_PATH:path.join(folder,'test.db'),BACKUP_DIR:path.join(dir,'copies'),BACKUP_KEEP:'1'}
+  });
   let browser;
   try{
-    await start(dir);
+    await fs.mkdir(source);
+    await start(source);
     browser=await chromium.launch({channel:'chrome'});
     const edited=await owner(browser);
     await stop();
-    await start(dir);
+    await start(source);
     await verify(edited);
+    console.log('Restart: portrait, order, prices, review and all four schedules OK');
+    const {stdout}=await snapshotTool('backup.js',source);
+    await stop();
+    await snapshotTool('restore.js',target,stdout.trim());
+    await start(target);
+    await verify(edited);
+    console.log('Restored studio: same data and identical portrait OK');
+    await loadTest(edited.date);
   }finally{
     await browser?.close();
     await stop();
