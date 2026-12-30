@@ -174,27 +174,8 @@
   mobile.addEventListener('change',restart);
 })();
 if(!document.documentElement.hasAttribute('data-preview') && window.self===window.top && navigator.doNotTrack!=='1')fetch('/api/view',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
-async function loadStudio(){
-  if(document.documentElement.hasAttribute('data-preview'))return;
-  const data=await readStudioJSON('/api/studio');
-  if(data.announcement){
-    el('announcement').textContent=data.announcement;
-    el('announcement').hidden=false;
-  }
-  document.querySelectorAll('.discount-item').forEach((item,i)=>item.firstChild.nodeValue='−'+data.discounts[i]+'%');
-  if(data.reviews){
-    const track=document.querySelector('[data-reviews-track]');
-    const template=track.firstElementChild.cloneNode(true);
-    track.replaceChildren(...data.reviews.map(review=>{
-      const slide=template.cloneNode(true);
-      slide.querySelector('strong').textContent=review.name;
-      slide.querySelector('p').textContent=review.text;
-      return slide;
-    }));
-    el('reviews').hidden=!data.reviews.length;
-    document.querySelector('#more-window a[href="#reviews"]').hidden=!data.reviews.length;
-  }
-  for(const item of data.media){
+function addStudioMedia({media:items,order}){
+  for(const item of items){
     const media=document.createElement(item.kind==='tour'?'video':'img');
     if(item.kind==='tour'){
       media.controls=true;media.preload='none';media.playsInline=true;
@@ -220,14 +201,80 @@ async function loadStudio(){
       figure.append(media,caption);el(item.kind).append(figure);
     }
   }
-  if(data.order?.length){
-    const ranks=new Map(data.order.map((file,i)=>[file,i]));
+  if(order?.length){
+    const ranks=new Map(order.map((file,i)=>[file,i]));
     allTiles.sort((a,b)=>(ranks.get(photoId(a))??Infinity)-(ranks.get(photoId(b))??Infinity));
     galleryHost.append(...allTiles);
   }
-  if((data.order?.length||data.media.length)&&!lightbox.classList.contains('is-open')){
+  if((order?.length||items.length)&&!lightbox.classList.contains('is-open')){
     filterGallery(less.style.display==='inline-flex',null);
     sharedPhoto();
   }
 }
-loadStudio().catch(()=>console.warn((pavaEnglish?'Using default studio content':'Використано базовий вміст студії'))).finally(initReviews);
+(() => {
+  const track=document.querySelector('[data-reviews-track]');
+  const defaults=[...track.children];
+  const status=el('studio-status');
+  const retry=status.querySelector('button');
+  const discounts=document.querySelector('.discount-block');
+  let refreshReviews,previousReviews=null,mediaReady=false,attempt=0,timer;
+  function updateReviews(reviews){
+    const signature=reviews && JSON.stringify(reviews);
+    if(signature===previousReviews)return;
+    const slides=reviews===null?defaults:reviews.map(review=>{
+      const slide=defaults[0].cloneNode(true);
+      slide.querySelector('strong').textContent=review.name;
+      slide.querySelector('p').textContent=review.text;
+      return slide;
+    });
+    track.replaceChildren(...slides);
+    el('reviews').hidden=!slides.length;
+    document.querySelector('#more-window a[href="#reviews"]').hidden=!slides.length;
+    previousReviews=signature;
+    refreshReviews?.();
+  }
+  async function loadStudio(){
+    const request=++attempt;
+    clearTimeout(timer);
+    retry.disabled=true;
+    retry.setAttribute('aria-busy','true');
+    try{
+      const data=await readStudioJSON('/api/studio');
+      if(request!==attempt)return;
+      if(!Array.isArray(data.discounts)||data.discounts.length!==3||!data.discounts.every(Number.isInteger)
+          ||!Array.isArray(data.media)||!(data.reviews===null||Array.isArray(data.reviews)))throw Error('Incomplete studio settings');
+      updateReviews(data.reviews);
+      el('announcement').textContent=data.announcement||'';
+      el('announcement').hidden=!data.announcement;
+      document.querySelectorAll('.discount-item').forEach((item,i)=>item.firstChild.nodeValue='−'+data.discounts[i]+'%');
+      discounts.hidden=false;
+      // A reconnect should not duplicate the owner's files or reset an open viewer.
+      if(!mediaReady){
+        addStudioMedia(data);
+        mediaReady=true;
+      }
+      status.hidden=true;
+    }catch{
+      if(request!==attempt)return;
+      discounts.hidden=el('announcement').hidden=true;
+      status.hidden=false;
+      status.querySelector('span').textContent=pavaEnglish
+        ?'Studio updates are unavailable. Please confirm discounts in Telegram.'
+        :'Не вдалося оновити дані студії. Уточніть знижки в Telegram.';
+      if(navigator.onLine!==false && !document.hidden)timer=setTimeout(loadStudio,60000);
+    }finally{
+      if(request===attempt){
+        retry.disabled=false;
+        retry.removeAttribute('aria-busy');
+        refreshReviews??=initReviews();
+      }
+    }
+  }
+  if(document.documentElement.hasAttribute('data-preview'))return initReviews();
+  retry.onclick=loadStudio;
+  window.addEventListener('online',loadStudio);
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden && !status.hidden && navigator.onLine!==false)loadStudio();
+  });
+  loadStudio();
+})();

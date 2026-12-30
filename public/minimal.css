@@ -1,4 +1,7 @@
 /* Keep the main page quiet; expose the tools on demand. */
+body .notice.info:not(:empty)::before{content:'i' / '';font-family:serif;font-weight:bold}
+#studio-status{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;font-size:.92rem;line-height:1.45;color:var(--text)}
+#studio-status button{border:1px solid var(--control-border);background:var(--control);color:var(--text);border-radius:99px;min-height:44px;padding:.5rem 1rem}
 .main-page h2:after,.sheet h2:after{display:none}
 .hero .grain:before{opacity:.022}
 .main-page,.main-page>section,.main-page #gallery,.footer{background:none;box-shadow:none}

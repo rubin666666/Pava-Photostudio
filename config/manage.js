@@ -38,13 +38,14 @@ module.exports = function manage({ app, dbGet, dbAll, dbRun, catalog, requireAdm
     const locks = await dbAll(locksSql, [first, last]);
     const rows = await dbAll('SELECT * FROM schedule WHERE day BETWEEN ? AND ? ORDER BY day', [first, last]);
     const days = [];
+    const today = now.toISODate();
     for (let date = first; date <= last; date = DateTime.fromISO(date, { zone: now.zone }).plus({ days: 1 }).toISODate()) {
       const row = rows.find(r => r.day === date);
       const cells = row ? JSON.parse(row.cells) : {};
       const ranges = locks.filter(l => l.booking_date === date);
       const times = grid.map(({ time, start }) => {
         let status = cells[time] || 'closed';
-        if (date === now.toISODate() && start <= now.hour * 60 + now.minute) status = 'past';
+        if (date === today && start <= now.hour * 60 + now.minute) status = 'past';
         else if (ranges.some(r => start < r.end_minutes && start + STEP > r.start_minutes)) status = 'locked';
         return { time, status };
       });
@@ -160,4 +161,17 @@ module.exports = function manage({ app, dbGet, dbAll, dbRun, catalog, requireAdm
 
   app.get('/api/booking/week', publicSchedule(7));
   app.get('/api/booking/availability', publicSchedule(1));
+  // One read across the booking window instead of up to 13 sequential week requests.
+  app.get('/api/booking/nearest', async (req, res) => {
+    const item = Object.values(PACKAGES).find(p => p.id === req.query.packageId);
+    if (!item) return res.status(400).json({ error: 'Перевірте тариф.' });
+    const now = kyivNow();
+    const today = now.toISODate(), lastDate = now.plus({ days: WINDOW_DAYS }).toISODate();
+    const { days } = await schedule(today, lastDate, now);
+    for (let start = 0; start < days.length; start += 7) {
+      const week = days.slice(start, start + 7).map(day => availability(day, item.durationMinutes));
+      if (week.some(day => day.slots.length)) return res.json({ today, lastDate, days: week });
+    }
+    res.json({ today, lastDate, days: days.slice(0, 7).map(day => availability(day, item.durationMinutes)) });
+  });
 };

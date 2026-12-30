@@ -252,7 +252,7 @@
 .calendar .week strong{font-size:1.05rem}
 .calendar .week button[aria-current]{border-color:var(--blush)}
 .calendar .week button[aria-current] strong{text-decoration:underline;text-underline-offset:.18em}
-.calendar .week button:disabled strong{text-decoration:line-through}
+.calendar .week button.unavailable strong,.calendar .times button:disabled{text-decoration:line-through}
 .calendar button:not(:disabled):not([aria-pressed=true]):hover{border-color:var(--blush);background:var(--control-hover)}
 .calendar .week button[aria-pressed=true],.calendar .times button[aria-pressed=true]{
   border-color:var(--text);
@@ -363,7 +363,6 @@ dialog:is(.sheet,.studio-dialog),.booking-modal-dialog{
 #session-reference:not([hidden]){display:flex;align-items:center;gap:1rem}
 #session-reference img{object-fit:cover;border-radius:8px}
 #session-message,#gift-text{line-height:1.45;color:var(--text);background:var(--surface-2);resize:vertical;overflow-wrap:anywhere}
-#booking-modal .calendar .times button:disabled,.calendar .week .unavailable strong{text-decoration:line-through;opacity:.65}
 #booking-modal .booking-help{margin-block:1rem;color:var(--muted)}
 #booking-modal [hidden],#gift-text[hidden]{display:none}
 #booking-modal .booking-summary{background:var(--surface-2);mask:none}
@@ -384,8 +383,29 @@ dialog:is(.sheet,.studio-dialog),.booking-modal-dialog{
   #booking-modal .booking-form{gap:.7rem}
   #session-details :is(input,select,textarea){font-size:1rem;letter-spacing:normal}
 }
-#booking-modal .booking-form button:disabled{cursor:not-allowed}
+/* A tactile edge also works with motion disabled. Keep the keyboard focus ring. */
+:is(button:enabled,.cta-btn,.price-cta,.footer-cta,a[data-open-booking]):active:not(:focus-visible){
+  outline:2px solid color-mix(in srgb,currentColor 55%,transparent);
+  outline-offset:-4px
+}
+:is(#booking-form,#gallery .gallery-bar,#collection-window .album-grid) button:disabled{
+  cursor:not-allowed;opacity:.72;transform:none;scale:none;box-shadow:none;
+  background:var(--control);color:var(--text);border-color:var(--border)
+}
+/* These actions are disabled only while work is pending. The adjacent live
+   status supplies the message; keep the button label in place. */
+#booking-form :is(#booking-submit,.find-nearest):disabled,.album-actions button:disabled{
+  cursor:progress;opacity:1;transform:none;scale:none;box-shadow:none;
+  background:var(--text);color:var(--bg);border-color:transparent
+}
+:is(#booking-submit,.find-nearest,.album-actions button):disabled::after{
+  content:"";display:inline-block;vertical-align:-.1em;margin-inline-start:.35em;
+  width:.95em;height:.95em;box-sizing:border-box;background:none;mask:none;
+  border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;rotate:-45deg
+}
 @media(prefers-reduced-motion:no-preference){
+  :is(#booking-submit,.find-nearest,.album-actions button):disabled::after{animation:button-wait .8s linear infinite}
+  @keyframes button-wait{to{rotate:315deg}}
   body .notice:not(:empty){animation:toast-in .24s ease-out}
   :root{--panel-motion:.24s cubic-bezier(.2,.75,.3,1);--control-motion:.2s ease}
   .booking-modal .booking-modal-dialog{transition:translate var(--panel-motion)}

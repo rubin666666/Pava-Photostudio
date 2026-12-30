@@ -137,11 +137,38 @@
     ...layers.filter(el=>el.matches('.nav-open,.is-open')),
     ...document.querySelectorAll('dialog[open]')
   ];
+  // Only remember UI identifiers; never put booking fields, notes or dialog
+  // text in history. Fragment-based links still use their own hash handlers.
+  function layerName(layer){
+    if(layer===nav)return 'menu';
+    if(layer===viewer)return 'photo';
+    if(layer===rules)return 'rules';
+    if(layer.matches('dialog.sheet'))return layer.id;
+    return '';
+  }
+  function restoreLayer(name){
+    if(name==='menu'){
+      const toggle=nav.querySelector('.nav-burger');
+      if(toggle.offsetWidth&&!nav.classList.contains('nav-open'))toggle.click();
+    }else if(name==='photo'){
+      const tile=galleryTiles.find(t=>photoId(t)===lastPhoto);
+      if(tile&&!viewer.classList.contains('is-open'))openLightbox(tile);
+    }else if(name==='rules'){
+      const source=booking.classList.contains('is-open')?booking:document.querySelector('.footer');
+      source.querySelector('[data-open-rules]')?.click();
+    }else{
+      const sheet=sheets.find(dialog=>dialog.id===name);
+      if(sheet)present(sheet);
+    }
+  }
   let stack=[], pending=false, task;
   let initial=true;
   function syncLayers(){
     if(pending)return;
     const next=visible();
+    if(next.length && stack.length===next.length && history.state?.pavaLayer===next.length && next.at(-1)!==stack.at(-1)){
+      history.replaceState({pavaLayer:next.length,overlay:layerName(next.at(-1))},'');
+    }
     // A real fragment navigation already provided a Back entry.
     if(next.length<stack.length && history.state?.pavaLayer){
       pending=true;
@@ -161,7 +188,7 @@
         history.replaceState(null,'',location.pathname+location.search+(layer===viewer?'#gallery':''));
       }
       if((!linked || initial) && history.state?.pavaLayer!==stack.length+1){
-        history.pushState({pavaLayer:stack.length+1},'',url);
+        history.pushState({pavaLayer:stack.length+1,overlay:linked?'':layerName(layer)},'',url);
       }
       stack.push(layer);
     }
@@ -177,7 +204,12 @@
   const observer=new MutationObserver(scheduleSync);
   for(const el of layers)observer.observe(el,{attributes:true,attributeFilter:['class']});
   observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
-  window.addEventListener('popstate',()=>{
+  window.addEventListener('popstate',event=>{
+    if(!pending && event.state?.pavaLayer>stack.length && event.state.overlay){
+      restoreLayer(event.state.overlay);
+      scheduleSync();
+      return;
+    }
     const layer=stack.pop();
     // WebKit may finish going back from Rules after the user has already
     // dismissed Booking too. Don't let the restored fragment reopen it.

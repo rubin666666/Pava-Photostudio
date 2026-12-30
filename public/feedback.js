@@ -4,11 +4,13 @@ const notifyUser = (() => {
   notice.setAttribute('role','status');
   notice.setAttribute('aria-atomic','true');
   document.body.append(notice);
-  let timer, remaining, started;
+  let timer, remaining, started, owner;
   const dismiss=()=>{
     clearTimeout(timer);
+    owner?.removeEventListener('close',dismiss);
+    owner=null;
     notice.replaceChildren();
-    notice.classList.remove('error');
+    notice.className='notice';
   };
   function resume(){
     clearTimeout(timer);
@@ -20,15 +22,17 @@ const notifyUser = (() => {
     remaining=Math.max(1200,remaining-(Date.now()-started));
   });
   notice.addEventListener('pointerleave',resume);
-  return (message,error=false) => {
+  return (message,kind='success') => {
     dismiss();
     // A native modal makes notices outside its subtree invisible to assistive technology.
-    const dialog=document.querySelector('dialog[open]');
-    const host=dialog||document.body;
+    owner=document.querySelector('dialog.studio-dialog[open]')||document.querySelector('dialog[open]');
+    const host=owner||document.body;
     if(notice.parentElement!==host)host.append(notice);
-    if(dialog)dialog.addEventListener('close',dismiss,{once:true});
+    owner?.addEventListener('close',dismiss,{once:true});
+    const error=kind===true||kind==='error';
     notice.setAttribute('role',error?'alert':'status');
     notice.classList.toggle('error',error);
+    notice.classList.toggle('info',kind==='info');
     const text=document.createElement('span');
     text.textContent=message;
     notice.append(text);

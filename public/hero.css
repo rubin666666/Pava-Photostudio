@@ -101,7 +101,8 @@
 .hero .container::before {
   content:"";position:absolute;pointer-events:none;z-index:-1;
   left:-16rem;bottom:-7rem;width:calc(16rem + min(59vw,900px));height:calc(60% + 11rem);
-  background:radial-gradient(ellipse 68% 54% at 45% 53%,var(--studio-wall) 38%,transparent);
+  /* Reach transparency at the right and lower edges, even on pale portraits. */
+  background:radial-gradient(ellipse 55% 47% at 45% 53%,var(--studio-wall) 38%,transparent);
   opacity:var(--veil,.3);transition:opacity 1.3s ease-in-out
 }
 @media(min-height:1400px) {

@@ -10,6 +10,7 @@
     "dev": "node server.js",
     "test": "node --test --test-concurrency=1",
     "test:browser": "playwright test",
+    "test:release": "playwright test --project=desktop --project=android --workers=1 booking-refresh.spec.js resilience.spec.js portrait-upgrade.spec.js",
     "test:pages": "node scripts/audit-public.js",
     "test:local": "node scripts/check-local.js",
     "test:widths": "node scripts/audit-widths.js",

@@ -17,6 +17,7 @@ const closeRulesModalButton = document.getElementById('close-rules-modal');
 const rulesOpeners = Array.from(document.querySelectorAll('[data-open-rules]'));
 let packages = [];
 let loadingPrices = false;
+let configRevision = 0;
 let lastFocusedElement = null;
 let rulesTrigger = null;
 function returnFocus(trigger) {
@@ -108,9 +109,14 @@ function getBookingConfig() {
 
 function applyBookingConfig(config) {
   const selected = pendingPackageId || packageSelect.value;
-  packages = config.packages.map(item=>pavaEnglish?{...item,label:item.durationMinutes+' min'}:item);
+  const before = packages.find(item=>item.id===selected);
+  const updated = config.packages.map(item=>pavaEnglish?{...item,label:item.durationMinutes+' min'}:item);
+  const changed = before && updated.find(item=>item.id===selected)?.priceUah!==before.priceUah;
   dateInput.min=config.today;
   dateInput.max=config.lastDate;
+  // Avoid resetting a focused dropdown or announcing unchanged prices every minute.
+  if (!pendingPackageId && JSON.stringify(packages)===JSON.stringify(updated)) return;
+  packages = updated;
   packageSelect.replaceChildren(packageSelect.options[0]);
   for(const item of packages){
     const card=document.querySelector('[data-package-id="'+item.id+'"]')?.closest('.price-item');
@@ -121,21 +127,35 @@ function applyBookingConfig(config) {
   if (packages.some(item=>item.id===selected)) packageSelect.value=selected;
   pendingPackageId='';
   updatePackageSummary();
+  if (changed && bookingModal.classList.contains('is-open')) {
+    refreshDraft();
+    statusEl.textContent=pavaEnglish?'The price has changed. Check the new total before continuing.':'Ціна змінилася. Перевірте нову суму перед переходом у Telegram.';
+  }
 }
 
 async function loadBookingConfig() {
   if (document.documentElement.hasAttribute('data-preview')) return;
-  if (!packageSelect || loadingPrices) return;
+  if (!packageSelect || loadingPrices || submitButton.disabled) return;
   loadingPrices=true;
+  const revision=++configRevision;
+  const background=!!packages.length;
   const retry=document.getElementById('retry-prices');
-  retry.hidden=true;
-  statusEl.textContent=pavaEnglish?'Loading prices…':'Завантажуємо тарифи…';
+  if(!background){
+    retry.hidden=true;
+    statusEl.textContent=pavaEnglish?'Loading prices…':'Завантажуємо тарифи…';
+  }
   try {
-    applyBookingConfig(await getBookingConfig());
-    statusEl.textContent='';
-    if(bookingModal.classList.contains('is-open'))loadAvailability();
+    const config=await getBookingConfig();
+    if(revision!==configRevision)return;
+    if(!background||!retry.hidden)statusEl.textContent='';
+    retry.hidden=true;
+    applyBookingConfig(config);
+    if(bookingModal.classList.contains('is-open'))checkCalendar();
   } catch (_) {
-    statusEl.textContent=pavaEnglish?'Cannot load prices. Check your connection and try again.':'Не вдалося завантажити тарифи. Перевірте з’єднання та спробуйте ще раз.';
+    if(revision!==configRevision)return;
+    statusEl.textContent=background
+      ? (pavaEnglish?'Could not refresh prices and times. Check your connection.':'Не вдалося оновити ціни та години. Перевірте з’єднання.')
+      : (pavaEnglish?'Cannot load prices. Check your connection and try again.':'Не вдалося завантажити тарифи. Перевірте з’єднання та спробуйте ще раз.');
     retry.hidden=false;
   } finally {
     loadingPrices=false;
@@ -154,23 +174,23 @@ function selectBookingPackage(packageId) {
   if (statusEl) statusEl.textContent = '';
 }
 
-function loadAvailability(){
-  return window.refreshSchedule?.();
-}
-
 packageSelect?.addEventListener('change', () => {
   pendingPackageId = '';
   updatePackageSummary();
-  loadAvailability();
+  refreshSchedule();
 });
 document.getElementById('retry-prices')?.addEventListener('click',loadBookingConfig);
-window.addEventListener('online',()=>{
-  if (!packages.length) loadBookingConfig();
-});
-loadBookingConfig();
+function refreshVisibleBooking(){
+  if(!document.hidden && navigator.onLine!==false)loadBookingConfig();
+}
+window.addEventListener('online',refreshVisibleBooking);
+window.addEventListener('pageshow',event=>{if(event.persisted)refreshVisibleBooking();});
+document.addEventListener('visibilitychange',refreshVisibleBooking);
+setInterval(refreshVisibleBooking,60000);
 
 function closeBookingModal() {
   if (!bookingModal) return;
+  window.discardBooking?.();
   bookingModal.classList.remove('is-open');
   bookingModal.setAttribute('aria-hidden', 'true');
   bookingModal.setAttribute('inert', '');
@@ -188,13 +208,14 @@ function openBookingModal() {
   }
   if (!bookingModal) return;
   lastFocusedElement ??= document.activeElement;
-  if (window.refreshSchedule) {
-    setStep(false);
-    refreshSchedule();
-  }
   bookingModal.classList.add('is-open');
   bookingModal.setAttribute('aria-hidden', 'false');
   bookingModal.removeAttribute('inert');
+  if (window.refreshSchedule) {
+    setStep(false);
+    refreshSchedule();
+    saveBookingDraft();
+  }
   updateBodyScrollState();
   bookingModal.querySelector('.booking-modal-dialog').scrollTop=0;
   packageSelect.focus({preventScroll:true});

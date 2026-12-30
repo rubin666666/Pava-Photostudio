@@ -34,13 +34,13 @@ for(const [selector,name] of Object.entries({
 }))document.querySelectorAll(selector).forEach(button=>setIcon(button,name));
 // Focal height stays with the original photograph across reordering and filters.
 const focusY={
-  '9679':12,'8421':30,'9680':19,'8423':10,
-  '4103':19,'0243':49,'0485':12,'1298':4,'9583':22,'1488':60,
-  '4106':28,'4463':24,'4699':46,'5950':32,'5978':18,'6118':37,
-  '8400':39,'8588':47,'8592':42,'8593':70,'9506':14,'9863':25,
-  '1485':17,'1546':16,'3512':12,'3514':27,'4028':54,'4029':40,
-  '4037':12,'4041':36,'9836':28,'0486':20,'0565':55,'0884':26,
-  '9894':12,'1184':32,'1302':14,'1305':39,'9984':13,'4323-2':15
+  '9679':5,'8421':30,'9680':19,'8423':0,
+  '4103':12,'0243':65,'0485':5,'1298':4,'9583':17,'1488':83,
+  '4106':22,'4463':24,'4699':72,'5950':32,'5978':14,'6118':37,
+  '8400':39,'8588':47,'8592':42,'8593':88,'9506':8,'9863':25,
+  '1485':17,'1546':12,'3512':8,'3514':24,'4028':68,'4029':31,
+  '4037':7,'4041':36,'9836':0,'0486':20,'0565':63,'0884':23,
+  '9894':9,'1184':32,'1302':4,'1305':39,'9984':10,'4323-2':15
 };
 function framePhoto(img){
   const id=img.getAttribute('src').split('IMG_')[1]?.split('.')[0];
@@ -57,8 +57,15 @@ const more=document.querySelector('#load-more-gallery');
 const less=document.querySelector('#collapse-gallery');
 const filters=toneFilter.parentElement;
 const chips=[];
-let favorites=new Set();
-try{favorites=new Set(JSON.parse(localStorage.getItem('pava-favorites')||'[]'));}catch{}
+const favoritesKey='pava-favorites';
+function readFavorites(){
+  try{
+    const ids=JSON.parse(localStorage.getItem(favoritesKey)||'[]');
+    if(Array.isArray(ids))return new Set(ids.filter(id=>typeof id==='string'));
+  }catch{}
+  return new Set();
+}
+let favorites=readFavorites();
 let onlySaved=false, strip=false, monochrome=false, curated=false;
 const preferenceKey='pava-gallery-filters';
 function rememberFilters(){
@@ -263,9 +270,9 @@ function toggleFavorite(tile){
   if(heart)updateHeart(heart,tile);
   updateFavouriteActions();
   try{
-    localStorage.setItem('pava-favorites',JSON.stringify([...favorites]));
+    localStorage.setItem(favoritesKey,JSON.stringify([...favorites]));
     notifyUser(saved?(pavaEnglish?'Removed from favourites':'Видалено з обраного'):(pavaEnglish?'Added to favourites':'Додано до обраного'));
-  }catch{notifyUser((pavaEnglish?'Favourites will only last until you reload':'Обране збережено лише до оновлення сторінки'));}
+  }catch{notifyUser((pavaEnglish?'Favourites will only last until you reload':'Обране збережено лише до оновлення сторінки'),'info');}
 }
 const savePhoto=makeButton('♡',()=>{
   toggleFavorite(galleryTiles[currentIndex]);
@@ -284,10 +291,10 @@ function updateHeart(button,tile){
 function updateSaved(){updateHeart(savePhoto,galleryTiles[currentIndex]);}
 
 const lightboxPreview = document.getElementById('gallery-lightbox-preview');
-const framePicture=lightboxPreview.querySelector('picture');
+let framePicture=lightboxPreview.querySelector('picture');
 const placeholder=lightboxPreview.querySelector('.viewer-placeholder');
 const retryPhoto=lightboxPreview.querySelector('.viewer-retry');
-let lightboxImage=null, warmTimer;
+let lightboxImage=null, upgradeImage=null, warmTimer, frameTimer, zoomTimer;
 const warmFrames=new Map();
 const thumbObserver=new IntersectionObserver(entries=>{
   for(const {target,isIntersecting} of entries){
@@ -315,9 +322,30 @@ function warmNeighbours(image){
       next.src='/images/viewer/'+(avif?photoId(tile).replace(/\.webp$/,'.avif'):photoId(tile));
       warmFrames.set(tile,next);
     }
-  },150);
+  },650);
+}
+function cancelUpgrade(){
+  clearTimeout(zoomTimer);
+  zoomTimer=null;
+  if(!upgradeImage)return;
+  upgradeImage.onload=upgradeImage.onerror=null;
+  upgradeImage.parentElement.replaceChildren();
+  upgradeImage.removeAttribute('src');
+  upgradeImage=null;
+}
+function requestDetail(){
+  if(!compactPhotos)return;
+  if(zoom<=1)return cancelUpgrade();
+  if(zoomTimer||upgradeImage||!lightboxImage.currentSrc.includes('/photo/640/'))return;
+  // Wait out transient pinch gestures. Keep the decoded frame while HD loads.
+  zoomTimer=setTimeout(()=>{
+    zoomTimer=null;
+    if(zoom>1&&lightboxImage?.naturalWidth)loadFrame(galleryTiles[currentIndex],true);
+  },180);
 }
 function clearFrame(){
+  cancelUpgrade();
+  clearTimeout(frameTimer);
   clearTimeout(warmTimer);
   if(lightboxImage){
     lightboxImage.onload=lightboxImage.onerror=null;
@@ -330,46 +358,72 @@ function clearFrame(){
   retryPhoto.hidden=true;
   lightboxPreview.removeAttribute('aria-busy');
 }
-function loadFrame(tile){
-  clearFrame();
+function revealFrame(image){
+  lightboxPreview.removeAttribute('aria-busy');
+  if(placeholder.hidden)return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){
+    placeholder.hidden=true;
+    return;
+  }
+  const fade=image.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'});
+  fade.onfinish=()=>{if(image===lightboxImage)placeholder.hidden=true;};
+}
+function loadFrame(tile,upgrade=false,rapid=false){
+  if(!upgrade)clearFrame();
   const original=tile.querySelector('img');
   const file=photoId(tile);
   const builtIn=original.src.includes('/images/gallery/');
   const cached=original.naturalWidth?original:thumbs.children[currentIndex]?.querySelector('img');
-  if(cached?.naturalWidth && cached===original){
+  if(!upgrade&&cached?.naturalWidth){
     placeholder.src=cached.currentSrc;
     placeholder.hidden=false;
   }
   // Replace the request as well as the URL. A late decode or failure for a
   // previous frame must never replace the selected photo or its background.
-  const image=lightboxImage=new Image();
-  image.id='gallery-lightbox-image';
+  const image=new Image();
+  const picture=upgrade?framePicture.cloneNode(false):framePicture;
+  if(upgrade)upgradeImage=image;
+  else{
+    lightboxImage=image;
+    image.id='gallery-lightbox-image';
+    lightboxPreview.setAttribute('aria-busy','true');
+  }
+  const current=()=>image===(upgrade?upgradeImage:lightboxImage);
   image.className='gallery-lightbox-image';
   image.decoding='async';
   image.fetchPriority='high';
   image.draggable=false;
   image.alt=original.alt||(pavaEnglish?'Gallery photo':'Фото галереї');
   image.style.display='block';
-  lightboxPreview.setAttribute('aria-busy','true');
   image.onload=async()=>{
     try{await image.decode();}catch{}
-    if(image!==lightboxImage)return;
-    lightboxPreview.removeAttribute('aria-busy');
-    placeholder.hidden=true;
+    if(!current())return;
+    if(upgrade){
+      placeholder.src=lightboxImage.currentSrc;
+      placeholder.hidden=false;
+      image.id=lightboxImage.id;
+      image.style.transform=lightboxImage.style.transform;
+      framePicture.replaceWith(picture);
+      framePicture=picture;
+      lightboxImage=image;
+      upgradeImage=null;
+    }
+    revealFrame(image);
+    requestDetail();
     if(!compactPhotos){
       const background=cached?.naturalWidth?cached.currentSrc:image.currentSrc;
       lightbox.style.setProperty('--current-photo','url("'+background+'")');
-      if(!unfolding&&galleryMotion())image.animate([{opacity:.72},{opacity:1}],{duration:150,easing:'ease-out'});
     }
     warmNeighbours(image);
   };
   image.onerror=()=>{
-    if(image!==lightboxImage)return;
-    const source=framePicture.querySelector('source');
+    if(!current())return;
+    const source=picture.querySelector('source');
     if(source&&image.currentSrc.endsWith('.avif')){
       source.remove();
       return;
     }
+    if(upgrade)return cancelUpgrade();
     if(image.src!==original.src){
       source?.remove();
       image.src=original.src;
@@ -381,17 +435,22 @@ function loadFrame(tile){
     lightboxPreview.removeAttribute('aria-busy');
     retryPhoto.hidden=false;
   };
-  if(!compactPhotos&&builtIn){
-    const source=document.createElement('source');
-    source.type='image/avif';
-    source.srcset='/images/viewer/'+file.replace(/\.webp$/,'.avif');
-    framePicture.append(source);
+  picture.append(image);
+  function start(){
+    const preview=compactPhotos&&!upgrade;
+    if(!preview&&builtIn){
+      const source=document.createElement('source');
+      source.type='image/avif';
+      source.srcset='/images/viewer/'+file.replace(/\.webp$/,'.avif');
+      picture.prepend(source);
+    }
+    image.src=preview?'/photo/640/'+file:builtIn?'/images/viewer/'+file:original.src;
+    // Keep any matching in-flight request alive until the new image adopts it.
+    warmFrames.delete(tile);
+    cancelWarmup();
   }
-  framePicture.append(image);
-  image.src=compactPhotos?'/photo/640/'+file:builtIn?'/images/viewer/'+file:original.src;
-  // Keep any matching in-flight request alive until the new image adopts it.
-  warmFrames.delete(tile);
-  cancelWarmup();
+  if(rapid)frameTimer=setTimeout(start,160);
+  else start();
 }
 retryPhoto.onclick=e=>{
   e.stopPropagation();
@@ -538,7 +597,7 @@ const closeLightbox = () => {
   }
 };
 
-const renderLightboxTile = (tile) => {
+const renderLightboxTile = (tile,rapid=false) => {
   lastPhoto=photoId(tile);
   try{localStorage.setItem('pava-last',lastPhoto);}catch{}
   for(const arrow of [lightboxPrev,lightboxNext]){
@@ -547,7 +606,7 @@ const renderLightboxTile = (tile) => {
   }
   photoProgress.max=galleryTiles.length;
   photoProgress.value=currentIndex+1;
-  loadFrame(tile);
+  loadFrame(tile,false,rapid);
   resetZoom();
   [...thumbs.children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===currentIndex)));
   const active=thumbs.children[currentIndex];
@@ -590,12 +649,10 @@ function unfold(tile,start){
       clipPath:`inset(${top}px ${left}px ${vertical-top}px round ${10/scale}px)`},
     {transform:'none',clipPath:'inset(0 round var(--modal-radius))'}
   ],{duration:390,easing:'cubic-bezier(.2,.75,.25,1)',fill:'both'});
-  motion.onfinish=async()=>{
-    try{await lightboxImage.decode();}catch{}
-    if(unfolding===proxy)stopUnfold();
-  };
+  motion.onfinish=()=>{if(unfolding===proxy)stopUnfold();};
 }
 const openLightbox = (tile) => {
+  lastStep=-Infinity;
   stopUnfold();
   const start=tile.getBoundingClientRect();
   playSlides.hidden=lightboxPrev.hidden=lightboxNext.hidden=galleryTiles.length<2;
@@ -626,6 +683,7 @@ const openLightbox = (tile) => {
   unfold(tile,start);
 };
 
+let lastStep=-Infinity;
 const navigateLightbox = (dir,automatic=false) => {
   clearTimeout(tapTimer);
   lastTap=null;
@@ -633,7 +691,10 @@ const navigateLightbox = (dir,automatic=false) => {
   if(!automatic)setPlaying(false);
   const tiles = galleryTiles;
   currentIndex = (currentIndex + dir + tiles.length) % tiles.length;
-  renderLightboxTile(tiles[currentIndex]);
+  // First step is immediate; bursts show cached previews until the user pauses.
+  const now=performance.now();
+  renderLightboxTile(tiles[currentIndex],now-lastStep<280);
+  lastStep=now;
 };
 
 lightboxPrev.addEventListener('click', (e) => { e.stopPropagation(); navigateLightbox(-1); });
@@ -646,6 +707,8 @@ function paintZoom(){
   y=bound(y,lightboxImage.clientHeight*(zoom-1)/2);
   lightboxPreview.classList.toggle('zoomed',zoom>1);
   lightboxImage.style.transform='translate('+x+'px,'+y+'px) scale('+zoom+')';
+  placeholder.style.transform=lightboxImage.style.transform;
+  requestDetail();
 }
 // Keep the point under the pointer or pinch midpoint in place as the scale changes.
 function zoomAt(value,cx,cy,dx=0,dy=0){
@@ -894,7 +957,7 @@ function setupAlbum(){
     ids.splice(to,0,...ids.splice(from,1));
     favorites=new Set(ids);
     draw();
-    try{localStorage.setItem('pava-favorites',JSON.stringify(ids));}
+    try{localStorage.setItem(favoritesKey,JSON.stringify(ids));}
     catch{status.textContent=pavaEnglish?'Order saved for this visit only':'Порядок збережено лише до оновлення сторінки';}
     if(onlySaved)filterGallery(less.style.display==='inline-flex');
     grid.children[to].querySelector('button:enabled')?.focus({preventScroll:true});
@@ -977,8 +1040,9 @@ function setupAlbum(){
   }
   organize.addEventListener('click',draw);
   album.addEventListener('close',()=>{revision++;file=null;});
+  return draw;
 }
-setupAlbum();
+const redrawAlbum=setupAlbum();
 function updateFavouriteActions(){
   const count=savedTiles().length;
   shareSet.hidden=!count;
@@ -1031,6 +1095,21 @@ function prepareComparison(){
   }
 }
 compareSaved.addEventListener('click',prepareComparison);
+window.addEventListener('storage',event=>{
+  if(event.key!==favoritesKey&&event.key!==null)return;
+  // Read the latest list, not an older queued event from a background tab.
+  favorites=readFavorites();
+  for(const tile of allTiles){
+    const heart=tile.querySelector('.tile-heart');
+    if(heart&&heart.getAttribute('aria-pressed')!==String(favorites.has(photoId(tile))))updateHeart(heart,tile);
+  }
+  updateFavouriteActions();
+  // Keep the viewed frame and navigation stable; closeLightbox reapplies filters.
+  if(lightbox.classList.contains('is-open'))updateSaved();
+  else if(onlySaved)filterGallery(less.style.display==='inline-flex');
+  if(album.open)organize.hidden?album.close():redrawAlbum();
+  if(comparison.open)compareSaved.hidden?comparison.close():prepareComparison();
+});
 const emptySelection=document.querySelector('#empty-selection');
 emptySelection.setAttribute('aria-live','polite');
 const emptyPrints=emptySelection.querySelector('span');

@@ -294,24 +294,30 @@ function initReviews() {
   const prev = section.querySelector('[data-reviews-prev]');
   const next = section.querySelector('[data-reviews-next]');
   const indicators = section.querySelector('[data-reviews-dots]');
-  const slides = [...track.children];
-  prev.hidden = next.hidden = indicators.hidden = slides.length < 2;
-  if (slides.length < 2) return;
   next.after(indicators);
 
   let index = 0, timer, inView = false, touch;
-  const dots = slides.map((slide, i) => {
-    const dot = document.createElement('button');
-    dot.type = 'button';
-    dot.className = 'reviews-dot';
-    dot.setAttribute('aria-label', (pavaEnglish ? 'Review ' : 'Відгук ') + (i+1));
-    dot.addEventListener('click', () => show(i));
-    indicators.append(dot);
-    slide.setAttribute('aria-hidden', String(i !== 0));
-    return dot;
-  });
+  let slides=[],dots=[];
+  function refresh(){
+    clearTimeout(timer);
+    slides=[...track.children];
+    index=0;
+    touch=null;
+    prev.hidden=next.hidden=indicators.hidden=slides.length<2;
+    dots=slides.map((_,i)=>{
+      const dot=document.createElement('button');
+      dot.type='button';
+      dot.className='reviews-dot';
+      dot.setAttribute('aria-label',(pavaEnglish?'Review ':'Відгук ')+(i+1));
+      dot.onclick=()=>show(i);
+      return dot;
+    });
+    indicators.replaceChildren(...dots);
+    show(0);
+  }
 
   function show(i) {
+    if(!slides.length)return;
     const previous = index;
     index = (i + slides.length) % slides.length;
     dots.forEach((dot, j) => {
@@ -331,7 +337,7 @@ function initReviews() {
   // Let people finish reading. Only cycle visible reviews, never during interaction.
   function schedule() {
     clearTimeout(timer);
-    const autoplay = inView && canAnimate() && !document.hidden && !touch &&
+    const autoplay = slides.length>1 && inView && canAnimate() && !document.hidden && !touch &&
       !section.matches(':focus-within') && !(matchMedia('(hover:hover)').matches && section.matches(':hover'));
     track.setAttribute('aria-live', autoplay ? 'off' : 'polite');
     if (autoplay) {
@@ -372,7 +378,8 @@ function initReviews() {
     inView = entry.isIntersecting;
     schedule();
   }).observe(track);
-  show(0);
+  refresh();
+  return refresh;
 }
 // Animated stat counters
 {

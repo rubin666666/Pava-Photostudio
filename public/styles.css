@@ -1885,7 +1885,6 @@ textarea:focus {
   white-space: normal;
 }
 .hero-scroll { bottom: 1rem; }
-.main-page > section:not(.cta-strip) { animation: none; }
 .main-page > .intro-story {
   display: grid;
   grid-template-columns: 1fr 1fr;

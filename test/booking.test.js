@@ -93,6 +93,25 @@ test('owner publishes availability, public cannot reserve or override it',async(
   assert.equal((await request('/api/booking/week?date=2020-01-01&packageId=30')).response.status,400);
 });
 
+test('nearest time spans the full booking window and respects continuous duration',async()=>{
+  const nearest=id=>request('/api/booking/nearest?packageId='+id);
+  assert.equal((await nearest('45')).response.status,400);
+  const {today,lastDate}=(await request('/api/booking/config')).body;
+  assert.ok((await nearest(120)).body.days.every(day=>!day.slots.length));
+  const headers={authorization:'Bearer '+adminToken,'content-type':'application/json'};
+  const free=['11:30','12:00','12:30','13:00'];
+  const result=await request('/api/admin/schedule',{method:'PUT',headers,
+    body:JSON.stringify({date:lastDate,revision:0,free,busy:[]})});
+  assert.equal(result.response.status,200);
+  const {body}=await nearest(120);
+  assert.equal(body.today,today);
+  assert.equal(body.lastDate,lastDate);
+  assert.deepEqual(body.days.filter(day=>day.slots.length),[
+    {date:lastDate,slots:['11:30'],busy:['12:00','12:30','13:00']}
+  ]);
+  assert.equal(body.days.length,7);
+});
+
 test('public journal, responsive photos and install assets',async()=>{
   const sitemap=(await request('/sitemap.xml')).body;
   for(const route of ['/ideas','/ideas/family','/ideas/couple','/ideas/pets','/ideas/movement','/ideas/portrait','/en']){

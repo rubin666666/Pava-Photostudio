@@ -30,10 +30,18 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Check photos and links
+      - name: Check booking, photos and links before publishing
         run: |
           npm ci
+          npm test
           npm run test:links -- --external
+
+      - name: Verify the critical visitor flows on a temporary local database
+        env:
+          PAVA_BUNDLED_CHROMIUM: '1'
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:release
 
       - name: Setup Pages
         id: pages
