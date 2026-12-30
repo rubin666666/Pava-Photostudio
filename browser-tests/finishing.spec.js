@@ -1,5 +1,33 @@
 const {test,expect}=require('@playwright/test');
 
+test('portrait hero holds its position across themes and rotating words',async({page},info)=>{
+  test.skip(info.project.name!=='iphone');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  await page.evaluate(()=>document.fonts.ready);
+  await page.locator('.hero-logo').evaluate(img=>img.decode());
+  for(const [width,height] of [[375,812],[393,852],[402,874],[430,932],[440,956]]){
+    await page.setViewportSize({width,height});
+    const positions=await page.evaluate(()=>{
+      const word=document.querySelector('#typed-word');
+      const results=[];
+      for(const theme of ['dark','light']){
+        document.documentElement.dataset.theme=theme;
+        for(const label of ['свобода','магія','емоція','історія']){
+          word.textContent=label;
+          results.push(['.hero-title','.subtitle','#typed-word','.hero-actions'].map(selector=>{
+            const {x,y,width,height}=document.querySelector(selector).getBoundingClientRect();
+            return [x,y,width,height];
+          }));
+        }
+      }
+      return results;
+    });
+    for(const bounds of positions)expect(bounds).toEqual(positions[0]);
+    expect(positions[0][1][3]).toBeLessThan(30);
+  }
+});
+
 test('whole words rotate, pause and respect reduced motion',async({page})=>{
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.goto('/');

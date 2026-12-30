@@ -223,7 +223,7 @@ test('light hero, high-resolution photo and four-backdrop comparison',async({pag
   await page.click('.theme-switch');
   await page.click('#theme-options [data-mode=light]');
   await page.reload();
-  await expect(page.locator('.hero-logo')).toHaveAttribute('src','/images/pava-logo.svg');
+  await expect(page.locator('.hero-logo')).toHaveAttribute('src',/^\/images\/pava-logo\.svg(?:\?v=\d+)?$/);
   await expect.poll(()=>page.locator('.hero').evaluate(hero=>getComputedStyle(hero,'::before').backgroundImage)).toContain('hero-light-');
   await page.locator('#studio-gallery .open-frame:visible').first().click();
   const image=page.locator('#gallery-lightbox-image');

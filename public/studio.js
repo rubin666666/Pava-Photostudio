@@ -41,10 +41,10 @@
     wordIndex = (wordIndex + 1) % words.length;
     word.textContent = words[wordIndex];
     word.animate([
-      {opacity:0, translate:'0 .22em'},
-      {opacity:1, translate:'none', offset:.14},
-      {opacity:1, translate:'none', offset:.92},
-      {opacity:0, translate:'0 -.13em'}
+      {opacity:0},
+      {opacity:1, offset:.14},
+      {opacity:1, offset:.92},
+      {opacity:0}
     ], {duration:3500,easing:'linear'});
   }
 

@@ -3,17 +3,17 @@
     @media (prefers-color-scheme: light) {
       svg { fill: #302b27; }
       g[stroke] { stroke: #302b27; }
-      circle { fill-opacity: .42; }
+      circle { fill: #a32e43; }
     }
   </style>
-  <circle cx="409" cy="126" r="114.5" fill="#781b28" fill-opacity=".8"/>
+  <circle cx="409" cy="126" r="114.5" fill="#b6364e"/>
   <g fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
     <path d="M397 52c-20 0-27 22-6 29 23 8 48 15 59 21 19 10 3 39 21 55m-7-10c-28 0-39-3-45-16-8-18-36-16-38 9-3 33 40 93 40 137 0 58-47 101-107 101-55 0-98-36-102-95 42-39 101-54 149-41 14 78-64 120-118 59-93 37-170 180-165 249 1 20 43 21 75 12"/>
-    <path d="M321 378v37m7-38c14 3 22 17 31 37"/>
   </g>
   <path d="M208 370c-3 29-39 55-46 157 19 1 36 0 51-3v-113c39-2 77-5 77 37 0 32-24 39-58 39v42c0 11-37 14-71 14v19h-17c0-81 24-153 64-192Zm24 57v43c23 1 39-1 39-22 0-20-17-22-39-21Z"/>
   <path id="a" fill-rule="evenodd" d="M268 530l46-118h19l47 118h-20l-10-27h-51l-11 27Zm37-44h38l-19-50Z"/>
-  <path d="M350 412h19l38 89 31-89h19l-42 118h-15Z"/>
+  <path d="M314 378h19v36h-19Z"/>
+  <path d="M329 378C348 378 358.75 388 369 412l38 89 31-89h19l-42 118h-15L350 412C344 398 338 390 329 385Z"/>
   <use href="#a" x="172"/>
   <g transform="translate(175 585)" fill-rule="evenodd">
     <path d="M0 0h12c14 0 14 19 0 19H6v10H0Zm6 5v9h6c6 0 6-9 0-9Z"/>

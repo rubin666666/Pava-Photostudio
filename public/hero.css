@@ -223,7 +223,17 @@
   .hero .hero-actions { margin-top: 1rem }
 }
 @media (max-width: 600px) and (orientation: portrait) {
-  [data-theme=light] .hero .hero-brand {width:min(56vw,28svh,258px)}
+  /* Reserve the same space even when Safari swaps theme or shows its toolbar. */
+  .hero .hero-brand {width:min(60vw,31svh,258px)}
+  .hero .hero-title,.hero .subtitle {
+    width:100%;
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+    animation:none;
+    opacity:1;
+  }
+  .hero .hero-title {max-width:10em}
+  .hero .typed-word {inline-size:5em;white-space:nowrap;vertical-align:baseline}
   [data-theme=light] .hero .container::before {
     height:72%;
     background:linear-gradient(transparent,var(--studio-wall) 29% 70%,transparent);
