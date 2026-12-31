@@ -92,8 +92,6 @@
 .studio-dialog input{margin-bottom:1rem}
 .studio-dialog::backdrop{background:#0d080bc9;backdrop-filter:blur(6px)}
 #form-status:not(:empty),.notice.error,.admin-page .status:not(:empty){padding:.8rem 1rem;background:#48202a;color:#ffcad2;border-radius:12px}
-.not-found{background:linear-gradient(90deg,#11090fe8,#28101acc),url(/images/main/IMG_7329.webp) center/cover}
-.not-found .cta-btn{background:var(--wine);color:white}
 .admin-shell .admin-header{border-bottom:1px solid var(--border);padding-bottom:1.6rem}
 .admin-header h1{font-size:clamp(2rem,5vw,4rem);overflow-wrap:anywhere}
 .admin-login{margin:4rem auto}

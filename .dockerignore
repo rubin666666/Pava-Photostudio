@@ -4,10 +4,11 @@
 !server.js
 !config/
 !public/
-# Retired slideshow exports. Gallery files are separate, keep those.
-public/images/main/IMG_1184.webp
-public/images/main/IMG_3964.webp
-public/images/main/IMG_4463.webp
+# Only web renditions belong in the public photo directories.
+public/images/gallery/*
+!public/images/gallery/*.webp
+public/images/background/*
+!public/images/background/*.webp
 !scripts/
 scripts/*
 !scripts/backup.js

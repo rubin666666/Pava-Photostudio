@@ -1,5 +1,7 @@
 // Local-only by default. --external also probes the studio's public contact links.
 const {chromium}=require('playwright');
+const fs=require('node:fs');
+const path=require('node:path');
 const sharp=require('sharp');
 const base='http://127.0.0.1:31176';
 Object.assign(process.env,{
@@ -90,6 +92,30 @@ async function checkResource([path,{from,image}]){
   }catch(error){errors.add(from+' → '+path+': '+error.message);}
 }
 
+// The server bundles styles and inlines scripts. Also read source templates so
+// the individual inputs and the owner dashboard are not mistaken for leftovers.
+function checkInventory(){
+  const root=path.resolve(__dirname,'../public');
+  const used=new Set([...resources.keys()].map(url=>decodeURIComponent(new URL(url,base).pathname)));
+  for(const file of fs.readdirSync(root).filter(name=>name.endsWith('.html'))){
+    const html=fs.readFileSync(path.join(root,file),'utf8');
+    for(const [,url] of html.matchAll(/\b(?:href|src)=["'](\/?[\w.-]+\.(?:js|css))(?:\?[^"']*)?["']/g))
+      used.add(new URL(url,base).pathname);
+  }
+  // These are read by config/studio.js and registered by experience.js.
+  used.add('/images/pava-logo-hero.png');
+  used.add('/sw.js');
+  let count=0;
+  for(const file of fs.readdirSync(root,{recursive:true})){
+    const url='/'+file.split(path.sep).join('/');
+    if(!url.startsWith('/images/')&&!/\.(?:js|css)$/.test(url))continue;
+    if(!fs.statSync(path.join(root,file)).isFile())continue;
+    count++;
+    if(!used.has(url))errors.add('No known reference (check dynamic use): '+url);
+  }
+  console.log('Images, scripts and styles checked:',count);
+}
+
 async function checkExternal(raw){
   const url=new URL(raw);
   if(!contactHosts.has(url.hostname)||url.port)return console.warn('Not probed:',url.hostname);
@@ -140,6 +166,7 @@ async function run(){
   await Promise.all(Array.from({length:4},async()=>{
     for(const entry of queue)await checkResource(entry);
   }));
+  checkInventory();
   if(process.argv.includes('--external'))for(const url of external)await checkExternal(url);
   console.log('Pages:',pages.size,'Local assets:',resources.size,'Anchors:',anchors.size,'External URLs:',external.size);
   for(const error of errors)console.error(error);

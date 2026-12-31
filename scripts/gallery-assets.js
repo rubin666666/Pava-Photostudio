@@ -6,10 +6,12 @@ const sharp = require('sharp');
 
 const root = path.resolve(__dirname, '..');
 const folder = 'public/images/gallery';
+const sources = path.join(root, 'assets/originals/gallery');
 const output = path.join(root, 'public/images/viewer');
 const revision = 'ead2a3a811dfda634e3b2da2cc86fae1ccb6fd45';
 const git = (...args) => execFileSync('git', args, { cwd: root, maxBuffer: 32 * 1024 * 1024 });
 const files = fs.readdirSync(path.join(root, folder));
+const originals = fs.readdirSync(sources);
 const archived = git('ls-tree', '-r', '--name-only', revision, folder).toString().split('\n');
 const portraits = ['9679.JPG','8421.PNG','9680.JPG','8423.PNG'];
 
@@ -18,8 +20,8 @@ function original(id) {
   if(portrait && process.argv[2] && !process.argv[2].startsWith('--'))return path.join(process.argv[2],'IMG_'+portrait);
   if(portrait)return path.join(root,'public/images/main',id==='IMG_9679'?'hero-9679-hd.webp':id+'.webp');
   const matches = name => path.parse(name).name === id && /\.(jpe?g|png)$/i.test(name);
-  const local = files.find(matches);
-  if (local) return path.join(root, folder, local);
+  const local = originals.find(matches);
+  if (local) return path.join(sources, local);
   const historical = archived.find(matches);
   if (historical) return git('show', revision + ':' + historical);
   // Use the existing 1500 × 2000 conversion when HEIC is unavailable in Sharp.

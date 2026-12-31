@@ -2,6 +2,7 @@ node_modules/
 test-results/
 pages-preview/
 playwright-report/
+lighthouse-reports/
 data/
 backups/
 .env

@@ -1,6 +1,7 @@
 const sharp = require('sharp');
 const path = require('node:path');
 const image = name => path.join(__dirname, '../public/images', name);
+const original = name => path.join(__dirname, '../assets/originals/gallery', name);
 function portrait(input,id){
   return sharp(input).rotate().resize({width:2200,withoutEnlargement:true})
     .webp({quality:94,smartSubsample:true}).toFile(image('main/IMG_'+id+'.webp'));
@@ -33,13 +34,13 @@ async function generate(){
   }
   if(!folder)throw Error('Pass the folder containing the four originals, or --light-only.');
   // Keep each original portrait uncropped: framing depends on the screen ratio.
-  const light=image('gallery/IMG_4041.JPEG');
+  const light=original('IMG_4041.JPEG');
   for(const [size,width,quality] of [['mobile',1280,88],['wide',2486,92]]){
     files.push(await sharp(light).rotate().resize({width,withoutEnlargement:true})
       .webp({quality,smartSubsample:true}).toFile(image('main/hero-light-'+size+'.webp')));
   }
   for(const file of ['4037.JPEG','4029.JPEG','0884.JPG']){
-    files.push(await portrait(image('gallery/IMG_'+file),file.split('.')[0]));
+    files.push(await portrait(original('IMG_'+file),file.split('.')[0]));
   }
   return files;
 }

@@ -13,6 +13,7 @@
     "test:release": "playwright test --project=desktop --project=android --workers=1 booking-refresh.spec.js resilience.spec.js portrait-upgrade.spec.js",
     "test:pages": "node scripts/audit-public.js",
     "test:local": "node scripts/check-local.js",
+    "test:lighthouse": "node scripts/lighthouse.js",
     "test:widths": "node scripts/audit-widths.js",
     "test:links": "node scripts/audit-links.js"
   },

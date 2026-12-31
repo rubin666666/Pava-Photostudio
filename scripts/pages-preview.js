@@ -28,10 +28,12 @@ function writePage(file,html){
     throw Error('Unresolved configuration in '+file);
   fs.writeFileSync(dest,output);
 }
-fs.cpSync('public',out,{recursive:true,force:false,filter:file=>!/^admin(?:\.|$)/.test(path.basename(file))});
+// The static preview has no owner dashboard or server-generated icons.
+const skipPreview=file=>/^(?:admin(?:\.|$)|dashboard\.(?:js|css)$|editor\.js$|pava-logo-hero\.png$)/.test(path.basename(file));
+fs.cpSync('public',out,{recursive:true,filter:file=>!skipPreview(file)});
 for(const route of journal.routes)writePage(route.slice(1)+'/index.html',journal.render(route,site));
 for(const file of fs.readdirSync('public')){
-  if(/^admin\./.test(file))continue;
+  if(skipPreview(file))continue;
   if(!/\.(html|js|css)$/.test(file))continue;
   const dest=path.join(out,file);
   let src=fs.readFileSync(path.join('public',file),'utf8');
