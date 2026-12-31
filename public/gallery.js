@@ -6,6 +6,7 @@ if((compactPhotos || matchMedia('(max-width:900px)').matches) && 'IntersectionOb
   const nearby=new IntersectionObserver(entries=>{
     if(!entries.some(entry=>entry.isIntersecting))return;
     nearby.disconnect();
+    document.documentElement.classList.remove('defer-portraits');
     galleryHost.classList.remove('waiting-for-scroll');
   },{rootMargin:'700px 0px'});
   galleryHost.classList.add('waiting-for-scroll');
@@ -211,7 +212,7 @@ const shareSet=makeButton((pavaEnglish?'Share favourites':'Поділитися 
   if(files.length)shareLink(shareSet,location.origin+location.pathname+'#set='+files.join(','));
 });
 const resume=makeButton((pavaEnglish?'Last photo':'Останній кадр'),()=>{
-  const tile=allTiles.find(t=>photoId(t)===lastPhoto);
+  const tile=byFile.get(lastPhoto);
   if(!tile)return;
   if(!galleryTiles.includes(tile)){clearExtras();toneFilter.value=genreFilter.value='';filterGallery();}
   openLightbox(tile);
@@ -898,7 +899,8 @@ comparison.innerHTML=`
   <div class="saved-pair"></div>`;
 setIcon(comparison.querySelector('button'),'close');
 document.body.append(comparison);
-const byFile=new Map(allTiles.map(tile=>[photoId(tile),tile]));
+// bindTile indexes both the initial gallery and photos added by the studio.
+const byFile=new Map();
 const orderedTiles=ids=>Array.from(ids,id=>byFile.get(id)).filter(Boolean);
 const savedTiles=()=>orderedTiles(favorites);
 const organize=makeButton(pavaEnglish?'My collection':'Моя добірка');
@@ -1129,7 +1131,7 @@ function filterGallery(expanded=false,before=tilePositions()){
   selection.textContent=(pavaEnglish?'Collection · show all ×':'Добірка · показати всі ×');
   showActiveFilters();
   updateFavouriteActions();
-  resume.hidden=!allTiles.some(t=>photoId(t)===lastPhoto);
+  resume.hidden=!byFile.has(lastPhoto);
   chips.forEach(({chip,field,option})=>chip.setAttribute('aria-pressed',String(field.value===option.value)));
   savedFilter.setAttribute('aria-pressed',String(onlySaved));
   monoFilter.setAttribute('aria-pressed',String(monochrome));
@@ -1263,10 +1265,10 @@ function sharedPhoto(){
   }
   if(collection){collection=null;filterGallery();}
   const linkedPhoto=new URLSearchParams(location.search).get('photo');
-  if(!location.hash&&allTiles.some(t=>photoId(t)===linkedPhoto)){
+  if(!location.hash&&byFile.has(linkedPhoto)){
     history.replaceState(null,'',location.pathname+'#photo='+linkedPhoto);
   }
-  const tile=allTiles.find(t=>location.hash==='#photo='+photoId(t));
+  const tile=location.hash.startsWith('#photo=')&&byFile.get(location.hash.slice(7));
   if(tile){clearExtras();toneFilter.value=genreFilter.value='';filterGallery();openLightbox(tile);}
   else if(lightbox.classList.contains('is-open'))closeLightbox();
 }

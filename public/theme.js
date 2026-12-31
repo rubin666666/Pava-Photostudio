@@ -65,7 +65,20 @@
     // deferred gallery script arrives late. Fail open if that script is lost.
     if((saveData || matchMedia('(max-width:900px)').matches) && 'IntersectionObserver' in window){
       root.classList.add('defer-portraits');
-      document.addEventListener('DOMContentLoaded',()=>root.classList.remove('defer-portraits'),{once:true});
+      root.classList.add('defer-studio');
+      document.addEventListener('DOMContentLoaded',()=>{
+        const intro=document.querySelector('.intro-photo');
+        if(!intro)return root.classList.remove('defer-studio');
+        const observer=new IntersectionObserver(entries=>{
+          if(!entries.some(entry=>entry.isIntersecting))return;
+          observer.disconnect();
+          root.classList.remove('defer-studio');
+        },{rootMargin:'280px 0px'});
+        observer.observe(intro);
+      },{once:true});
+      document.addEventListener('DOMContentLoaded',()=>{
+        if(!document.querySelector('#studio-gallery.waiting-for-scroll'))root.classList.remove('defer-portraits');
+      },{once:true});
     }
     const photo = document.createElement('link');
     const compact = root.dataset.theme==='dark' && (saveData || matchMedia('(max-width:600px) and (max-resolution:2.5dppx)').matches);

@@ -303,6 +303,7 @@
 @media (max-width: 760px) {
   /* Avoid rasterizing a full-screen SVG turbulence filter over the portrait. */
   .hero .grain::before { display:none }
+  .hero .hero-logo { filter:none }
   .hero .hero-anim { animation:none;opacity:1 }
   .hero::before { background-image: url('/images/main/hero-9679-mobile.webp') }
   [data-theme=light] .hero::before { background-image: url('/images/main/hero-light-mobile.webp') }

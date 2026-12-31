@@ -217,9 +217,13 @@ form.onsubmit=async event=>{
   }
 };
 const plus=(date,n)=>new Date(Date.parse(date)+86400000*n).toISOString().slice(0,10);
-const dayLabel=date=>new Date(date+'T12:00Z').toLocaleDateString(pavaEnglish?'en-GB':'uk-UA',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Kyiv'});
-const weekRange=new Intl.DateTimeFormat(pavaEnglish?'en-GB':'uk-UA',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Kyiv'});
-const weekday=new Intl.DateTimeFormat(pavaEnglish?'en-GB':'uk-UA',{weekday:'short',timeZone:'Europe/Kyiv'});
+// Load locale data only when a week is actually displayed, then reuse it.
+const calendarFormat=options=>new Intl.DateTimeFormat(pavaEnglish?'en-GB':'uk-UA',{...options,timeZone:'Europe/Kyiv'});
+let dayFormat,weekRange,weekday;
+function dayLabel(date){
+  dayFormat??=calendarFormat({weekday:'short',day:'numeric',month:'short'});
+  return dayFormat.format(new Date(date+'T12:00Z'));
+}
 previousWeek.onclick=()=>{firstDay=plus(firstDay,-7);refreshSchedule();};
 nextWeek.onclick=()=>{firstDay=plus(firstDay,7);refreshSchedule();};
 function clearTime(){
@@ -327,6 +331,8 @@ window.refreshSchedule=async({background=false,closest=false}={})=>{
     const first=(selectedDay?.slots.length||selectedDay?.busy.length) ? selectedDay :
       days.find(day=>day.slots.length)||days.find(day=>day.busy.length);
     const start=new Date(firstDay),end=new Date(days.at(-1).date);
+    weekRange??=calendarFormat({day:'numeric',month:'short',year:'numeric'});
+    weekday??=calendarFormat({weekday:'short'});
     weekHeading.textContent=weekRange.formatRange?weekRange.formatRange(start,end):weekRange.format(start)+' – '+weekRange.format(end);
     previousWeek.disabled=firstDay===dateInput.min;
     nextWeek.disabled=days.length<7||plus(firstDay,7)>dateInput.max;

@@ -38,6 +38,7 @@ body .notice.info:not(:empty)::before{content:'i' / '';font-family:serif;font-we
 #about .intro-photo span+span img{object-position:32% center}
 .main-page>:is(#pricing,#services,#reviews){position:relative}
 .defer-portraits #studio-gallery .tile picture,#studio-gallery.waiting-for-scroll .tile picture{display:none}
+.defer-studio #about .intro-photo img{display:none}
 /* Remember measured sizes as sections leave the viewport. Only the default
    six-frame journal has a predictable grid: 16 mobile rows and 15 gaps. */
 @media screen and (max-width:900px) {

@@ -7,7 +7,7 @@ module.exports = (html,base) => html
   .replace('href="/en" class="language-switch" lang="en" aria-label="EN · English">EN','href="/" class="language-switch" lang="uk" aria-label="UA · Українська">UA')
   .replaceAll('href="/ideas"', 'href="/en/ideas"')
   .replaceAll('href="/rules"', 'href="/en/rules"')
-  .replaceAll('-cyrillic-wght-normal.woff2', '-latin-wght-normal.woff2')
+  .replace(/<link rel="preload" [^>]*-cyrillic-wght-normal\.woff2" crossorigin>/g,'')
   .replace('content="uk_UA"', 'content="en_US"')
   .replace('rel="canonical" href="'+base+'/"','rel="canonical" href="'+base+'/en"')
   .replace('property="og:url" content="'+base+'/"','property="og:url" content="'+base+'/en"')
