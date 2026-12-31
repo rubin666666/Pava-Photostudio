@@ -381,8 +381,18 @@ dialog:is(.sheet,.studio-dialog),.booking-modal-dialog{
   #booking-modal .booking-summary .intro-kicker{display:none}
   #booking-modal .booking-modal-grid:has([data-stage="2"]) .booking-summary :is(h3,.price-line){display:none}
   #booking-modal .booking-form{gap:.7rem}
+}
+@media(max-width:900px),(pointer:coarse){
   #session-details :is(input,select,textarea){font-size:1rem;letter-spacing:normal}
 }
+/* Keep the forms scrollable in the portion of the screen above the keyboard. */
+#booking-modal.keyboard-open,dialog#gift-window.sheet.keyboard-open{
+  top:var(--visible-top);bottom:auto;max-height:var(--visible-height);margin-block:0
+}
+#booking-modal.keyboard-open{height:var(--visible-height);padding-block:0}
+#booking-modal.keyboard-open .booking-modal-dialog{max-height:100%}
+#gift-window.keyboard-open>header{position:relative}
+
 /* A tactile edge also works with motion disabled. Keep the keyboard focus ring. */
 :is(button:enabled,.cta-btn,.price-cta,.footer-cta,a[data-open-booking]):active:not(:focus-visible){
   outline:2px solid color-mix(in srgb,currentColor 55%,transparent);

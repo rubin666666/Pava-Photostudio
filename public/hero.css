@@ -38,6 +38,7 @@
   content:"";display:block;background:currentColor;width:100%;height:3px;border-radius:2px;
   opacity:.45;scale:.55 1;transition:scale .4s,opacity .4s
 }
+[data-theme=light] .film-step:after{opacity:.58}
 .film-step:is(:hover,:focus-visible):after{opacity:.85;scale:.75 1}
 .film-step[aria-current=true]:after{opacity:1;scale:.9 1}
 .hero .film-controls button:focus-visible{outline-color:var(--text);outline-offset:0}
@@ -178,6 +179,7 @@
 [data-theme=light] .hero .hero-actions .cta-btn:not(.cta-btn-ghost):hover { background: var(--purple-hover) }
 [data-theme=light] .hero .hero-actions .cta-btn:not(.cta-btn-ghost) .hero-arrow { background: #ffffff29; color: white }
 [data-theme=light] .hero .hero-actions .cta-btn-ghost { background: #f8f1e7ad; color: var(--text); border-color: #302b2777 }
+[data-theme=light] .hero .hero-actions .cta-btn-ghost .hero-arrow { background: #302b2712 }
 [data-theme=light] .hero .hero-actions .cta-btn-ghost:hover { background: #f8f1e7 }
 [data-theme=light] .hero .film-toggle { background: #302b27d9 }
 
@@ -247,7 +249,11 @@
     --portrait-top:5%; --portrait-width:123%; --portrait-center:76%;
     --vertical-fade:linear-gradient(transparent,#000 7% 75%,transparent);
   }
-  .hero-film[data-portrait="4029"] { --portrait-width:81%; --portrait-height:121vw; --portrait-center:60%; --portrait-top:8% }
+  .hero-film[data-portrait="4029"] {
+    --portrait-width:81%; --portrait-height:121vw; --portrait-center:60%; --portrait-top:8%;
+    /* Keep the black costume from blending with the final letters of the logo. */
+    --fade-edges:linear-gradient(90deg,transparent,#0006 27%,#000 39% 89%,transparent);
+  }
   .hero-film[data-portrait="0884"] {
     --portrait-top:5%; --portrait-width:91%; --portrait-height:min(88%,136vw); --portrait-center:74%;
     --vertical-fade:linear-gradient(transparent,#000 7% 64%,transparent);

@@ -45,10 +45,10 @@ body .notice.info:not(:empty)::before{content:'i' / '';font-family:serif;font-we
   #pricing {contain-intrinsic-block-size:auto 62rem}
   #services {contain-intrinsic-block-size:auto calc(120vw + 21rem)}
   #reviews {contain-intrinsic-block-size:auto 23rem}
-  .footer {content-visibility:auto;contain-intrinsic-block-size:auto 32rem}
-  /* WebKit can skip scrolling to a tile inside an unpainted grid. Keep the
-     whole grid laid out there and rely on native lazy loading for images. */
+  /* WebKit can move a deferred contact button between pointerdown and
+     pointerup, or skip scrolling to an unpainted gallery tile. */
   @supports not ((-webkit-touch-callout:none) or (-webkit-nbsp-mode:space)) {
+    .footer {content-visibility:auto;contain-intrinsic-block-size:auto 32rem}
     #studio-gallery.journal.six-tiles {
       content-visibility:auto;
       contain-intrinsic-block-size:auto calc(16 * (12cqw - 7px) + 15 * clamp(8px,1.1cqw,14px));
@@ -284,4 +284,35 @@ body:has(#studio-gallery) :is(.sheet,.studio-dialog,.booking-modal-dialog){
   #services .bg-item>div{padding:.2rem 0 .2rem .55rem;min-height:3.3rem}
   #services .bg-item h3{font-size:clamp(.94rem,4.3vw,1.15rem);text-wrap:balance}
   .sheet #cta-mid{grid-template-columns:minmax(0,1fr);gap:1rem}
+}
+
+/* Use available text space, not a phone model, to decide when rows must stack. */
+@media(max-width:900px){
+  #pricing .price-grid,#pricing .discount-block,.footer .footer-top{container-type:inline-size}
+  .main-page h2:not(.sr-heading),.sheet h2{overflow-wrap:anywhere;hyphens:auto}
+  #pricing .price-item .price-cta,:is(#pricing,#services) .links button,
+  .footer .footer-cta,.footer .footer-contacts-list :is(a,li),.hero .hero-title{
+    max-width:100%;white-space:normal;overflow-wrap:anywhere
+  }
+  :is(#pricing,#services) .links button,#pricing .price-item .price-cta,.footer .footer-cta{
+    padding-inline:min(1.25rem,5vw)
+  }
+  .footer .footer-contacts-list{max-width:100%;flex-wrap:nowrap}
+  .footer .footer-contacts-list :is(li,a){min-width:0}
+  .footer .footer-contacts-list svg{flex-shrink:0}
+  @container (width < 15rem){
+    #pricing .price-item{grid-template-columns:minmax(0,1fr);gap:.45rem}
+    #pricing .price-item .price-line{grid-area:2/1;text-align:left}
+    #pricing .price-item .price-badge{grid-row:3}
+    #pricing .price-item .section-text{grid-row:3}
+    #pricing .price-popular .section-text{grid-row:4}
+    #pricing .price-item .price-cta{grid-row:auto}
+  }
+  @container (width < 19rem){
+    #pricing .discount-grid{grid-template-columns:minmax(0,1fr);padding:.75rem;gap:.6rem}
+    #pricing .discount-item{display:flex;flex-wrap:wrap;gap:.2rem .6rem;align-items:center;text-align:center;justify-content:center}
+    #pricing .discount-item span{overflow-wrap:anywhere}
+    .footer .footer-socials{flex-wrap:wrap;justify-content:center}
+    .footer .footer-socials a{flex:1 0 8em;min-height:44px}
+  }
 }

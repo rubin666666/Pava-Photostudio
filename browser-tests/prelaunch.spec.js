@@ -92,6 +92,32 @@ test('section edges, spacing and text at increased size',async({page},info)=>{
   }
 });
 
+test('large mobile text keeps prices, discounts and contacts inside the screen',async({page,isMobile})=>{
+  test.skip(!isMobile);
+  for(const path of ['/','/en']){
+    await page.goto(path);
+    await page.evaluate(()=>document.fonts.ready);
+    // Measure sections below the fold as well, even when rendering is deferred.
+    await page.addStyleTag({content:'.main-page > section,.footer{content-visibility:visible!important}'});
+    for(const width of [320,393,440]){
+      await page.setViewportSize({width,height:850});
+      for(const size of [150,200]){
+        const overflow=await page.evaluate(size=>{
+          document.documentElement.style.fontSize=size+'%';
+          const selectors=['.hero-title','.subtitle','.main-page h2','.price-item','.price-line',
+            '.price-cta','.discount-item span','#services .links button','.footer-top',
+            '.footer-socials a','.footer-cta','.footer-contacts-list li','.footer-contacts-list a'];
+          return [...document.querySelectorAll(selectors.join(','))].filter(el=>{
+            const {left,right}=el.getBoundingClientRect();
+            return el.offsetWidth && (left < -1 || right > innerWidth+1 || el.scrollWidth>el.clientWidth+2);
+          }).map(el=>el.textContent.trim().slice(0,36));
+        },size);
+        expect.soft(overflow,path+' '+width+'px at '+size+'%').toEqual([]);
+      }
+    }
+  }
+});
+
 test('native gallery images are not hidden if the script fails',async({page},info)=>{
   test.skip(info.project.name!=='android');
   await page.route('**/gallery.js*',route=>route.abort());

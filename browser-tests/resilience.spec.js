@@ -35,6 +35,25 @@ test('partial outage: studio updates recover without duplicating slides or disab
   expect(errors).toEqual([]);
 });
 
+test('immediate Back after Forward closes the gift before deferred work runs',async({page})=>{
+  await page.goto('/');
+  await page.click('#pricing [data-panel=gift]');
+  await page.waitForFunction(()=>history.state?.overlay==='gift-window');
+  await page.goBack();
+  const open=()=>page.locator('#gift-window').evaluate(el=>el.open);
+  await expect.poll(open).toBe(false);
+  // Simulate a busy device: navigation events still arrive while timers are queued.
+  const now=Date.now();
+  await page.clock.install({time:new Date(now)});
+  await page.clock.pauseAt(new Date(now+10000));
+  await page.goForward();
+  await expect.poll(open).toBe(true);
+  await page.goBack();
+  await expect.poll(open,{timeout:1800}).toBe(false);
+  await page.clock.resume();
+  await expect.poll(()=>page.evaluate(()=>history.state?.pavaLayer||0)).toBe(0);
+});
+
 test('Back and Forward restore sheets, the current portrait and nested rules',async({page})=>{
   await page.goto('/');
   const layer=n=>page.waitForFunction(n=>(history.state?.pavaLayer||0)===n,n);

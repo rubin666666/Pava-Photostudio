@@ -1,4 +1,39 @@
 (() => {
+  // A phone keyboard may resize only the visual viewport, leaving dvh unchanged.
+  const viewport=window.visualViewport;
+  if(viewport){
+    let panel,frame;
+    function fitForm(){
+      frame=0;
+      const field=document.activeElement;
+      // Ignore browser toolbar changes and leave pinch zoom to the browser.
+      const next=viewport.scale===1 && innerHeight-viewport.height>80
+        ? field?.closest('#booking-modal.is-open,#gift-window[open]') : null;
+      if(panel && panel!==next){
+        panel.classList.remove('keyboard-open');
+        panel.style.removeProperty('--visible-top');
+        panel.style.removeProperty('--visible-height');
+      }
+      panel=next;
+      if(!panel)return;
+      panel.style.setProperty('--visible-top',viewport.offsetTop+'px');
+      panel.style.setProperty('--visible-height',viewport.height+'px');
+      panel.classList.add('keyboard-open');
+      if(!field.matches('input,textarea,select'))return;
+      const scroller=field.closest('.booking-modal-dialog,#gift-window');
+      const rect=field.getBoundingClientRect();
+      const bounds=scroller.getBoundingClientRect();
+      if(rect.bottom>bounds.bottom-8 || rect.top<bounds.top+8)
+        scroller.scrollTop+=(rect.top+rect.bottom-bounds.top-bounds.bottom)/2;
+    }
+    function scheduleFit(){
+      if(!frame)frame=requestAnimationFrame(fitForm);
+    }
+    viewport.addEventListener('resize',scheduleFit);
+    viewport.addEventListener('scroll',scheduleFit);
+    document.addEventListener('focusin',scheduleFit);
+  }
+
   el('atelier-window').addEventListener('pava:prepare',()=>{
     const backgrounds=[
       [(pavaEnglish?'White':'Білий'),'4103','4106','4037'],

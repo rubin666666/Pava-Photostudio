@@ -207,7 +207,9 @@
   window.addEventListener('popstate',event=>{
     if(!pending && event.state?.pavaLayer>stack.length && event.state.overlay){
       restoreLayer(event.state.overlay);
-      scheduleSync();
+      // Forward already supplied the history entry. Record the restored layer
+      // now: another Back can arrive before the deferred mutation observer.
+      syncLayers();
       return;
     }
     const layer=stack.pop();
