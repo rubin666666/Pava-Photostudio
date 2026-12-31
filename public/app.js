@@ -203,7 +203,9 @@ function closeBookingModal() {
 function openBookingModal() {
   if (document.documentElement.hasAttribute('data-preview')) {
     const duration = pendingPackageId ? ' на '+pendingPackageId+' хв' : '';
-    if (lastFocusedElement) location.assign('https://t.me/pavaphoto?text='+encodeURIComponent('Вітаю! Хочу забронювати зйомку у Дніпрі'+duration+'. Які є вільні години?'));
+    if (lastFocusedElement) location.assign(telegramURL(pavaEnglish
+      ? 'Hello! I would like to book a session in Dnipro'+(pendingPackageId?' for '+pendingPackageId+' min':'')+'. What times are available?'
+      : 'Вітаю! Хочу забронювати зйомку у Дніпрі'+duration+'. Які є вільні години?'));
     return;
   }
   if (!bookingModal) return;

@@ -146,6 +146,7 @@ app.get(['/','/index.html','/en'],(req,res)=>{
 });
 app.use(express.static(path.join(__dirname, 'public'),{
   setHeaders(res,file){
+    if(/\.(?:html|js|css)$/i.test(file))res.set('Cache-Control','no-cache');
     if(/\.(?:webp|avif|jpg|png|svg|woff2)$/i.test(file))res.set('Cache-Control','public, max-age=86400, stale-while-revalidate=604800');
   }
 }));
@@ -180,9 +181,20 @@ app.delete('/api/admin/blocks/:id', requireAdmin, async (req, res) => {
   return result.changes ? res.status(204).end() : res.status(404).json({ error: 'Блокування не знайдено.' });
 });
 
+const storageRoot=path.dirname(path.resolve(dbPath));
+const mediaRoot=path.join(storageRoot,'media');
+if(dbPath!==':memory:')fs.mkdirSync(mediaRoot,{recursive:true});
 app.get('/health', async (_, res) => {
   try {
     await dbGet('SELECT revision FROM schedule LIMIT 1');
+    if(dbPath!==':memory:'){
+      for(const folder of [storageRoot,mediaRoot]){
+        const stats=await fs.promises.statfs(folder);
+        if(stats.bavail*stats.bsize<64*1024*1024)throw Error('Low disk space');
+        if(!(await fs.promises.stat(folder)).isDirectory())throw Error('Missing storage');
+        await fs.promises.access(folder,fs.constants.R_OK|fs.constants.W_OK|fs.constants.X_OK);
+      }
+    }
     return res.json({ status: 'ok' });
   } catch (error) {
     return res.status(503).json({ status: 'error' });

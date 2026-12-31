@@ -6,20 +6,49 @@ const base=new URL(process.argv[2]);
 if(!/^https?:$/.test(base.protocol))throw Error('Invalid Pages URL');
 const prefix=base.pathname.replace(/\/$/,'');
 const out=path.resolve('pages-preview');
+const translate=require('../config/english');
+const journal=require('../config/journal');
+const rules=fs.readFileSync('config/rules.html','utf8');
+const site=base.origin+prefix;
+const routes=new Set(['/','/en','/rules','/en/rules',...journal.routes]);
+function writePage(file,html){
+  const dest=path.join(out,file);
+  fs.mkdirSync(path.dirname(dest),{recursive:true});
+  const output=html.replace(/<html lang="(uk|en)"/,'<html lang="$1" data-preview')
+    .replace('<head>','<head><meta name="robots" content="noindex">')
+    .replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]*>/g,'')
+    .replace(/(src|href)="(\/|images\/|[\w.-]+\.(?:css|js))([^"]*)"/g,(_,attr,start,rest)=>{
+      const target=(start==='/'?'':'/')+start+rest;
+      const route=target.split(/[?#]/)[0];
+      const slash=routes.has(route)&&route!=='/'?'/':'';
+      return attr+'="'+prefix+route+slash+target.slice(route.length)+'"';
+    })
+    .replace(/(srcset="[^"]*")/g,value=>value.replace(/(^|[" ])\/?(images|photo)\//g,'$1'+prefix+'/$2/'));
+  if(/__BASE__|<!-- studio rules -->|https?:\/\/(localhost|127\.0\.0\.1|example\.invalid)\b/.test(output))
+    throw Error('Unresolved configuration in '+file);
+  fs.writeFileSync(dest,output);
+}
 fs.cpSync('public',out,{recursive:true,force:false,filter:file=>!/^admin(?:\.|$)/.test(path.basename(file))});
+for(const route of journal.routes)writePage(route.slice(1)+'/index.html',journal.render(route,site));
 for(const file of fs.readdirSync('public')){
   if(/^admin\./.test(file))continue;
   if(!/\.(html|js|css)$/.test(file))continue;
   const dest=path.join(out,file);
   let src=fs.readFileSync(path.join('public',file),'utf8');
   if(file.endsWith('.html')){
-    src=src.replaceAll('__BASE__',base.origin+prefix)
-      .replace('<html lang="uk">','<html lang="uk" data-preview>')
-      .replace('<head>','<head><meta name="robots" content="noindex">')
-      .replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]*>/g,'')
-      .replace(/((?:src|href)=")\/(?=[\w.-]+\.(?:css|js)|fonts\/|images\/)/g,'$1'+prefix+'/');
+    src=src.replaceAll('__BASE__',site).replace('<!-- studio rules -->',file==='rules.html'?rules.replaceAll('h3>','h2>'):rules);
+    if(file==='index.html')writePage('en/index.html',translate(src,site));
+    if(file==='rules.html'){
+      writePage('rules/index.html',src);
+      writePage('en/rules/index.html',translate(src,site)
+        .replace('href="/en/rules" lang="en">EN','href="/rules" lang="uk">UA')
+        .replace('href="/"','href="/en"').replaceAll('href="/#','href="/en#'));
+    }
+    writePage(file,src);
+    continue;
   }else{
     src=src.replace(/(["'`(])\/(images|fonts|photo|thumb)\//g,'$1'+prefix+'/$2/');
+    if(file==='minimal.js')src=src.replaceAll("'/ideas'","'"+prefix+"/ideas/'").replaceAll("'/en/ideas'","'"+prefix+"/en/ideas/'");
   }
   fs.writeFileSync(dest,src);
 }
@@ -38,7 +67,17 @@ async function buildPreviews(){
         .webp({quality}).toFile(path.join(out,dir,file))));
   }
 }
-buildPreviews().catch(error=>{console.error(error);process.exitCode=1;});
+buildPreviews().then(()=>{
+  for(const route of routes){
+    const html=fs.readFileSync(path.join(out,route,'index.html'),'utf8');
+    for(const [,url] of html.matchAll(/<a\b[^>]*\bhref="(\/[^"]*)"/g)){
+      const dest=url.split(/[?#]/)[0];
+      if(!dest.startsWith(prefix+'/')||!fs.existsSync(path.join(out,dest.slice(prefix.length),'index.html')))
+        throw Error('Broken Pages route: '+route+' -> '+url);
+    }
+  }
+  console.log('Pages navigation OK:',routes.size);
+}).catch(error=>{console.error(error);process.exitCode=1;});
 for(const font of ['manrope','cormorant-garamond']){
   const source='node_modules/@fontsource-variable/'+font;
   const dest=path.join(out,'fonts',font);

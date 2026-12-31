@@ -23,7 +23,7 @@ jobs:
 
       - name: Validate maintenance script, Compose and Caddy
         run: |
-          bash -n deploy/maintenance.sh
+          bash scripts/check-update.sh
           docker compose --profile maintenance config -q
           docker run --rm --network none -e DOMAIN \
             -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" \

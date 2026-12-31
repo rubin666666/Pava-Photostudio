@@ -10,7 +10,9 @@ check() {
   domain=$(docker compose exec -T caddy printenv DOMAIN) || return 1
   [[ "$domain" =~ ^[A-Za-z0-9.-]+$ ]] || return 1
   curl -qfsS --max-time 15 --resolve "$domain:443:127.0.0.1" "https://$domain/health" |
-    grep -Eq '"status":[[:space:]]*"ok"'
+    grep -Eq '"status":[[:space:]]*"ok"' || return 1
+  curl -qfsS --max-time 15 --resolve "$domain:443:127.0.0.1" "https://$domain/api/booking/config" |
+    grep -Eq '"packages":[[:space:]]*\[\{' || return 1
 }
 
 start_app() {
@@ -64,6 +66,11 @@ git diff --quiet HEAD "$target" -- deploy ':(top,glob)compose*.y*ml' ':(top,glob
 }
 
 check
+docker compose exec -T app node -e '
+  const u = new URL(process.env.PUBLIC_URL);
+  if (u.protocol!=="https:" || /^(localhost|127\.0\.0\.1)$|\.(invalid|test|localhost)$/.test(u.hostname) ||
+      !process.env.ADMIN_TOKEN || process.env.ADMIN_TOKEN.length<32) process.exit(1);
+'
 git archive "$target" | docker build --target test -
 git archive "$target" | docker build --target production -t pava-app:candidate -
 backup

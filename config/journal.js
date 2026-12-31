@@ -35,9 +35,7 @@ const english={
 const articles=['/ideas',...posts.map(p=>'/ideas/'+p[0])];
 const paths=['/','/en',...articles,...articles.map(url=>'/en'+url)];
 const photo=(id,alt)=>'<img src="/photo/640/IMG_'+id+'.webp" alt="'+alt+'" loading="lazy">';
-function journal(app,base){
-  app.get(paths.slice(2),(req,res)=>{
-    const url=req.path.replace(/\/$/,'');
+function render(url,base){
     const en=url.startsWith('/en/');
     const route=en?url.slice(3):url;
     const home=en?'/en':'/';
@@ -48,7 +46,7 @@ function journal(app,base){
     const id=post?.[1]||'4103';
     const ideas=en?'/en/ideas':'/ideas';
     const cards=list.filter(p=>p!==post).map(([slug,image,heading,lead])=>`<a class="story-card arrow-right" href="${ideas}/${slug}">${photo(image,'')}<h3>${heading}</h3><p>${lead}</p>${en?'Read':'Читати'}</a>`).join('');
-    res.type('html').send(`<!doctype html><html lang="${en?'en':'uk'}"><head>
+    return `<!doctype html><html lang="${en?'en':'uk'}"><head>
       <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
       <title>${title} | PAVA</title><meta name="description" content="${description}">
       <link rel="canonical" href="${base+url}"><meta property="og:title" content="${title}">
@@ -79,7 +77,11 @@ function journal(app,base){
         ${post?`<div class="prose"><h2>${post[4]}</h2><p>${post[5]}</p><h2>${post[6]}</h2><p>${post[7]}</p><a class="arrow-right" href="${home}#pricing">${en?'Studio prices':'Тарифи студії'}</a></div>`:''}
       </article>
       <h2>${post?(en?'More ideas':'Ще ідеї'):(en?'Where to start':'З чого почати')}</h2><div class="story-grid">${cards}</div>
-      </main></body></html>`);
+      </main></body></html>`;
+}
+function journal(app,base){
+  app.get(paths.slice(2),(req,res)=>{
+    res.type('html').send(render(req.path.replace(/\/$/,''),base));
   });
   app.get('/sitemap.xml',(_,res)=>{
     if(!base)return res.sendStatus(404);
@@ -88,3 +90,5 @@ function journal(app,base){
   });
 }
 module.exports=journal;
+module.exports.render=render;
+module.exports.routes=paths.slice(2);

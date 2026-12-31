@@ -133,7 +133,11 @@ async function run(){
     await start(source);
     browser=await chromium.launch({channel:'chrome'});
     const edited=await owner(browser);
-    await stop();
+    // Crash only this disposable server, without running its shutdown hook.
+    const exited=once(instance,'exit');
+    instance.kill('SIGKILL');
+    await exited;
+    instance=null;
     await start(source);
     await verify(edited);
     console.log('Restart: portrait, order, prices, review and all four schedules OK');

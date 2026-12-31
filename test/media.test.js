@@ -30,6 +30,17 @@ after(async()=>{
   if(folder)await fs.rm(folder,{recursive:true,force:true});
 });
 
+test('health fails closed for full disk or missing media and recovers',async t=>{
+  const check=async status=>assert.equal((await fetch(base+'/health')).status,status);
+  await check(200);
+  const disk=t.mock.method(fs,'statfs',async()=>({bavail:0,bsize:4096}));
+  try{await check(503);}finally{disk.mock.restore();}
+  const dir=path.join(folder,'media');
+  await fs.rename(dir,dir+'-offline');
+  try{await check(503);}finally{await fs.rename(dir+'-offline',dir);}
+  await check(200);
+});
+
 test('owner prices propagate to booking, invalid settings do not replace valid reviews',async()=>{
   const settings={prices:[750,1250,1620,2250],discounts:[12,8,5],reviews:[{name:'Анна',text:'Дякую!'}]};
   assert.equal((await put('studio',settings)).status,204);

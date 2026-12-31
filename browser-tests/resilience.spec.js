@@ -1,6 +1,20 @@
 const {test,expect}=require('@playwright/test');
 test.use({serviceWorkers:'block',reducedMotion:'reduce'});
 
+test('slow prices time out and can be retried without reloading',async({page})=>{
+  await page.route('**/api/booking/config',async route=>{
+    await new Promise(resolve=>setTimeout(resolve,9000));
+    await route.abort().catch(()=>{});
+  },{times:1});
+  await page.goto('/',{waitUntil:'domcontentloaded'});
+  await page.click('.price-popular a');
+  const retry=page.locator('#retry-prices');
+  await expect(retry).toBeVisible({timeout:12000});
+  await retry.click();
+  await expect(page.locator('#booking-package option')).toHaveCount(5);
+  await expect(retry).toBeHidden();
+});
+
 test('partial outage: studio updates recover without duplicating slides or disabling booking',async({page})=>{
   let revision=0;
   const errors=[];
