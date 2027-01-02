@@ -47,6 +47,12 @@ npm.cmd start
 - `node scripts/gallery-assets.js` — AVIF і WebP у `public/images/viewer/`.
 - `node scripts/hero-assets.js "папка з оригіналами"` — IMG_9679.JPG, IMG_9680.JPG, IMG_8421.PNG і IMG_8423.PNG для темної теми. Для світлої передайте `--light-only` замість шляху.
 
+### Шрифти головної
+
+У `public/type/` зберігаються компактні версії Manrope та Cormorant Garamond з ліцензіями. Для рідкісних символів залишаються доступними повні набори Fontsource. На українській головній для цифр і пунктуації в заголовках підключається окремий файл, а на англійській — латинський набір.
+
+Після оновлення шрифтів виконайте `node scripts/font-assets.js`. Якщо змінюєте набір символів, звірте також діапазони в `public/type.css`. Команда `npx playwright test fonts.spec.js --project=android --project=iphone` перевіряє завантажені файли та ширину тексту в обох мовах.
+
 ### Календар API
 
 | Запит | Результат |

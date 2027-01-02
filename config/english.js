@@ -8,6 +8,7 @@ module.exports = (html,base) => html
   .replaceAll('href="/ideas"', 'href="/en/ideas"')
   .replaceAll('href="/rules"', 'href="/en/rules"')
   .replace(/<link rel="preload" [^>]*-cyrillic-wght-normal\.woff2" crossorigin>/g,'')
+  .replace('/type/cormorant-figures.woff2','/type/cormorant-garamond-latin-wght-normal.woff2')
   .replace('content="uk_UA"', 'content="en_US"')
   .replace('rel="canonical" href="'+base+'/"','rel="canonical" href="'+base+'/en"')
   .replace('property="og:url" content="'+base+'/"','property="og:url" content="'+base+'/en"')

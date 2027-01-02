@@ -1,0 +1,34 @@
+/* Overlay the common ranges. The full Fontsource faces still serve other characters. */
+@font-face {
+  font-family:'Pava Figures';font-weight:300 700;font-display:swap;
+  src:url('/type/cormorant-figures.woff2') format('woff2');
+  unicode-range:U+0020-0022,U+0025-003B,U+003D,U+003F-0040,U+005B,U+005D,U+005F,U+00A0,U+00A9,U+00AB,U+00B7,U+00BB,U+00D7,U+2013-2014,U+2018-2019,U+201C-201D,U+2026,U+2212;
+}
+:root:lang(uk),:root:lang(en) {
+  --font-body:'Pava Sans','Manrope Variable','Segoe UI',Arial,sans-serif;
+  --font-heading:'Pava Serif','Cormorant Garamond Variable',Georgia,'Times New Roman',serif;
+}
+:root:lang(uk) {
+  --font-heading:'Pava Figures','Pava Serif','Cormorant Garamond Variable',Georgia,'Times New Roman',serif;
+}
+@font-face {
+  font-family:'Pava Sans';font-weight:200 800;font-display:swap;
+  src:url('/type/manrope-cyrillic-wght-normal.woff2') format('woff2');
+  unicode-range:U+0401,U+0404,U+0406-0407,U+0410-044F,U+0451,U+0454,U+0456-0457,U+0490-0491;
+}
+@font-face {
+  font-family:'Pava Serif';font-weight:300 700;font-display:swap;
+  src:url('/type/cormorant-garamond-cyrillic-wght-normal.woff2') format('woff2');
+  unicode-range:U+0401,U+0404,U+0406-0407,U+0410-044F,U+0451,U+0454,U+0456-0457,U+0490-0491;
+}
+@font-face {
+  font-family:'Pava Sans';font-weight:200 800;font-display:swap;
+  src:url('/type/manrope-latin-wght-normal.woff2') format('woff2');
+  /* Include control characters: WebKit also checks tabs and line breaks. */
+  unicode-range:U+0000-0022,U+0025-003B,U+003D,U+003F-005B,U+005D,U+005F,U+0061-007A,U+00A0,U+00A9,U+00AB,U+00B7,U+00BB,U+00D7,U+02BC,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+2212;
+}
+@font-face {
+  font-family:'Pava Serif';font-weight:300 700;font-display:swap;
+  src:url('/type/cormorant-garamond-latin-wght-normal.woff2') format('woff2');
+  unicode-range:U+0000-0022,U+0025-003B,U+003D,U+003F-005B,U+005D,U+005F,U+0061-007A,U+00A0,U+00A9,U+00AB,U+00B7,U+00BB,U+00D7,U+02BC,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+2212;
+}

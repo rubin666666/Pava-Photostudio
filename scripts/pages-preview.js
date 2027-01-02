@@ -5,7 +5,7 @@ const sharp=require('sharp');
 const base=new URL(process.argv[2]);
 if(!/^https?:$/.test(base.protocol))throw Error('Invalid Pages URL');
 const prefix=base.pathname.replace(/\/$/,'');
-const out=path.resolve('pages-preview');
+const out=path.resolve(process.argv[3] || 'pages-preview');
 const translate=require('../config/english');
 const journal=require('../config/journal');
 const rules=fs.readFileSync('config/rules.html','utf8');
@@ -49,7 +49,7 @@ for(const file of fs.readdirSync('public')){
     writePage(file,src);
     continue;
   }else{
-    src=src.replace(/(["'`(])\/(images|fonts|photo|thumb)\//g,'$1'+prefix+'/$2/');
+    src=src.replace(/(["'`(])\/(images|fonts|type|photo|thumb)\//g,'$1'+prefix+'/$2/');
     if(file==='minimal.js')src=src.replaceAll("'/ideas'","'"+prefix+"/ideas/'").replaceAll("'/en/ideas'","'"+prefix+"/en/ideas/'");
   }
   fs.writeFileSync(dest,src);
