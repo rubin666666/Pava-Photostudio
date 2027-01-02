@@ -106,6 +106,37 @@ test('new portraits, wheel and pinch zoom, panning and reset',async({page},info)
   }
 });
 
+test('touch follows the finger, snaps back and distinguishes a swipe from a pull',async({page,isMobile})=>{
+  test.skip(!isMobile,'Touch viewer only');
+  await page.goto('/?photo=IMG_4103.webp');
+  const preview=page.locator('#gallery-lightbox-preview');
+  const count=page.locator('#gallery-lightbox-count');
+  await expect(preview).not.toHaveAttribute('aria-busy','true');
+  const swipe=(dx,dy)=>preview.evaluate((el,{dx,dy})=>{
+    const send=(type,x,y)=>{
+      const point={clientX:x,clientY:y};
+      el.dispatchEvent(Object.assign(new Event(type,{bubbles:true,cancelable:true}),{
+        touches:type==='touchend'?[]:[point],changedTouches:[point]
+      }));
+    };
+    send('touchstart',170,200);
+    send('touchmove',170+dx,200+dy);
+    const offset=el.style.translate;
+    send('touchend',170+dx,200+dy);
+    return offset;
+  },{dx,dy});
+  expect(parseFloat(await swipe(-28,0))).toBeLessThan(0);
+  await expect(count).toHaveText('1 / 40');
+  await expect(preview).toHaveCSS('translate','none');
+  expect(parseFloat(await swipe(-105,12))).toBeLessThan(0);
+  await expect(count).toHaveText('2 / 40');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  expect(await swipe(100,0)).toBe('');
+  await expect(count).toHaveText('1 / 40');
+  await swipe(3,150);
+  await expect(page.locator('.gallery-lightbox')).not.toHaveClass(/is-open/);
+});
+
 test('3G limits the cover and avoids speculative gallery downloads',async({page})=>{
   await page.setExtraHTTPHeaders({ECT:'3g'});
   const requests=[];

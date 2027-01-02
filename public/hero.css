@@ -56,6 +56,11 @@
   .hero .hero-film img { transform-origin: var(--subject, 50%) var(--eyes, 25%) }
   .hero .hero-film:nth-child(even) img { animation-direction: alternate-reverse }
   .hero.paused::before, .hero.paused .hero-film img { animation-play-state: paused }
+  @media (max-width:900px), (pointer:coarse) and (orientation:landscape) and (max-height:500px) {
+    /* Freeze the masked zoom while the logo travels; retain the photo crossfade. */
+    .top-nav:not(.at-cover) + .hero::before,
+    .top-nav:not(.at-cover) + .hero .hero-film img { animation-play-state: paused }
+  }
 }
 @keyframes slow-exposure { from { scale: 1 } to { scale: 1.038 } }
 [data-theme=dark] .hero::after {

@@ -8,6 +8,7 @@ const prefix=base.pathname.replace(/\/$/,'');
 const out=path.resolve(process.argv[3] || 'pages-preview');
 const translate=require('../config/english');
 const journal=require('../config/journal');
+const homePhotos=require('../config/home-photos');
 const rules=fs.readFileSync('config/rules.html','utf8');
 const site=base.origin+prefix;
 const routes=new Set(['/','/en','/rules','/en/rules',...journal.routes]);
@@ -39,7 +40,10 @@ for(const file of fs.readdirSync('public')){
   let src=fs.readFileSync(path.join('public',file),'utf8');
   if(file.endsWith('.html')){
     src=src.replaceAll('__BASE__',site).replace('<!-- studio rules -->',file==='rules.html'?rules.replaceAll('h3>','h2>'):rules);
-    if(file==='index.html')writePage('en/index.html',translate(src,site));
+    if(file==='index.html'){
+      src=homePhotos(src);
+      writePage('en/index.html',translate(src,site));
+    }
     if(file==='rules.html'){
       writePage('rules/index.html',src);
       writePage('en/rules/index.html',translate(src,site)
@@ -61,6 +65,13 @@ async function buildPreviews(){
   const variants=[['thumb',96,120,70],['photo/320',320,null,69],
     ['photo/640',640,null,80],['photo/960',960,null,80]];
   for(const [dir] of variants)fs.mkdirSync(path.join(out,dir),{recursive:true});
+  for(const file of ['IMG_4208.webp','IMG_4209.webp']){
+    const source=sharp(path.join(out,'images/background',file));
+    for(const width of [320,640]){
+      await source.clone().resize({width,withoutEnlargement:true}).webp({quality:width===320?69:80})
+        .toFile(path.join(out,'photo',String(width),file));
+    }
+  }
   for(const file of fs.readdirSync(gallery)){
     if(!/^IMG_[\d-]+\.webp$/.test(file))continue;
     const source=sharp(path.join(gallery,file));

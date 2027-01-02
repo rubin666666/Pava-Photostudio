@@ -1,4 +1,5 @@
 const galleryHost=document.querySelector('#studio-gallery');
+const handheldViewer=matchMedia('(max-width:900px), (pointer:coarse) and (orientation:landscape) and (max-height:500px)');
 const compactPhotos=document.documentElement.classList.contains('light-effects');
 // Native lazy loading may fetch several screens of portraits over a slow
 // connection. Keep the grid and its controls available during the first paint.
@@ -411,7 +412,7 @@ function loadFrame(tile,upgrade=false,rapid=false){
     }
     revealFrame(image);
     requestDetail();
-    if(!compactPhotos){
+    if(!compactPhotos&&!handheldViewer.matches){
       const background=cached?.naturalWidth?cached.currentSrc:image.currentSrc;
       lightbox.style.setProperty('--current-photo','url("'+background+'")');
     }
@@ -450,7 +451,9 @@ function loadFrame(tile,upgrade=false,rapid=false){
     warmFrames.delete(tile);
     cancelWarmup();
   }
-  if(rapid)frameTimer=setTimeout(start,160);
+  // Reuse a preloaded neighbour immediately, but don't fetch every full
+  // portrait along a fast swipe sequence, even when the tile isn't loaded.
+  if(rapid&&!warmFrames.has(tile))frameTimer=setTimeout(start,cached?.naturalWidth?130:80);
   else start();
 }
 retryPhoto.onclick=e=>{
@@ -532,6 +535,7 @@ const playSlides=makeButton('▶',()=>setPlaying(!slideTimer));
 playSlides.className='play-slides';
 lightbox.firstElementChild.append(playSlides);
 function setPlaying(playing){
+  if(slideTimer!==undefined && Boolean(slideTimer)===playing)return;
   clearInterval(slideTimer);
   slideTimer=playing ? setInterval(()=>{
     if(lightboxImage?.complete)navigateLightbox(1,true);
@@ -609,15 +613,19 @@ const renderLightboxTile = (tile,rapid=false) => {
   photoProgress.value=currentIndex+1;
   loadFrame(tile,false,rapid);
   resetZoom();
-  [...thumbs.children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===currentIndex)));
+  thumbs.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
   const active=thumbs.children[currentIndex];
-  if(active)thumbs.scrollLeft=active.offsetLeft-thumbs.clientWidth/2+active.offsetWidth/2;
+  if(active){
+    active.setAttribute('aria-pressed','true');
+    thumbs.scrollLeft=active.offsetLeft-thumbs.clientWidth/2+active.offsetWidth/2;
+  }
   updateSaved();
   lightboxCount.textContent = `${currentIndex + 1} / ${galleryTiles.length}`;
 };
 
 let unfolding;
 function stopUnfold(){
+  if(!unfolding)return;
   unfolding?.remove();
   unfolding=null;
   if(lightboxImage)lightboxImage.style.visibility='';
@@ -664,6 +672,7 @@ const openLightbox = (tile) => {
   thumbs.replaceChildren(...(compactPhotos?[]:galleryTiles).map((entry,i)=>{
     const button=document.createElement('button');
     button.setAttribute('aria-label',(pavaEnglish?'Frame ':'Кадр ')+(i+1));
+    button.setAttribute('aria-pressed','false');
     const image=new Image();
     image.decoding='async';
     image.fetchPriority='low';
@@ -686,6 +695,7 @@ const openLightbox = (tile) => {
 
 let lastStep=-Infinity;
 const navigateLightbox = (dir,automatic=false) => {
+  releasePull();
   clearTimeout(tapTimer);
   lastTap=null;
   stopUnfold();
@@ -701,11 +711,13 @@ const navigateLightbox = (dir,automatic=false) => {
 lightboxPrev.addEventListener('click', (e) => { e.stopPropagation(); navigateLightbox(-1); });
 lightboxNext.addEventListener('click', (e) => { e.stopPropagation(); navigateLightbox(1); });
 
-let gesture, drag, zoom=1, x=0, y=0;
+let gesture, drag, settlingFrame, zoom=1, x=0, y=0;
 function paintZoom(){
   const bound=(v,n)=>Math.min(n,Math.max(-n,v));
-  x=bound(x,lightboxImage.clientWidth*(zoom-1)/2);
-  y=bound(y,lightboxImage.clientHeight*(zoom-1)/2);
+  if(zoom>1){
+    x=bound(x,lightboxImage.clientWidth*(zoom-1)/2);
+    y=bound(y,lightboxImage.clientHeight*(zoom-1)/2);
+  }else x=y=0;
   lightboxPreview.classList.toggle('zoomed',zoom>1);
   lightboxImage.style.transform='translate('+x+'px,'+y+'px) scale('+zoom+')';
   placeholder.style.transform=lightboxImage.style.transform;
@@ -744,6 +756,8 @@ lightboxPreview.addEventListener('lostpointercapture',()=>{drag=null;});
 function resetZoom(){zoom=1;x=y=0;paintZoom();}
 const distance=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
 function releasePull(){
+  settlingFrame?.cancel();
+  settlingFrame=null;
   gesture=null;
   lightboxPreview.style.translate='';
   lightboxPreview.style.scale='';
@@ -774,11 +788,21 @@ lightboxPreview.addEventListener('touchmove',e=>{
   if(zoom===1){
     if(!gesture.d && t.length===1 && galleryMotion()){
       const dy=t[0].clientY-gesture.y, dx=t[0].clientX-gesture.x;
-      const pull=dy>Math.abs(dx)*1.2?dy:0;
-      lightboxPreview.style.translate='0 '+pull+'px';
-      lightboxPreview.style.scale=String(1-Math.min(.18,pull/innerHeight*.5));
+      // Lock to one axis so a slightly diagonal swipe never starts a dismissal.
+      if(!gesture.axis && Math.max(Math.abs(dx),Math.abs(dy))>8){
+        if(Math.abs(dx)>Math.abs(dy))gesture.axis='x';
+        else if(dy>Math.abs(dx)*1.2)gesture.axis='y';
+      }
+      if(gesture.axis==='x'){
+        const limit=innerWidth*.42;
+        lightboxPreview.style.translate=(dx/(1+Math.abs(dx)/limit))+'px 0';
+      }else if(gesture.axis==='y'){
+        const pull=Math.max(0,dy);
+        lightboxPreview.style.translate='0 '+pull+'px';
+        lightboxPreview.style.scale=String(1-Math.min(.18,pull/innerHeight*.5));
+      }
     }
-    return resetZoom();
+    return;
   }
   if(!gesture.d){
     x=gesture.ox+t[0].clientX-gesture.x;
@@ -812,9 +836,19 @@ lightboxPreview.addEventListener('touchend',e=>{
   }
   lastTap=null;
   if(zoom>1)return;
-  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)) navigateLightbox(dx<0?1:-1);
-  else if(dy>Math.min(100,innerHeight*.12)&&dy>Math.abs(dx)*1.2) closeLightbox();
-  else if(pull && galleryMotion())lightboxPreview.animate([{translate:pull,scale},{translate:'0 0',scale:1}],{duration:180,easing:'ease-out'});
+  if(g.axis!=='y'&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)&&galleryTiles.length>1){
+    const step=dx<0?1:-1;
+    navigateLightbox(step);
+    if(galleryMotion())settlingFrame=lightboxPreview.animate(
+      [{translate:step*14+'% 0',opacity:.78},{translate:'0 0',opacity:1}],
+      {duration:220,easing:'cubic-bezier(.2,.8,.25,1)'}
+    );
+  }else if(g.axis!=='x'&&dy>Math.min(100,innerHeight*.12)&&dy>Math.abs(dx)*1.2){
+    closeLightbox();
+  }else if(pull && galleryMotion()){
+    settlingFrame=lightboxPreview.animate([{translate:pull,scale:scale||'1'},{translate:'0 0',scale:1}],
+      {duration:210,easing:'cubic-bezier(.2,.85,.3,1.12)'});
+  }
 });
 function toggleZoom(cx,cy){
   setPlaying(false);
@@ -1142,7 +1176,6 @@ function filterGallery(expanded=false,before=tilePositions()){
   const full=strip||galleryHost.classList.contains('contact-sheet');
   expanded=full||(expanded&&galleryTiles.length>6);
   const visible=expanded?galleryTiles:galleryTiles.slice(0,6);
-  galleryHost.classList.toggle('six-tiles',visible.length===6);
   const shown=new Set(visible);
   visible.forEach(ensureTileControls);
   allTiles.forEach(t=>t.classList.toggle('tile-hidden',!shown.has(t)));

@@ -126,7 +126,9 @@
   window.addEventListener('scroll',()=>{ if (!panel.hidden) close(); },{passive:true});
   document.addEventListener('DOMContentLoaded',()=>{
     const brand = document.querySelector('.nav-brand,.journal-nav a');
-    brand?.after(picker);
+    const tools=document.querySelector('.nav-tools');
+    if(tools)tools.prepend(picker);
+    else brand?.after(picker);
     const language=document.querySelector('.language-switch');
     if(language)language.addEventListener('click',()=>{
       const sections=document.querySelectorAll('.hero,main > section[id],.footer');

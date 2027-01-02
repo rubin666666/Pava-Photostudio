@@ -1,6 +1,7 @@
 const lightEffects = document.documentElement.classList.contains('light-effects');
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const canAnimate = () => !lightEffects && !motionPreference.matches;
+const mobileLayout = matchMedia('(max-width:900px), (pointer:coarse) and (orientation:landscape) and (max-height:500px)');
 
 /* ── Burger menu ───────────────────────────────────────────── */
 (function () {
@@ -74,6 +75,7 @@ const canAnimate = () => !lightEffects && !motionPreference.matches;
 {
   const hero = document.querySelector('.hero');
   const wordmark = hero.querySelector('.hero-logo');
+  const shade = hero.querySelector('.cover-shade');
   const scrollBtn = hero.querySelector('.hero-scroll');
   const nav = document.querySelector('.top-nav');
   const home = nav.querySelector('.nav-brand');
@@ -85,7 +87,6 @@ const canAnimate = () => !lightEffects && !motionPreference.matches;
   const footer = document.querySelector('.footer');
   const contacts = document.getElementById('footer-contacts');
   const contactsLink = nav.querySelector('a[href="#footer-contacts"]');
-  const mobile = matchMedia('(max-width:900px), (pointer:coarse) and (orientation:landscape) and (max-height:500px)');
   const narrowDesktop = matchMedia('(min-width:901px) and (max-width:1340px)');
   const sections = Array.from(document.querySelectorAll('.main-page > section'), section => ({
     section,
@@ -97,7 +98,8 @@ const canAnimate = () => !lightEffects && !motionPreference.matches;
   let pending = false, layoutChanged = true, resized = false;
   let atStart = true;
   // A fragment jump or quick swipe can precede the first animation frame.
-  let previousY = 0, resizedAt = 0, anchorY = 0, lastFraction = 0;
+  let previousY = 0, resizedAt = -Infinity, anchorY = 0, lastFraction = 0;
+  let viewportWidth = window.innerWidth, hadParallax = false;
 
   function measure(scroll) {
     layoutChanged = false;
@@ -158,13 +160,15 @@ const canAnimate = () => !lightEffects && !motionPreference.matches;
     if (y + height >= pageHeight - 4 || (footerTop <= y + 220 && contacts.getBoundingClientRect().top <= 220)) {
       activeNav = contactsLink;
     }
-    const showDock = mobile.matches && heroHeight - y < 80 && footerTop - y > height - 80;
+    const showDock = mobileLayout.matches && heroHeight - y < 80 && footerTop - y > height - 80;
     const bottom = narrowDesktop.matches ? Math.max(24, height + y - footerTop + 12) + 'px' : '';
-    const photo = animate && about.top < y + height && about.bottom > y && studioPhoto.getBoundingClientRect();
+    const parallax = animate && !mobileLayout.matches;
+    const photo = parallax && about.top < y + height && about.bottom > y && studioPhoto.getBoundingClientRect();
     const source = animate && y < heroHeight && wordmark.getBoundingClientRect();
     const distance = source ? source.top + y + source.height * .45 : 0;
     const moving = animate && y > 0 && y < distance;
     const slot = moving && home.getBoundingClientRect();
+    const logoWidth = moving && (mark.offsetWidth || slot.width);
 
     // Keep all geometry reads above the first style or class change.
     if (activeNav !== currentNav) {
@@ -177,7 +181,7 @@ const canAnimate = () => !lightEffects && !motionPreference.matches;
       const remaining = 1 - y / distance;
       const dx = (source.left + source.width/2 - slot.left - slot.width/2) * remaining**1.5;
       const dy = (source.top + y + source.height/2 - slot.top - slot.height/2) * remaining;
-      const scale = 1 + (source.width/slot.width - 1) * remaining**1.5;
+      const scale = 1 + (source.width/logoWidth - 1) * remaining**1.5;
       mark.style.transform = `translate(${dx}px,${dy}px) scale(${scale})`;
     } else if (mark.style.transform) {
       mark.style.removeProperty('transform');
@@ -191,7 +195,9 @@ const canAnimate = () => !lightEffects && !motionPreference.matches;
       previousY = y;
       resized = false;
     }
-    if (photo && photo.top < height && photo.bottom > 0) {
+    if (!parallax && hadParallax) {
+      studioPhoto.style.removeProperty('--float');
+    } else if (photo && photo.top < height && photo.bottom > 0) {
       const progress = (height - photo.top) / (height + photo.height);
       studioPhoto.style.setProperty('--float', (progress - .5) * 7 + '%');
     }
@@ -199,9 +205,11 @@ const canAnimate = () => !lightEffects && !motionPreference.matches;
     if (topButton.style.bottom !== bottom) topButton.style.bottom = bottom;
     scrollBtn.classList.toggle('hidden', y > 80);
     const fraction = animate ? Math.min(1, y / heroHeight) : 0;
-    if (fraction !== lastFraction) {
-      hero.style.setProperty('--shift', fraction * 48 + 'px');
-      hero.style.setProperty('--dim', fraction * .68);
+    if (fraction !== lastFraction || parallax !== hadParallax) {
+      if (parallax) hero.style.setProperty('--shift', fraction * 48 + 'px');
+      else if (hadParallax) hero.style.removeProperty('--shift');
+      hadParallax = parallax;
+      shade.style.opacity = fraction * .68;
       lastFraction = fraction;
     }
   }
@@ -216,6 +224,10 @@ const canAnimate = () => !lightEffects && !motionPreference.matches;
   }
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', () => {
+    // The browser toolbar changes height during a swipe. Don't reverse the
+    // header or remeasure the page; ResizeObserver handles actual reflows.
+    if (mobileLayout.matches && window.innerWidth === viewportWidth) return schedule();
+    viewportWidth = window.innerWidth;
     resizedAt = performance.now();
     resized = true;
     invalidate();
@@ -252,11 +264,19 @@ if (canAnimate() && revealTargets.length) {
           const element=entry.target;
           revealObserver.unobserve(element);
           if (!canAnimate() || entry.boundingClientRect.top < 0) return;
+          // Keep text anchored to the finger; fade only the incoming photos.
           const photo=element.matches(revealPhotos) && element.querySelector('img');
           if(photo){
-            const develop=()=>canAnimate() && photo.animate([{opacity:.25,filter:'grayscale(1) brightness(1.18)'},{opacity:1,filter:'none'}],{duration:620,easing:'ease-out'});
+            const develop=()=>{
+              if(!canAnimate())return;
+              if(mobileLayout.matches){
+                photo.animate({opacity:[.6,1]},{duration:240,easing:'ease-out'});
+              }else{
+                photo.animate([{opacity:.25,filter:'grayscale(1) brightness(1.18)'},{opacity:1,filter:'none'}],{duration:620,easing:'ease-out'});
+              }
+            };
             if(photo.complete)develop();else photo.addEventListener('load',develop,{once:true});
-          }else{
+          }else if(!mobileLayout.matches){
             // The heading leads; content follows without hiding focusable controls.
             const detail=element.matches('.price-item, .reviews-carousel');
             element.animate(

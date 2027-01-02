@@ -11,7 +11,7 @@
     <meta property="og:site_name" content="PAVA Photostudio" />
     <meta property="og:locale" content="uk_UA" />
     <meta name="theme-color" content="#111214" />
-    <script src="/theme.js?v=6" data-hero></script>
+    <script src="/theme.js?v=7" data-hero></script>
     <link rel="icon" type="image/svg+xml" href="/images/pava-logo.svg?v=2" />
     <link rel="preload" as="font" type="font/woff2" href="/type/manrope-cyrillic-wght-normal.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="/type/cormorant-garamond-cyrillic-wght-normal.woff2" crossorigin>
@@ -24,12 +24,12 @@
     <link rel="stylesheet" href="/legacy.css?v=7">
     <link rel="stylesheet" href="styles.css?v=78" />
     <link rel="stylesheet" href="/studio.css" />
-    <link rel="stylesheet" href="/edition.css" />
+    <link rel="stylesheet" href="/edition.css?v=2" />
     <link rel="stylesheet" href="/atelier.css" />
-    <link rel="stylesheet" href="/minimal.css?v=6">
+    <link rel="stylesheet" href="/minimal.css?v=7">
     <link rel="stylesheet" href="/journal.css" />
-    <link rel="stylesheet" href="/theme.css?v=2" />
-    <link rel="stylesheet" href="/hero.css?v=9">
+    <link rel="stylesheet" href="/theme.css?v=4" />
+    <link rel="stylesheet" href="/hero.css?v=10">
     <link rel="stylesheet" href="/gallery-enhancements.css?v=2">
     <link rel="stylesheet" href="/details.css?v=6">
     <!-- end home styles -->
@@ -84,12 +84,14 @@
         <a class="nav-brand" href="./">
           <img src="/images/pava-logo.svg?v=2" alt="Pava Photostudio" class="nav-logo" width="640" height="644" />
         </a>
-        <a href="/en" class="language-switch" lang="en" aria-label="EN · English">EN</a>
-        <button class="nav-burger" aria-controls="site-menu" aria-label="Відкрити меню" aria-expanded="false">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
+        <div class="nav-tools">
+          <a href="/en" class="language-switch" lang="en" aria-label="EN · English">EN</a>
+          <button class="nav-burger" aria-controls="site-menu" aria-label="Відкрити меню" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
         <div class="nav-links" id="site-menu">
           <a href="#about">Про нас</a>
           <a href="#pricing">Прайс</a>
@@ -104,7 +106,7 @@
 
     <header class="hero" id="top">
       <div class="hero-film" aria-hidden="true"></div>
-      <div class="grain" aria-hidden="true"></div>
+      <div class="grain" aria-hidden="true"><span class="cover-shade"></span></div>
       <div class="film-controls" role="group" aria-label="Фото на головній" hidden>
         <button class="film-toggle" type="button" aria-label="Призупинити зміну фото й тексту">Ⅱ</button>
       </div>
@@ -993,8 +995,8 @@
     </nav>
     <script src="app.js?v=10" defer fetchpriority="low"></script>
     <script src="schedule.js?v=11" defer fetchpriority="low"></script>
-    <script src="gallery.js?v=22" defer fetchpriority="low"></script>
-    <script src="interactions.js?v=13" defer fetchpriority="low"></script>
+    <script src="gallery.js?v=24" defer fetchpriority="low"></script>
+    <script src="interactions.js?v=15" defer fetchpriority="low"></script>
     <script src="studio.js?v=14" defer fetchpriority="low"></script>
     <script src="/edition.js?v=2" defer fetchpriority="low"></script>
     <script src="/atelier.js?v=3" defer fetchpriority="low"></script>

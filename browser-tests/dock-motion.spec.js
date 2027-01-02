@@ -1,5 +1,34 @@
 const {test,expect}=require('@playwright/test');
 
+test('mobile header keeps its size and scroll direction when the browser toolbar moves',async({page,isMobile})=>{
+  test.skip(!isMobile,'Mobile navigation only');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/');
+  await page.evaluate(()=>document.fonts.ready);
+  const header=page.locator('.top-nav');
+  const dimensions=()=>header.evaluate(el=>[el.offsetHeight,el.querySelector('.nav-logo').offsetWidth]);
+  const initial=await dimensions();
+  const scroll=top=>page.evaluate(async y=>{
+    window.scrollTo({top:y,behavior:'instant'});
+    await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+  },top);
+  await scroll(100);
+  await expect(header).toHaveClass(/carrying-logo/);
+  const {width,height}=page.viewportSize();
+  await scroll(height+100);
+  await expect(header).toHaveClass(/receding/);
+  await page.setViewportSize({width,height:height-45});
+  await scroll(height+150);
+  await expect(header).toHaveClass(/receding/);
+  await scroll(height+90);
+  await expect(header).not.toHaveClass(/receding/);
+  await expect(page.locator('.dock')).toHaveCSS('opacity','1');
+  expect(await dimensions()).toEqual(initial);
+  await scroll(0);
+  await expect(header).toHaveClass(/at-cover/);
+  await expect(page.locator('.hero-brand')).toBeVisible();
+});
+
 test('mobile dock responds to deliberate scrolls and keyboard focus',async({page,isMobile,browserName})=>{
   test.skip(!isMobile,'Mobile navigation only');
   await page.goto('/');

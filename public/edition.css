@@ -2,9 +2,12 @@
 :root{--wine:#872238;--paper:#fff6f1;--blush:#f0a8b2;--radius-sm:12px;--radius-md:18px;--radius-lg:24px}
 :where(button,summary){cursor:pointer}
 :where(a,button,input,summary,select):focus-visible{outline:2px solid var(--blush);outline-offset:3px}
-.nav-inner,.nav-logo{transition:min-height .35s,width .35s,height .35s}
-.compact:not(.nav-open) .nav-inner{min-height:64px}
-.compact .nav-logo{height:42px;width:42px}
+/* A fixed landing point keeps the moving logo aligned throughout a swipe. */
+@media(min-width:901px) and (min-height:501px), (min-width:901px) and (pointer:fine){
+  .nav-inner,.nav-logo{transition:min-height .35s,width .35s,height .35s}
+  .compact:not(.nav-open) .nav-inner{min-height:64px}
+  .compact .nav-logo{height:42px;width:42px}
+}
 /* The home link keeps its space while its SVG travels. The static logo
    remains in the document so its starting point survives resizing. */
 .top-nav.at-cover:not(.nav-open) .nav-brand:not(:focus-visible){opacity:0;pointer-events:none}
@@ -27,7 +30,8 @@
 @media(prefers-reduced-motion:no-preference){
   .nav-links a:not(:last-child):after{transition:opacity .25s,scale .25s}
 }
-.hero .grain{position:absolute;inset:0;pointer-events:none;z-index:1;background:color-mix(in srgb,var(--studio-wall) calc(var(--dim,0)*100%),transparent)}
+.hero .grain{position:absolute;inset:0;pointer-events:none;z-index:1}
+.hero .cover-shade{position:absolute;inset:0;background:var(--studio-wall);opacity:0}
 .grain:before{content:'';position:absolute;inset:0;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 @media(prefers-reduced-motion:no-preference){
   .hero .hero-actions .cta-btn:hover:before{translate:120% 0}

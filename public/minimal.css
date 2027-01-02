@@ -39,22 +39,17 @@ body .notice.info:not(:empty)::before{content:'i' / '';font-family:serif;font-we
 .main-page>:is(#pricing,#services,#reviews){position:relative}
 .defer-portraits #studio-gallery .tile picture,#studio-gallery.waiting-for-scroll .tile picture{display:none}
 .defer-studio #about .intro-photo img{display:none}
-/* Remember measured sizes as sections leave the viewport. Only the default
-   six-frame journal has a predictable grid: 16 mobile rows and 15 gaps. */
+/* Keep the gallery grid laid out. Only the portraits are deferred above:
+   activating both grid layout and image decoding on a swipe stalls scrolling. */
 @media screen and (max-width:900px) {
-  .main-page>:is(#pricing,#services,#reviews) {content-visibility:auto}
+  /* Defer the portraits, not the controls: links should never flash in
+     browser-default colours as they enter the viewport. */
+  .main-page>:is(#pricing,#reviews),#services .bg-grid {content-visibility:auto}
   #pricing {contain-intrinsic-block-size:auto 62rem}
-  #services {contain-intrinsic-block-size:auto calc(120vw + 21rem)}
+  #services .bg-grid {contain-intrinsic-block-size:auto calc(120vw + 5rem)}
   #reviews {contain-intrinsic-block-size:auto 23rem}
-  /* WebKit can move a deferred contact button between pointerdown and
-     pointerup, or skip scrolling to an unpainted gallery tile. */
-  @supports not ((-webkit-touch-callout:none) or (-webkit-nbsp-mode:space)) {
-    .footer {content-visibility:auto;contain-intrinsic-block-size:auto 32rem}
-    #studio-gallery.journal.six-tiles {
-      content-visibility:auto;
-      contain-intrinsic-block-size:auto calc(16 * (12cqw - 7px) + 15 * clamp(8px,1.1cqw,14px));
-    }
-  }
+  /* Use the already loaded typeface for the decorative wordmark. */
+  :lang(uk) .footer::before{font-family:var(--font-body);font-weight:300}
 }
 .main-page>:is(#pricing,#services,#reviews)::before{
   content:"";position:absolute;inset:0 0 auto;height:1px;pointer-events:none;

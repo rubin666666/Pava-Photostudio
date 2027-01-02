@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const sqlite3 = require('sqlite3').verbose();
 const { currentKyivDate } = require('./config/booking');
+const homePhotos = require('./config/home-photos');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -132,17 +133,7 @@ app.get(['/','/index.html','/en'],(req,res)=>{
     ? template.replace('og:url" content="'+canonical+'"','og:url" content="'+canonical+'?photo='+photo+'"')
       .replace('/preview.jpg"', '/preview.jpg?photo='+photo+'"')
     : template;
-  res.set('Cache-Control','no-cache').vary('Save-Data').vary('ECT').type('html').send(page.replace(
-    /<source srcset="images\/gallery\/(IMG_[\d-]+\.webp)" type="image\/webp" \/>/g,
-    (_,file)=>saving ? `<source srcset="/photo/320/${file}">`
-      : `<source sizes="auto, (max-width:900px) 49vw, (min-width:2100px) 500px, min(33vw, 385px)" srcset="/photo/320/${file} 320w, /photo/640/${file} 640w, /photo/960/${file} 960w, /images/gallery/${file} 1200w">`
-  ).replace(/<img src="\/images\/background\/(IMG_420[89]\.webp)"/g,
-    (tag,file)=>tag+' fetchpriority="low" sizes="(max-width:900px) 53vw, 360px" srcset="'+
-      (saving?'/photo/320/'+file:`/photo/320/${file} 320w, /photo/640/${file} 640w, /images/background/${file} 900w`)+'"'
-  ).replace(/<img src="images\/gallery\/(IMG_[\d-]+\.webp)" alt="" loading="lazy"/g,
-    (_,file)=>'<img src="images/gallery/'+file+'" alt="" loading="lazy" sizes="auto, (max-width:760px) 45vw, 290px" srcset="'+
-      (saving?[320]:[320,640,960]).map(w=>'/photo/'+w+'/'+file+' '+w+'w').join(', ')+'"'
-  ));
+  res.set('Cache-Control','no-cache').vary('Save-Data').vary('ECT').type('html').send(homePhotos(page,saving));
 });
 app.use(express.static(path.join(__dirname, 'public'),{
   setHeaders(res,file){
