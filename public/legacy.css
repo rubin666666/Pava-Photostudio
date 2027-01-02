@@ -146,19 +146,6 @@ section[id] {
   transition: all 0.2s ease;
 }
 
-.nav-links a:hover {
-  border-color: var(--purple);
-  color: #fff;
-  background: rgba(111, 20, 34, 0.18);
-  box-shadow: 0 0 0 2px var(--purple-glow);
-}
-
-.nav-links a:active {
-  background: var(--purple);
-  border-color: var(--purple);
-  color: #fff;
-}
-
 .nav-links a.active {
   background: rgba(111, 20, 34, 0.22);
   border-color: var(--purple);
@@ -1278,14 +1265,15 @@ button {
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
 
-button:hover {
+/* Public controls define their own hover and pressed states. */
+:where(.admin-page) button:hover {
   transform: translateY(-1px);
   background: var(--purple);
   color: #fff;
   box-shadow: 0 6px 20px var(--purple-glow);
 }
 
-button:active {
+:where(.admin-page) button:active {
   background: var(--purple-dark);
   color: #fff;
   transform: translateY(0);

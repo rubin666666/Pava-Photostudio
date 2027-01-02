@@ -63,7 +63,7 @@ function render(url,base){
       <link rel="manifest" href="/site.webmanifest">
       <link rel="stylesheet" href="/fonts/manrope/index.css">
       <link rel="stylesheet" href="/fonts/cormorant-garamond/index.css">
-      <link rel="stylesheet" href="/legacy.css?v=5"><link rel="stylesheet" href="/styles.css?v=76">
+      <link rel="stylesheet" href="/legacy.css?v=8"><link rel="stylesheet" href="/styles.css?v=76">
       <link rel="stylesheet" href="/journal.css"><link rel="stylesheet" href="/theme.css"><script src="/experience.js" defer></script>
     </head><body class="journal-page">
       <nav class="journal-nav"><a href="${home}"><img src="/images/logo-white.png" alt="PAVA"></a>

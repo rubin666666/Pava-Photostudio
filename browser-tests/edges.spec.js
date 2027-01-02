@@ -1,4 +1,27 @@
 const {test,expect}=require('@playwright/test');
+
+test('desktop text controls stay transparent on hover and press',async({page,isMobile})=>{
+  test.skip(isMobile,'Mouse interaction');
+  await page.goto('/');
+  await page.addStyleTag({content:'*{transition:none!important;scroll-behavior:auto!important}'});
+  for(const theme of ['dark','light']){
+    await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await expect(page.locator('#site-menu [data-panel="more"]')).toBeVisible();
+    for(const button of await page.locator(':is(#site-menu [data-panel],#about .links button,.footer-bottom .links button):visible').all()){
+      await button.evaluate(el=>el.scrollIntoView({block:'center'}));
+      await button.hover({timeout:2500});
+      for(const pressed of [false,true]){
+        if(pressed)await page.mouse.down();
+        await expect(button).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+        await expect(button).toHaveCSS('box-shadow','none');
+        await expect(button).toHaveCSS('transform','none');
+      }
+      await page.mouse.move(1,1);
+      await page.mouse.up();
+    }
+  }
+});
 test('header outlines, backdrop cursor and footer alignment',async({page},info)=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
